@@ -1,0 +1,93 @@
+{
+  "errors": [],
+  "applied_set": [
+    "buildings/B12",
+    "far.buildings/D08",
+    "far.buildings/N05",
+    "far.buildings/N06",
+    "buildings/B05",
+    "buildings/B12",
+    "far.buildings/EV4",
+    "buildings/B16",
+    "buildings/B15",
+    "buildings/B13",
+    "buildings/B11"
+  ],
+  "applied_add": [
+    "props/PR-T1-01",
+    "props/PR-T1-02",
+    "props/PR-T1-03",
+    "props/PR-T1-04",
+    "props/PR-T1-05",
+    "props/PR-T1-06",
+    "props/PR-T1-07",
+    "far.stalls/EK11",
+    "far.stalls/EK12",
+    "props/PR-P01-01",
+    "props/PR-P01-02",
+    "props/PR-P01-03",
+    "props/PR-P01-04",
+    "props/PR-P01-05",
+    "props/PR-P01-06",
+    "far.stops/ST17",
+    "showroom/SHOW-CAR-01",
+    "showroom/SHOW-CAR-02",
+    "showroom/SHOW-CAR-03",
+    "props/PR-PET-01",
+    "props/PR-PET-02",
+    "props/PR-PET-03",
+    "props/PR-PET-04",
+    "props/PR-PET-05",
+    "props/PR-PET-06",
+    "props/PR-PET-07",
+    "props/PR-PET-08",
+    "props/PR-PET-09",
+    "props/PR-PET-10",
+    "props/PR-PET-11",
+    "props/PR-PET-12"
+  ],
+  "density": {
+    "band": "S1-build",
+    "buildings": ["D08", "D09", "D10", "N04", "N05", "N06"],
+    "footprint": 4323000,
+    "bandArea": 12420000,
+    "ratio": 34.81,
+    "cap": 35.0,
+    "ok": true
+  },
+  "clearance": [
+    {"pair": "B09 ↔ H1", "gap": 1707},
+    {"pair": "B09 ↔ H3", "gap": 2816},
+    {"pair": "B09 ↔ H4", "gap": 4170},
+    {"pair": "B09 ↔ H5", "gap": 6970},
+    {"pair": "B10 ↔ H1", "gap": 2242},
+    {"pair": "B10 ↔ H3", "gap": 1985},
+    {"pair": "B10 ↔ H4", "gap": 2981},
+    {"pair": "B10 ↔ H5", "gap": 5780},
+    {"pair": "B11 ↔ H1", "gap": 3122},
+    {"pair": "B11 ↔ H3", "gap": 1666},
+    {"pair": "B11 ↔ H4", "gap": 1923},
+    {"pair": "B11 ↔ H5", "gap": 4721},
+    {"pair": "B12 ↔ H1", "gap": 5651},
+    {"pair": "B12 ↔ H3", "gap": 2310},
+    {"pair": "B12 ↔ H4", "gap": 114},
+    {"pair": "B12 ↔ H5", "gap": 1844}
+  ],
+  "vertical": {
+    "expected": {"waterZ": -120, "bridgeClearance": 320, "tierRise": 400, "stairAngle": 33.7, "rampSlope": 14.8},
+    "got": {"waterZ": -120, "tierRise": 400, "rampSlope": 14.8},
+    "ok": true
+  },
+  "assets": {
+    "distinctModelsReferenced": [
+      "EK", "kiosk", "light",
+      "pets_cat_calico", "pets_cat_cow", "pets_cat_orange", "pets_cat_ragdoll", "pets_cat_siamese", "pets_cat_tabby",
+      "pets_dog_border", "pets_dog_brown", "pets_dog_corgi", "pets_dog_golden", "pets_dog_poodle", "pets_dog_shiba",
+      "seat",
+      "vehicles_cars_high_sports", "vehicles_cars_low_sedan", "vehicles_cars_mid_suv"
+    ],
+    "count": 19,
+    "budgetNewModels": 0,
+    "ok": true
+  }
+}
