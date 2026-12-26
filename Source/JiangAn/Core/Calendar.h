@@ -17,7 +17,7 @@ public:
 
     int32 Day() const { return CurrentDay; }
     int32 Hour() const { return CurrentHour; }
-    // 季长由调用方传入，未配置时不推断天数。
+    ESeason Season() const;
     TOptional<ESeason> Season(int32 DaysPerSeason) const;
     static bool IsValid(int32 Day, int32 Hour);
     bool Restore(int32 Day, int32 Hour);

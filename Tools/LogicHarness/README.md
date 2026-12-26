@@ -32,8 +32,10 @@ RecoveryTest():PASS
  ...各表条数...
 DataTable:     PASS
 EventBus/Calendar: PASS
-JA1-JA6 -> JA7: PASS
+JA1-JA7 -> JA8: PASS
 Save recovery: PASS
+PASS T-ECO-001
+...其余已执行的编号...
 
 === ALL PASS ===
 ```
@@ -47,11 +49,19 @@ Save recovery: PASS
 | `FLife::Test()` | 恢复建议、跑腿委托、开摊、修车、经济锚点、小票、存档兼容 |
 | `FLife::RecoveryTest()` | 存档写入流程、五态恢复 |
 | `test_core.cpp` | 12 张表的读取、错误输入、事件订阅与取消、换日与季节、各版存档往返、坏档与写入失败 |
+| `test_legacy.cpp` | 单独标识旧原型的 41 条行为断言 |
 
 **不覆盖**：渲染、输入、3D 场景、音频。那些要等补齐缺失文件后在 UE 里验。
 
 ## 重写时怎么用
 
-1. 新系统写完，把对应的断言加进 `test_main.cpp`
-2. 跑 `./build.sh`，返回 0 才算过
-3. 断言的数字来自 `Docs/重写基准.md`，不要自己编
+在已编译并调用的 `test_*.cpp` 函数中用 `CASE("T-模块-编号", 表达式)` 登记断言。新系统取值查 `20`，旧原型查 `Docs/重写基准.md`。在仓库根目录执行以下命令复查覆盖矩阵。
+
+```bash
+set -eo pipefail
+mkdir -p Saved
+(cd Tools/LogicHarness && ./build.sh) | tee Saved/P1-harness.log
+python -X utf8 Tools/QA/check_coverage.py Saved/P1-harness.log
+```
+
+新增用例或断言位置改变时，核实差异后给最后一条命令加 `--write` 更新报告。脚本会拒绝重复编号、缺失的执行结果和未成功结束的日志。

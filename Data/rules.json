@@ -1,0 +1,18 @@
+{
+  "initialCash": 40,
+  "initialEnergy": 100,
+  "initialFocus": 100,
+  "initialMood": 70,
+  "initialFood": 75,
+  "daysPerSeason": 30,
+  "skillCap": 7,
+  "secondSkillCap": 10,
+  "skillRate": 0.03,
+  "reputationRate": 0.02,
+  "lowEnergyThreshold": 30,
+  "lowEnergyMultiplier": 0.9,
+  "dailyCommission": 62,
+  "stallFee": 600,
+  "starterTools": 180,
+  "starterParts": 60
+}

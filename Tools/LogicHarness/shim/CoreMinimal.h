@@ -74,8 +74,14 @@ struct FVector2D
 // ---------- FGuid ----------
 struct FGuid
 {
-    static FGuid NewGuid() { return FGuid(); }
-    std::string ToString() const { return "00000000000000000000000000000000"; }
+    uint64 Sequence;
+    static FGuid NewGuid() { static uint64 Next = 0; return {++Next}; }
+    std::string ToString() const
+    {
+        char Buffer[33];
+        std::snprintf(Buffer, sizeof(Buffer), "%032llx", static_cast<unsigned long long>(Sequence));
+        return Buffer;
+    }
 };
 
 // ---------- TArray ----------

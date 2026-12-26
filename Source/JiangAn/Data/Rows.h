@@ -4,6 +4,17 @@
 
 namespace JiangAn
 {
+// 独立配置，不属于 12 张内容表。开摊总价仍只取 stall.json 的 L1。
+struct FGameRules
+{
+    int32 InitialCash, InitialEnergy, InitialFocus, InitialMood, InitialFood;
+    int32 DaysPerSeason, SkillCap, SecondSkillCap;
+    double SkillRate, ReputationRate;
+    int32 LowEnergyThreshold;
+    double LowEnergyMultiplier;
+    int32 DailyCommission, StallFee, StarterTools, StarterParts;
+};
+
 // JSON 字段原样保留。效果和条件为策划文本，核心层不解析玩法。
 struct FItemRow
 {

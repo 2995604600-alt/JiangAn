@@ -6,7 +6,7 @@ root=$(cd ../.. && pwd)
 work=$(mktemp -d "${TMPDIR:-/tmp}/jiang-an.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 includes=("$PWD/shim" "$root/Legacy/Prototype/Source/JiangAn" "$root/Source/JiangAn")
-sources=("${includes[1]}/Life.cpp" "${includes[2]}"/Core/*.cpp "$PWD/test_main.cpp" "$PWD/test_core.cpp")
+sources=("${includes[1]}/Life.cpp" "${includes[2]}"/Core/*.cpp "$PWD/test_main.cpp" "$PWD/test_core.cpp" "$PWD/test_legacy.cpp")
 if [[ -n ${RAPIDJSON_INCLUDE:-} ]]; then
     includes+=("$RAPIDJSON_INCLUDE")
 elif [[ -n ${UE_ROOT:-} || -d /d/ue/UE_5.9 ]]; then

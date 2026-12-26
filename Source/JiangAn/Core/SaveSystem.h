@@ -16,11 +16,12 @@ enum class EResume { Fresh, Current, Pending, Backup, Damaged };
 struct FSaveMeta
 {
     int32 Day = 1, Hour = FCalendar::FirstHour, PlaySeconds = 0;
+    int32 Playthrough = 1;
 };
 
 struct FSaveVitals
 {
-    int32 Energy = 90, Food = 75, Mood = 70;
+    int32 Energy = 0, Food = 0, Mood = 0;
     // 旧档没有精力值。未初始化的精力留给状态系统，核心层不推断初始值。
     TOptional<int32> Focus;
     int32 EnergyCap = 100, FoodCap = 100, MoodCap = 100, FocusCap = 100;
@@ -38,7 +39,7 @@ struct FSaveFreight
 
 struct FSaveEconomy
 {
-    int32 Cash = 60, Skill = 0, Stall = 0, Stock = 6, Tools = 0, Price = 1;
+    int32 Cash = 0, Skill = 0, Stall = 0, Stock = 6, Tools = 0, Price = 1;
     int32 Sales = 0, Profit = 0, PartsPaid = 0;
     std::vector<FSaveReceipt> Receipts;
     FSaveFreight Freight;
@@ -57,7 +58,8 @@ struct FSaveStory
 
 struct FSaveGame
 {
-    static constexpr int32 Version = 7;
+    static constexpr int32 Version = 8;
+    FSaveGame();
     FSaveMeta Meta;
     FSaveVitals Vitals;
     FSaveEconomy Economy;

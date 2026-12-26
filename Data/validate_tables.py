@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""校验 Data/ 下的 12 张数据表。
+"""校验 Data/ 下的 12 张数据表和独立的 rules.json。
 
 用法：
     python3 validate_tables.py
@@ -80,8 +80,31 @@ def main():
                 if r.get("building") and r["building"] not in buildings:
                     errors.append(f"interiors[{i}]: 引用了不存在的建筑 {r['building']}")
 
+    # 规则与表分开存放。用已确认的设计锚点防止配置漂移。
+    try:
+        rules = load("rules")
+        if not isinstance(rules, dict):
+            raise ValueError("需要 JSON 对象")
+    except (OSError, ValueError) as exc:
+        print(f"rules.json 无法读取：{exc}")
+        return 1
+    expected = {
+        "initialCash": 40, "initialEnergy": 100, "initialFocus": 100,
+        "initialMood": 70, "initialFood": 75, "daysPerSeason": 30,
+        "skillCap": 7, "secondSkillCap": 10, "skillRate": 0.03,
+        "reputationRate": 0.02, "lowEnergyThreshold": 30, "lowEnergyMultiplier": 0.9,
+        "dailyCommission": 62, "stallFee": 600, "starterTools": 180, "starterParts": 60,
+    }
+    for key, value in expected.items():
+        if type(rules.get(key)) is not type(value) or rules[key] != value:
+            errors.append(f"rules.{key} 期望 {value}，实际 {rules.get(key)}")
+    if os.path.exists(os.path.join(HERE, "stall.json")):
+        prices = {row["level"]: row.get("cost") for row in load("stall")["rows"] if "level" in row}
+        if set(prices) != {1, 2, 3, 4} or prices.get(1) != 840:
+            errors.append("stall 必须含 L1–L4，L1 总价应为 840")
+
     # 汇总
-    print(f"检查了 {checked} 张表")
+    print(f"检查了 {checked} 张表和 rules.json")
     if errors:
         print(f"\n发现 {len(errors)} 处问题：")
         for e in errors:

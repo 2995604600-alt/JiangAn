@@ -1,9 +1,20 @@
 #include "SaveSystem.h"
+#include "DataTable.h"
 #include <charconv>
 #include <fstream>
 
 namespace JiangAn
 {
+FSaveGame::FSaveGame()
+{
+    const auto& Rules = FDataTable::Get().Rules();
+    Economy.Cash = Rules.InitialCash;
+    Vitals.Energy = Rules.InitialEnergy;
+    Vitals.Focus = Rules.InitialFocus;
+    Vitals.Mood = Rules.InitialMood;
+    Vitals.Food = Rules.InitialFood;
+}
+
 namespace
 {
 namespace fs = std::filesystem;
@@ -98,13 +109,14 @@ bool ReadLegacy(FSaveReader& Input, int32 Version, FSaveGame& S)
     return V.Energy <= 100 && V.Mood <= 100;
 }
 
-bool ReadBlocks(FSaveReader& Input, FSaveGame& S)
+bool ReadBlocks(FSaveReader& Input, int32 Version, FSaveGame& S)
 {
     auto& E = S.Economy;
     auto& V = S.Vitals;
     auto& B = S.Story;
     int32 Focus;
     if (Input.Take() != "Meta" || !Input.Fields(S.Meta.Day, S.Meta.Hour, S.Meta.PlaySeconds) ||
+        (Version >= 8 && !Input.Read(S.Meta.Playthrough)) ||
         Input.Take() != "Vitals" || !Input.Fields(V.Energy, V.Food, V.Mood, Focus,
             V.EnergyCap, V.FoodCap, V.MoodCap, V.FocusCap) || Focus < -1) return false;
     if (Focus >= 0) V.Focus = Focus;
@@ -134,7 +146,7 @@ std::string Serialize(const FSaveGame& S)
     const auto& V = S.Vitals;
     const auto& B = S.Story;
     Data += ",Meta";
-    Fields(S.Meta.Day, S.Meta.Hour, S.Meta.PlaySeconds);
+    Fields(S.Meta.Day, S.Meta.Hour, S.Meta.PlaySeconds, S.Meta.Playthrough);
     Data += ",Vitals";
     Fields(V.Energy, V.Food, V.Mood, V.Focus.Get(-1), V.EnergyCap, V.FoodCap, V.MoodCap, V.FocusCap);
     Data += ",Economy";
@@ -221,8 +233,12 @@ bool Validate(const FSaveGame& S)
         !InRange(V.Energy, 0, V.EnergyCap) || !InRange(V.Mood, 0, V.MoodCap) ||
         !InRange(V.Food, 0, V.FoodCap) || (V.Focus.IsSet() && !InRange(V.Focus.GetValue(), 0, V.FocusCap)))
         return false;
-    if (!InRange(E.Cash, 0, 1000000000) || !InRange(E.Skill, 0, 5) || !InRange(E.Stall, 0, 1) ||
-        (E.Stall && E.Skill != 5) || !InRange(E.Stock, 0, 30) || !InRange(E.Tools, 0, 3) ||
+    const auto& Tables = FDataTable::Get();
+    const auto& Rules = Tables.Rules();
+    if (!InRange(S.Meta.Playthrough, 1, 2) ||
+        !InRange(E.Skill, 0, S.Meta.Playthrough == 1 ? Rules.SkillCap : Rules.SecondSkillCap) ||
+        (E.Stall != 0 && !Tables.FindStall(E.Stall))) return false;
+    if (!InRange(E.Cash, 0, 1000000000) || !InRange(E.Stock, 0, 30) || !InRange(E.Tools, 0, 3) ||
         !InRange(E.Price, 0, 2) || !InRange(E.Sales, 0, 100000000) ||
         !InRange(E.Profit, -1000000000, 1000000000) || !InRange(E.PartsPaid, 0, 1100000000))
         return false;
@@ -264,13 +280,10 @@ bool BackupCurrent(const fs::path& Path)
     if (!FSaveSystem::Load(Path, Check))
     {
         // 保留不可识别版本的原始字节，不能用它覆盖最后一份有效备份。
-        auto Archive = Suffix(Path, ".unreadable");
-        for (unsigned I = 1; fs::exists(Archive, Error); ++I)
-        {
-            Archive = Suffix(Path, ".unreadable-");
-            Archive += std::to_string(I);
-        }
-        return !Error && fs::copy_file(Path, Archive, fs::copy_options::none, Error);
+        const FString Id = FGuid::NewGuid().ToString();
+        auto Archive = Suffix(Path, ".unreadable-");
+        Archive += TCHAR_TO_UTF8(*Id);
+        return fs::copy_file(Path, Archive, fs::copy_options::none, Error);
     }
     const auto Stage = Suffix(Path, ".bak.tmp");
     if (!fs::copy_file(Path, Stage, fs::copy_options::overwrite_existing, Error) ||
@@ -289,9 +302,19 @@ bool FSaveSystem::Deserialize(std::string_view Data, FSaveGame& Out)
     const int32 Version = Tag[2] - '0';
     if (Version < 1 || Version > FSaveGame::Version) return false;
     FSaveGame Next;
-    const bool Parsed = Version == FSaveGame::Version ? ReadBlocks(Input, Next) :
+    // 旧档没有精力字段或显式写了 -1 时，保留缺省语义，不套用新开局数值。
+    Next.Vitals.Focus = TOptional<int32>{};
+    const bool Parsed = Version >= 7 ? ReadBlocks(Input, Version, Next) :
         (Data.size() <= 4096 && ReadLegacy(Input, Version, Next));
-    if (!Parsed || !Input.Remaining.empty() || !Validate(Next)) return false;
+    if (!Parsed || !Input.Remaining.empty()) return false;
+    // JA1–JA7 的合法范围和开摊条件不能随新版本一起放宽。
+    if (Version <= 7)
+    {
+        const auto& E = Next.Economy;
+        if (!InRange(E.Skill, 0, 5) || !InRange(E.Stall, 0, 1) || (E.Stall && E.Skill != 5))
+            return false;
+    }
+    if (!Validate(Next)) return false;
     Out = std::move(Next);
     return true;
 }

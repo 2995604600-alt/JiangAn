@@ -1,8 +1,14 @@
 #include "Calendar.h"
+#include "DataTable.h"
 #include "EventBus.h"
 
 namespace JiangAn
 {
+ESeason FCalendar::Season() const
+{
+    return Season(FDataTable::Get().Rules().DaysPerSeason).GetValue();
+}
+
 TOptional<ESeason> FCalendar::Season(int32 DaysPerSeason) const
 {
     if (DaysPerSeason <= 0) return {};

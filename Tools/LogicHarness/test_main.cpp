@@ -1,8 +1,10 @@
 // 逻辑层验证入口：在无 UE 环境运行 FLife 的纯逻辑测试。
 #include "Life.h"
+#include "TestCase.h"
 #include <cstdio>
 
 bool TestCore(const char* DataDir);
+bool TestLegacyCases();
 
 int main(int argc, char** argv)
 {
@@ -13,7 +15,12 @@ int main(int argc, char** argv)
     bool RecoveryOK = FLife::RecoveryTest();
     printf("RecoveryTest():%s\n", RecoveryOK ? "PASS" : "FAIL");
     bool CoreOK = argc == 2 && TestCore(argv[1]);
-    const bool Passed = SaveOK && RecoveryOK && CoreOK;
+    const bool Passed = SaveOK && RecoveryOK && CoreOK && TestLegacyCases();
+    if (Passed)
+    {
+        for (const auto& Id : PassedCases) printf("PASS %s\n", Id.c_str());
+        printf("Numbered cases passed (including legacy): %zu\n", PassedCases.size());
+    }
     printf("\n=== %s ===\n", Passed ? "ALL PASS" : "FAILED");
     return Passed ? 0 : 1;
 }

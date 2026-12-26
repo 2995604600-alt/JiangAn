@@ -39,6 +39,7 @@ struct FReader
 {
     const FJson& Object;
     bool Valid = true;
+    bool RequireNumbers = false;
 
     FString Str(const char* Key)
     {
@@ -64,7 +65,7 @@ struct FReader
     {
         const auto& V = Field(Object, Key);
         if (V.IsInt()) return V.GetInt();
-        if (Object.HasMember(Key)) Valid = false;
+        if (RequireNumbers || Object.HasMember(Key)) Valid = false;
         return 0;
     }
 
@@ -72,7 +73,7 @@ struct FReader
     {
         const auto& V = Field(Object, Key);
         if (V.IsNumber()) return V.GetDouble();
-        if (Object.HasMember(Key)) Valid = false;
+        if (RequireNumbers || Object.HasMember(Key)) Valid = false;
         return 0;
     }
 
@@ -84,6 +85,26 @@ struct FReader
         return {};
     }
 };
+
+bool DecodeRules(const FJson& Object, const FStallRow* First, FGameRules& Rules)
+{
+    FReader R{Object};
+    R.RequireNumbers = true;
+    Rules = {R.Int("initialCash"), R.Int("initialEnergy"), R.Int("initialFocus"),
+             R.Int("initialMood"), R.Int("initialFood"), R.Int("daysPerSeason"),
+             R.Int("skillCap"), R.Int("secondSkillCap"), R.Number("skillRate"),
+             R.Number("reputationRate"), R.Int("lowEnergyThreshold"), R.Number("lowEnergyMultiplier"),
+             R.Int("dailyCommission"), R.Int("stallFee"), R.Int("starterTools"), R.Int("starterParts")};
+    for (int32 Value : {Rules.InitialEnergy, Rules.InitialFocus, Rules.InitialMood, Rules.InitialFood,
+                        Rules.LowEnergyThreshold})
+        if (Value < 0 || Value > 100) return false;
+    return R.Valid && Rules.InitialCash >= 0 && Rules.InitialCash <= 1000000000 &&
+           Rules.DaysPerSeason > 0 && Rules.SkillCap >= 5 && Rules.SecondSkillCap >= Rules.SkillCap &&
+           Rules.SkillRate > 0 && Rules.ReputationRate > 0 &&
+           Rules.LowEnergyMultiplier > 0 && Rules.LowEnergyMultiplier <= 1 && Rules.DailyCommission >= 0 &&
+           First && Rules.StallFee >= 0 && Rules.StarterTools >= 0 && Rules.StarterParts >= 0 &&
+           static_cast<int64>(Rules.StallFee) + Rules.StarterTools + Rules.StarterParts == First->Cost;
+}
 
 FName Decode(FReader& R, FItemRow& V)
 {
@@ -263,6 +284,19 @@ TUniquePtr<const FDataTable> FDataTable::Load(const FString& Directory, FString&
     if (Schema.MemberCount() != static_cast<unsigned>(Result->RowCounts.Num()))
     {
         Error = TEXT("Unexpected schema table");
+        return nullptr;
+    }
+    rapidjson::Document Rules;
+    if (!ReadJson(Directory / TEXT("rules.json"), Rules, Error)) return nullptr;
+    for (int32 Level = 1; Level <= Result->Stalls.Num(); ++Level)
+        if (!Result->FindStall(Level))
+        {
+            Error = TEXT("stall.json: expected consecutive levels starting at 1");
+            return nullptr;
+        }
+    if (!DecodeRules(Rules, Result->FindStall(1), Result->GameRules))
+    {
+        Error = TEXT("rules.json: invalid settings or opening costs do not match stall level 1");
         return nullptr;
     }
     return Result;
