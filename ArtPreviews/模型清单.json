@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "assetLibrary": "C:\\Users\\mooni\\Documents\\kimi\\Workspaces\\3D资产素材库\\glb",
+  "note": "GLB 存在资产库 glb 目录，仓库只存预览图与本清单。全部资产完成后统一批量导入 UE 验证。",
+  "rows": [],
+  "engineBatch": {
+    "status": "pending",
+    "date": null,
+    "note": "等 K1–K6 全部完成后统一导入 UE 验证"
+  }
+}
