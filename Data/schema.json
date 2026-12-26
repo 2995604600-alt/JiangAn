@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "note": "字段类型为推断值；required 与 range 为人工标注。改表结构必须同步改本文件。",
+  "tables": {
+    "items": {
+      "name": "商品",
+      "primaryKey": "id",
+      "expectedCount": 100,
+      "fields": {
+        "id": ["str"],
+        "name": ["str"],
+        "price": ["int"],
+        "effect": ["str"],
+        "shop": ["str"],
+        "kind": ["str"],
+        "kindName": ["str"],
+        "useWhen": ["str"],
+        "slot": ["str"],
+        "consumable": ["bool"],
+        "use": ["str"]
+      },
+      "required": ["id", "name", "price", "kind"],
+      "range": {"price": [1, 8000]}
+    },
+    "furniture": {
+      "name": "家具",
+      "primaryKey": "id",
+      "expectedCount": 20,
+      "fields": {
+        "id": ["str"],
+        "name": ["str"],
+        "price": ["int"],
+        "effect": ["str"],
+        "group": ["str"]
+      },
+      "required": ["id", "name", "price", "group"],
+      "range": {"price": [40, 300]}
+    },
+    "houses": {
+      "name": "住宅",
+      "primaryKey": "id",
+      "expectedCount": 4,
+      "fields": {
+        "id": ["str"],
+        "name": ["str"],
+        "building": ["str"],
+        "tier": ["int"],
+        "x0": ["int"],
+        "x1": ["int"],
+        "downpay": ["int"],
+        "full": ["int"],
+        "monthly": ["int"],
+        "months": ["int"],
+        "rent": ["int"],
+        "room": ["NoneType", "str"],
+        "note": ["str"]
+      },
+      "required": ["id", "name", "building", "downpay", "full", "room"],
+      "range": {"downpay": [2500, 8000]}
+    },
+    "stall": {
+      "name": "摊位等级",
+      "primaryKey": "level",
+      "expectedCount": 4,
+      "fields": {
+        "level": ["int"],
+        "name": ["str"],
+        "cost": ["int"],
+        "mult": ["float"],
+        "upkeep": ["int"]
+      },
+      "required": ["level", "name", "cost", "mult", "upkeep"],
+      "range": {"mult": [1.0, 2.5]}
+    },
+    "cars": {
+      "name": "载具",
+      "primaryKey": "id",
+      "expectedCount": 9,
+      "fields": {
+        "id": ["str"],
+        "asset": ["str"],
+        "tier": ["str"],
+        "name": ["str"],
+        "price": ["int"],
+        "speedBonus": ["float"],
+        "cargoBonus": ["int"],
+        "maintPerDay": ["int"]
+      },
+      "required": ["id", "name", "price"],
+      "range": {"price": [200, 8000]}
+    },
+    "pets": {
+      "name": "宠物",
+      "primaryKey": "id",
+      "expectedCount": 12,
+      "fields": {
+        "id": ["str"],
+        "asset": ["str"],
+        "species": ["str"],
+        "name": ["str"],
+        "price": ["int"],
+        "foodPerDay": ["int"],
+        "moodBonus": ["int"],
+        "special": ["str"]
+      },
+      "required": ["id", "name", "price"],
+      "range": {"price": [80, 500]}
+    },
+    "renovation": {
+      "name": "装修档位",
+      "primaryKey": "level",
+      "expectedCount": 4,
+      "fields": {
+        "level": ["str"],
+        "cumCost": ["int"],
+        "mood": ["int"],
+        "unlock": ["str"]
+      },
+      "required": ["level", "cumCost", "mood"],
+      "range": {
+        "cumCost": [0, 4000],
+        "mood": [0, 10]
+      }
+    },
+    "display": {
+      "name": "收藏陈列",
+      "primaryKey": "name",
+      "expectedCount": 7,
+      "fields": {
+        "name": ["str"],
+        "from": ["str"],
+        "needs": ["str"],
+        "mood": ["int"]
+      },
+      "required": ["name", "from", "needs", "mood"],
+      "range": {"mood": [1, 5]}
+    },
+    "visitor": {
+      "name": "客人评价",
+      "primaryKey": "text",
+      "expectedCount": 5,
+      "fields": {
+        "text": ["str"],
+        "cond": ["str"],
+        "effect": ["str"]
+      },
+      "required": ["text", "cond", "effect"],
+      "range": {}
+    },
+    "caps": {
+      "name": "状态上限",
+      "primaryKey": "key",
+      "expectedCount": 4,
+      "fields": {
+        "key": ["str"],
+        "base": ["int"],
+        "max": ["int"],
+        "weeklyGain": ["int"],
+        "sources": ["list"],
+        "unlocks": ["list"],
+        "maxAt": ["str"],
+        "hidden": ["str"],
+        "grows": ["bool"]
+      },
+      "required": ["key", "base", "max"],
+      "range": {
+        "base": [100, 100],
+        "max": [100, 150],
+        "weeklyGain": [0, 6]
+      }
+    },
+    "gameplay": {
+      "name": "玩法线",
+      "primaryKey": "id",
+      "expectedCount": 5,
+      "fields": {
+        "id": ["str"],
+        "name": ["str"],
+        "unlock": ["str"],
+        "loop": ["str"],
+        "save": ["str"],
+        "recipes": ["int"],
+        "plots": ["int"],
+        "fish": ["int"],
+        "herbs": ["int"],
+        "tools": ["int"]
+      },
+      "required": ["id", "name", "unlock"],
+      "range": {}
+    },
+    "interiors": {
+      "name": "室内",
+      "primaryKey": "id",
+      "expectedCount": 4,
+      "fields": {
+        "id": ["str"],
+        "name": ["str"],
+        "building": ["str"],
+        "size": ["str"],
+        "displaySlots": ["int"],
+        "garden": ["int"],
+        "type": ["str"],
+        "func": ["str"]
+      },
+      "required": ["id", "name", "building", "type"],
+      "range": {}
+    }
+  }
+}

@@ -1,0 +1,932 @@
+{
+  "table": "items",
+  "name": "商品",
+  "count": 100,
+  "rows": [
+    {
+      "id": "I01",
+      "name": "一碗面",
+      "price": 12,
+      "effect": "饱腹+30",
+      "shop": "B01",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I02",
+      "name": "一份饭",
+      "price": 16,
+      "effect": "饱腹+40",
+      "shop": "B01",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I03",
+      "name": "加个蛋",
+      "price": 4,
+      "effect": "饱腹+8",
+      "shop": "B01",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I04",
+      "name": "一顿好饭",
+      "price": 24,
+      "effect": "饱腹+55、心情+3",
+      "shop": "S22",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I05",
+      "name": "小面",
+      "price": 8,
+      "effect": "饱腹+22",
+      "shop": "B01",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I06",
+      "name": "抄手",
+      "price": 10,
+      "effect": "饱腹+28",
+      "shop": "B01",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I07",
+      "name": "豆浆",
+      "price": 3,
+      "effect": "饱腹+8、精力+5",
+      "shop": "B01",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I08",
+      "name": "油条",
+      "price": 2,
+      "effect": "饱腹+6",
+      "shop": "B01",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I09",
+      "name": "粽子",
+      "price": 6,
+      "effect": "饱腹+18",
+      "shop": "B01",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I10",
+      "name": "烤红薯",
+      "price": 5,
+      "effect": "饱腹+15、心情+2",
+      "shop": "B07",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I11",
+      "name": "咖啡",
+      "price": 10,
+      "effect": "精力+15",
+      "shop": "S26",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I12",
+      "name": "甜点",
+      "price": 8,
+      "effect": "心情+5",
+      "shop": "S26",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I13",
+      "name": "茶",
+      "price": 5,
+      "effect": "心情+3",
+      "shop": "S21",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I14",
+      "name": "酒",
+      "price": 8,
+      "effect": "心情+10、次日体力-8",
+      "shop": "S20",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I15",
+      "name": "汽水",
+      "price": 3,
+      "effect": "心情+2、精力+3",
+      "shop": "B11",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I16",
+      "name": "泡澡",
+      "price": 12,
+      "effect": "体力+20、心情+12",
+      "shop": "S19",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I17",
+      "name": "桑拿",
+      "price": 15,
+      "effect": "体力+10、心情+8",
+      "shop": "S19",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I18",
+      "name": "搓背",
+      "price": 18,
+      "effect": "心情+18",
+      "shop": "S19",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I19",
+      "name": "洗浴过夜",
+      "price": 24,
+      "effect": "体力+32、心情+8",
+      "shop": "S19",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I20",
+      "name": "酒店客房",
+      "price": 80,
+      "effect": "体力+35、饱腹+20",
+      "shop": "S25",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I21",
+      "name": "街机",
+      "price": 1,
+      "effect": "心情+2",
+      "shop": "S18",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I22",
+      "name": "抓娃娃",
+      "price": 2,
+      "effect": "20%抓到，心情+15",
+      "shop": "S18",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I23",
+      "name": "电影票",
+      "price": 15,
+      "effect": "心情+18、票根进图鉴",
+      "shop": "S17",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I24",
+      "name": "KTV",
+      "price": 30,
+      "effect": "心情+20、交情+1",
+      "shop": "S23",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "I25",
+      "name": "网吧",
+      "price": 2,
+      "effect": "心情+3、可查行情",
+      "shop": "S24",
+      "kind": "instant",
+      "kindName": "即用型"
+    },
+    {
+      "id": "C01",
+      "name": "医药包",
+      "price": 15,
+      "useWhen": "体力<20 或生病",
+      "effect": "状态重置、体力+20",
+      "shop": "S19",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C02",
+      "name": "感冒药",
+      "price": 8,
+      "useWhen": "感冒状态",
+      "effect": "解除感冒",
+      "shop": "S19",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C03",
+      "name": "跌打酒",
+      "price": 12,
+      "useWhen": "搬货后肌肉酸痛",
+      "effect": "体力+10、次日体力不降",
+      "shop": "S19",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C04",
+      "name": "创可贴",
+      "price": 3,
+      "useWhen": "小伤",
+      "effect": "止血，避免感染",
+      "shop": "S19",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C05",
+      "name": "晕车药",
+      "price": 5,
+      "useWhen": "坐三轮/渡船前",
+      "effect": "免疫晕车（心情-5）",
+      "shop": "S19",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C06",
+      "name": "干粮",
+      "price": 8,
+      "useWhen": "饱腹<30 且在户外",
+      "effect": "饱腹+15",
+      "shop": "B01",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C07",
+      "name": "面包",
+      "price": 5,
+      "useWhen": "饱腹<40",
+      "effect": "饱腹+12",
+      "shop": "B01",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C08",
+      "name": "牛奶",
+      "price": 4,
+      "useWhen": "任何",
+      "effect": "饱腹+6、精力+8",
+      "shop": "B01",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C09",
+      "name": "巧克力",
+      "price": 6,
+      "useWhen": "精力<30",
+      "effect": "精力+12、心情+3",
+      "shop": "B11",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C10",
+      "name": "压缩饼干",
+      "price": 10,
+      "useWhen": "长途出行",
+      "effect": "饱腹+25",
+      "shop": "B01",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C11",
+      "name": "烟",
+      "price": 20,
+      "useWhen": "抽烟的人",
+      "effect": "好感+1",
+      "shop": "B11",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C12",
+      "name": "酒",
+      "price": 45,
+      "useWhen": "喝酒的人",
+      "effect": "好感+2",
+      "shop": "B11",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C13",
+      "name": "茶叶",
+      "price": 35,
+      "useWhen": "喝茶的人",
+      "effect": "好感+2",
+      "shop": "B11",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C14",
+      "name": "书",
+      "price": 8,
+      "useWhen": "读书的人",
+      "effect": "好感+1，可借出",
+      "shop": "B11",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C15",
+      "name": "花",
+      "price": 15,
+      "useWhen": "任何人",
+      "effect": "好感+1、心情+3",
+      "shop": "B11",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C16",
+      "name": "水果",
+      "price": 18,
+      "useWhen": "任何人",
+      "effect": "好感+1",
+      "shop": "B01",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C17",
+      "name": "糕点",
+      "price": 12,
+      "useWhen": "任何人",
+      "effect": "好感+1",
+      "shop": "S26",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C18",
+      "name": "丝巾",
+      "price": 60,
+      "useWhen": "女性",
+      "effect": "好感+3",
+      "shop": "B04",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C19",
+      "name": "打火机",
+      "price": 10,
+      "useWhen": "抽烟的人",
+      "effect": "好感+2",
+      "shop": "B11",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C20",
+      "name": "钢笔",
+      "price": 25,
+      "useWhen": "读书/写字的人",
+      "effect": "好感+2",
+      "shop": "B11",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C21",
+      "name": "手套",
+      "price": 20,
+      "useWhen": "干活的人",
+      "effect": "好感+2",
+      "shop": "B04",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C22",
+      "name": "围巾",
+      "price": 40,
+      "useWhen": "任何人",
+      "effect": "好感+2、心情+2",
+      "shop": "B04",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C23",
+      "name": "扳手",
+      "price": 30,
+      "useWhen": "修车委托",
+      "effect": "收入+16",
+      "shop": "B12",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C24",
+      "name": "螺丝刀",
+      "price": 15,
+      "useWhen": "修家电委托",
+      "effect": "收入+10",
+      "shop": "B12",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C25",
+      "name": "锤子",
+      "price": 25,
+      "useWhen": "修屋顶委托",
+      "effect": "收入+12",
+      "shop": "B12",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C26",
+      "name": "钳子",
+      "price": 20,
+      "useWhen": "修电路委托",
+      "effect": "收入+10",
+      "shop": "B12",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C27",
+      "name": "卷尺",
+      "price": 10,
+      "useWhen": "搬家委托",
+      "effect": "收入+8",
+      "shop": "B12",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C28",
+      "name": "手电筒",
+      "price": 18,
+      "useWhen": "夜间/室内委托",
+      "effect": "收入+8，心情+2",
+      "shop": "B12",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C29",
+      "name": "绳子",
+      "price": 8,
+      "useWhen": "挑运委托",
+      "effect": "载重+1 箱",
+      "shop": "B12",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "C30",
+      "name": "胶带",
+      "price": 5,
+      "useWhen": "修补委托",
+      "effect": "收入+6",
+      "shop": "B12",
+      "kind": "carried",
+      "kindName": "携带型"
+    },
+    {
+      "id": "E01",
+      "name": "工作服",
+      "price": 40,
+      "effect": "搬货效率+10%",
+      "slot": "衣",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "E02",
+      "name": "雨衣",
+      "price": 35,
+      "effect": "雨天照常出摊",
+      "slot": "衣",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "E03",
+      "name": "棉袄",
+      "price": 55,
+      "effect": "冬季不扣心情",
+      "slot": "衣",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "E04",
+      "name": "围裙",
+      "price": 20,
+      "effect": "摆摊时心情+2/日",
+      "slot": "衣",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "E05",
+      "name": "反光背心",
+      "price": 30,
+      "effect": "夜间委托收入+10%",
+      "slot": "衣",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "E06",
+      "name": "好鞋",
+      "price": 60,
+      "effect": "走路速度+5%",
+      "slot": "鞋",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "E07",
+      "name": "雨靴",
+      "price": 45,
+      "effect": "雨天不减速",
+      "slot": "鞋",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "E08",
+      "name": "布鞋",
+      "price": 15,
+      "effect": "走路速度+2%",
+      "slot": "鞋",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "E09",
+      "name": "手套",
+      "price": 25,
+      "effect": "搬重物不扣体力",
+      "slot": "手",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "E10",
+      "name": "防滑手套",
+      "price": 35,
+      "effect": "搬重物不扣体力、雨天不滑",
+      "slot": "手",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "E11",
+      "name": "劳保手套",
+      "price": 12,
+      "effect": "搬重物体力消耗-50%",
+      "slot": "手",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "E12",
+      "name": "腰包",
+      "price": 25,
+      "effect": "背包+2 格",
+      "slot": "随身",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "E13",
+      "name": "水壶",
+      "price": 20,
+      "effect": "户外体力消耗-10%",
+      "slot": "随身",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "E14",
+      "name": "头灯",
+      "price": 40,
+      "effect": "夜间视野+，委托收入+8",
+      "slot": "随身",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "E15",
+      "name": "护膝",
+      "price": 30,
+      "effect": "爬坎体力消耗-30%",
+      "slot": "随身",
+      "shop": "B04",
+      "kind": "equipped",
+      "kindName": "装备型"
+    },
+    {
+      "id": "V01",
+      "name": "长租钥匙",
+      "price": 600,
+      "effect": "进出住处",
+      "consumable": false,
+      "kind": "voucher",
+      "kindName": "凭证型"
+    },
+    {
+      "id": "V02",
+      "name": "摊位许可证",
+      "price": 840,
+      "effect": "合法摆摊",
+      "consumable": false,
+      "kind": "voucher",
+      "kindName": "凭证型"
+    },
+    {
+      "id": "V03",
+      "name": "房产证",
+      "price": 2500,
+      "effect": "结局A条件",
+      "consumable": false,
+      "kind": "voucher",
+      "kindName": "凭证型"
+    },
+    {
+      "id": "V04",
+      "name": "车钥匙",
+      "price": 450,
+      "effect": "开车停车",
+      "consumable": false,
+      "kind": "voucher",
+      "kindName": "凭证型"
+    },
+    {
+      "id": "V05",
+      "name": "船票",
+      "price": 2,
+      "effect": "跨江一次",
+      "consumable": true,
+      "kind": "voucher",
+      "kindName": "凭证型"
+    },
+    {
+      "id": "V06",
+      "name": "图书借阅证",
+      "price": 50,
+      "effect": "借书不花钱",
+      "consumable": false,
+      "kind": "voucher",
+      "kindName": "凭证型"
+    },
+    {
+      "id": "V07",
+      "name": "钓鱼证",
+      "price": 30,
+      "effect": "江边钓鱼",
+      "consumable": false,
+      "kind": "voucher",
+      "kindName": "凭证型"
+    },
+    {
+      "id": "V08",
+      "name": "采集证",
+      "price": 80,
+      "effect": "后山采药",
+      "consumable": false,
+      "kind": "voucher",
+      "kindName": "凭证型"
+    },
+    {
+      "id": "V09",
+      "name": "摊位升级证",
+      "price": 100,
+      "effect": "摊位升到 L4",
+      "consumable": false,
+      "kind": "voucher",
+      "kindName": "凭证型"
+    },
+    {
+      "id": "V10",
+      "name": "商场会员卡",
+      "price": 100,
+      "effect": "商场消费九折",
+      "consumable": false,
+      "kind": "voucher",
+      "kindName": "凭证型"
+    },
+    {
+      "id": "M01",
+      "name": "面粉",
+      "price": 5,
+      "use": "做面食",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M02",
+      "name": "鸡蛋",
+      "price": 8,
+      "use": "做菜",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M03",
+      "name": "猪肉",
+      "price": 15,
+      "use": "做荤菜",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M04",
+      "name": "青菜",
+      "price": 3,
+      "use": "做菜",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M05",
+      "name": "豆腐",
+      "price": 4,
+      "use": "做菜",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M06",
+      "name": "辣椒",
+      "price": 2,
+      "use": "调味",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M07",
+      "name": "花椒",
+      "price": 3,
+      "use": "调味",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M08",
+      "name": "酱油",
+      "price": 6,
+      "use": "调味",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M09",
+      "name": "醋",
+      "price": 5,
+      "use": "调味",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M10",
+      "name": "盐",
+      "price": 2,
+      "use": "调味",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M11",
+      "name": "艾草",
+      "price": 4,
+      "use": "做药包",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M12",
+      "name": "薄荷",
+      "price": 3,
+      "use": "做清凉油",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M13",
+      "name": "陈皮",
+      "price": 6,
+      "use": "泡水",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M14",
+      "name": "枸杞",
+      "price": 8,
+      "use": "泡水",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M15",
+      "name": "当归",
+      "price": 12,
+      "use": "做药酒",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M16",
+      "name": "机油",
+      "price": 25,
+      "use": "车辆保养",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M17",
+      "name": "轮胎",
+      "price": 120,
+      "use": "车辆维修",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M18",
+      "name": "灯泡",
+      "price": 5,
+      "use": "家居照明",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M19",
+      "name": "电线",
+      "price": 8,
+      "use": "修电路",
+      "kind": "material",
+      "kindName": "材料型"
+    },
+    {
+      "id": "M20",
+      "name": "螺丝",
+      "price": 3,
+      "use": "修家电",
+      "kind": "material",
+      "kindName": "材料型"
+    }
+  ]
+}
