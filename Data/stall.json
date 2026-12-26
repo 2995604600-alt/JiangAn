@@ -1,0 +1,35 @@
+{
+  "table": "stall",
+  "name": "摊位等级",
+  "count": 4,
+  "rows": [
+    {
+      "level": 1,
+      "name": "铁架摊",
+      "cost": 840,
+      "mult": 1.0,
+      "upkeep": 15
+    },
+    {
+      "level": 2,
+      "name": "帆布棚",
+      "cost": 1000,
+      "mult": 1.35,
+      "upkeep": 22
+    },
+    {
+      "level": 3,
+      "name": "玻璃柜",
+      "cost": 1800,
+      "mult": 1.75,
+      "upkeep": 32
+    },
+    {
+      "level": 4,
+      "name": "双摊位",
+      "cost": 3000,
+      "mult": 2.3,
+      "upkeep": 55
+    }
+  ]
+}

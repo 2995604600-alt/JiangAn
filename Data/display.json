@@ -1,0 +1,49 @@
+{
+  "table": "display",
+  "name": "收藏陈列",
+  "count": 7,
+  "rows": [
+    {
+      "name": "娃娃",
+      "from": "抓娃娃",
+      "needs": "收藏架",
+      "mood": 3
+    },
+    {
+      "name": "电影票根",
+      "from": "电影院",
+      "needs": "相框",
+      "mood": 2
+    },
+    {
+      "name": "鱼",
+      "from": "钓鱼",
+      "needs": "鱼缸",
+      "mood": 4
+    },
+    {
+      "name": "照片",
+      "from": "拍照",
+      "needs": "相框",
+      "mood": 3
+    },
+    {
+      "name": "书",
+      "from": "书局",
+      "needs": "书架",
+      "mood": 2
+    },
+    {
+      "name": "纪念品",
+      "from": "隐藏支线",
+      "needs": "收藏架",
+      "mood": 5
+    },
+    {
+      "name": "花",
+      "from": "买/种",
+      "needs": "花瓶",
+      "mood": 2
+    }
+  ]
+}

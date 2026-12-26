@@ -1,0 +1,97 @@
+{
+  "table": "cars",
+  "name": "载具",
+  "count": 9,
+  "rows": [
+    {
+      "id": "CAR-L1",
+      "asset": "vehicles_cars_low_sedan",
+      "tier": "低",
+      "name": "经济型轿车",
+      "price": 450,
+      "speedBonus": 0.35,
+      "cargoBonus": 0,
+      "maintPerDay": 1
+    },
+    {
+      "id": "CAR-L2",
+      "asset": "vehicles_cars_low_suv",
+      "tier": "低",
+      "name": "紧凑型 SUV",
+      "price": 550,
+      "speedBonus": 0.3,
+      "cargoBonus": 2,
+      "maintPerDay": 2
+    },
+    {
+      "id": "CAR-L3",
+      "asset": "vehicles_cars_low_sports",
+      "tier": "低",
+      "name": "双门跑车",
+      "price": 700,
+      "speedBonus": 0.45,
+      "cargoBonus": 0,
+      "maintPerDay": 3
+    },
+    {
+      "id": "CAR-M1",
+      "asset": "vehicles_cars_mid_sedan",
+      "tier": "中",
+      "name": "中型轿车",
+      "price": 1000,
+      "speedBonus": 0.5,
+      "cargoBonus": 0,
+      "maintPerDay": 3
+    },
+    {
+      "id": "CAR-M2",
+      "asset": "vehicles_cars_mid_suv",
+      "tier": "中",
+      "name": "中型 SUV",
+      "price": 1200,
+      "speedBonus": 0.45,
+      "cargoBonus": 4,
+      "maintPerDay": 4
+    },
+    {
+      "id": "CAR-M3",
+      "asset": "vehicles_cars_mid_sports",
+      "tier": "中",
+      "name": "运动跑车",
+      "price": 1500,
+      "speedBonus": 0.6,
+      "cargoBonus": 0,
+      "maintPerDay": 6
+    },
+    {
+      "id": "CAR-H1",
+      "asset": "vehicles_cars_high_sedan",
+      "tier": "高",
+      "name": "行政轿车",
+      "price": 1700,
+      "speedBonus": 0.65,
+      "cargoBonus": 0,
+      "maintPerDay": 8
+    },
+    {
+      "id": "CAR-H2",
+      "asset": "vehicles_cars_high_suv",
+      "tier": "高",
+      "name": "全尺寸 SUV",
+      "price": 2000,
+      "speedBonus": 0.55,
+      "cargoBonus": 6,
+      "maintPerDay": 10
+    },
+    {
+      "id": "CAR-H3",
+      "asset": "vehicles_cars_high_sports",
+      "tier": "高",
+      "name": "超级跑车",
+      "price": 2400,
+      "speedBonus": 0.8,
+      "cargoBonus": 0,
+      "maintPerDay": 14
+    }
+  ]
+}

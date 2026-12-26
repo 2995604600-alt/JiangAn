@@ -1,0 +1,47 @@
+{
+  "table": "gameplay",
+  "name": "玩法线",
+  "count": 5,
+  "rows": [
+    {
+      "id": "G-COOK",
+      "name": "烹饪",
+      "unlock": "长租后（有厨房）",
+      "loop": "买食材→做菜→吃",
+      "save": "450 元/90 天",
+      "recipes": 8
+    },
+    {
+      "id": "G-FARM",
+      "name": "种植",
+      "unlock": "半山小院或云栖阁楼",
+      "loop": "买种子→浇水 7 天→收",
+      "save": "360 元/90 天",
+      "plots": 3
+    },
+    {
+      "id": "G-FISH",
+      "name": "钓鱼",
+      "unlock": "钓鱼证 30",
+      "loop": "买饵→钓→鱼",
+      "save": "540 元/90 天",
+      "fish": 4
+    },
+    {
+      "id": "G-GATHER",
+      "name": "采集",
+      "unlock": "采集证 80",
+      "loop": "上山→采药→做药",
+      "save": "315 元/90 天",
+      "herbs": 5
+    },
+    {
+      "id": "G-FIX",
+      "name": "修理",
+      "unlock": "手艺 3",
+      "loop": "接委托→用工具→修",
+      "save": "480 元/90 天",
+      "tools": 8
+    }
+  ]
+}

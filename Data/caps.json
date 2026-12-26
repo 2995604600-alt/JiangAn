@@ -1,0 +1,128 @@
+{
+  "table": "caps",
+  "name": "状态上限",
+  "count": 4,
+  "rows": [
+    {
+      "key": "stamina",
+      "base": 100,
+      "max": 150,
+      "weeklyGain": 6,
+      "sources": [
+        {
+          "what": "健身",
+          "where": "B10",
+          "cost": "体力-6、心情+3",
+          "gain": 2,
+          "perWeek": 3
+        },
+        {
+          "what": "晨练",
+          "where": "P01",
+          "cost": "体力-4",
+          "gain": 1,
+          "perWeek": 3
+        }
+      ],
+      "unlocks": [
+        {
+          "at": 120,
+          "what": "重体力委托",
+          "effect": "收入+30%"
+        },
+        {
+          "at": 150,
+          "what": "挑战委托",
+          "effect": "收入+60%"
+        }
+      ],
+      "maxAt": "第60天"
+    },
+    {
+      "key": "focus",
+      "base": 100,
+      "max": 150,
+      "weeklyGain": 4,
+      "sources": [
+        {
+          "what": "读书",
+          "where": "S27 图书馆",
+          "cost": "精力-10",
+          "gain": 2,
+          "perWeek": 2
+        },
+        {
+          "what": "读完一本书",
+          "where": "任意",
+          "cost": "精力-15",
+          "gain": 3,
+          "perWeek": 99
+        }
+      ],
+      "unlocks": [
+        {
+          "at": 120,
+          "what": "精细委托",
+          "effect": "收入+25%"
+        },
+        {
+          "at": 150,
+          "what": "夜班",
+          "effect": "收入+40%"
+        }
+      ],
+      "maxAt": "第85天"
+    },
+    {
+      "key": "mood",
+      "base": 100,
+      "max": 150,
+      "weeklyGain": 0,
+      "sources": [
+        {
+          "what": "收藏摆放",
+          "gain": 1,
+          "cap": 20
+        },
+        {
+          "what": "特殊场景",
+          "gain": 2,
+          "cap": 10
+        },
+        {
+          "what": "定制装修",
+          "gain": 5,
+          "cap": 1
+        },
+        {
+          "what": "交情达到5",
+          "gain": 5,
+          "cap": 1
+        },
+        {
+          "what": "隐藏支线",
+          "gain": 5,
+          "cap": 3
+        }
+      ],
+      "unlocks": [
+        {
+          "at": 120,
+          "what": "隐藏对话"
+        },
+        {
+          "at": 150,
+          "what": "真结局选项"
+        }
+      ],
+      "maxAt": "第90天",
+      "hidden": "上限越高，坏事件掉的心情越少（−10 → −7）"
+    },
+    {
+      "key": "hunger",
+      "base": 100,
+      "max": 100,
+      "grows": false
+    }
+  ]
+}

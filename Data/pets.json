@@ -1,0 +1,127 @@
+{
+  "table": "pets",
+  "name": "宠物",
+  "count": 12,
+  "rows": [
+    {
+      "id": "PET-D1",
+      "asset": "pets_dog_brown",
+      "species": "狗",
+      "name": "中华田园犬",
+      "price": 80,
+      "foodPerDay": 4,
+      "moodBonus": 3,
+      "special": "每天叼来 1–5 元"
+    },
+    {
+      "id": "PET-D2",
+      "asset": "pets_dog_corgi",
+      "species": "狗",
+      "name": "柯基",
+      "price": 180,
+      "foodPerDay": 5,
+      "moodBonus": 4,
+      "special": "腿短，跟随时速度 −2%"
+    },
+    {
+      "id": "PET-D3",
+      "asset": "pets_dog_shiba",
+      "species": "狗",
+      "name": "柴犬",
+      "price": 220,
+      "foodPerDay": 5,
+      "moodBonus": 4,
+      "special": "自己认家，不会走丢"
+    },
+    {
+      "id": "PET-D4",
+      "asset": "pets_dog_golden",
+      "species": "狗",
+      "name": "金毛寻回犬",
+      "price": 320,
+      "foodPerDay": 6,
+      "moodBonus": 5,
+      "special": "NPC 好感 +1/日"
+    },
+    {
+      "id": "PET-D5",
+      "asset": "pets_dog_border",
+      "species": "狗",
+      "name": "边境牧羊犬",
+      "price": 380,
+      "foodPerDay": 6,
+      "moodBonus": 5,
+      "special": "委托耗时 −10%"
+    },
+    {
+      "id": "PET-D6",
+      "asset": "pets_dog_poodle",
+      "species": "狗",
+      "name": "贵宾犬",
+      "price": 300,
+      "foodPerDay": 7,
+      "moodBonus": 6,
+      "special": "声望 +1/日"
+    },
+    {
+      "id": "PET-C1",
+      "asset": "pets_cat_tabby",
+      "species": "猫",
+      "name": "狸花猫",
+      "price": 90,
+      "foodPerDay": 3,
+      "moodBonus": 2,
+      "special": "仓库损耗 −2%"
+    },
+    {
+      "id": "PET-C2",
+      "asset": "pets_cat_orange",
+      "species": "猫",
+      "name": "橘猫",
+      "price": 100,
+      "foodPerDay": 4,
+      "moodBonus": 3,
+      "special": "口粮 +1，心情额外 +1"
+    },
+    {
+      "id": "PET-C3",
+      "asset": "pets_cat_calico",
+      "species": "猫",
+      "name": "三花猫",
+      "price": 160,
+      "foodPerDay": 4,
+      "moodBonus": 3,
+      "special": "摆摊收入 +2%"
+    },
+    {
+      "id": "PET-C4",
+      "asset": "pets_cat_cow",
+      "species": "猫",
+      "name": "黑白奶牛猫",
+      "price": 150,
+      "foodPerDay": 3,
+      "moodBonus": 2,
+      "special": "夜间心情 +2"
+    },
+    {
+      "id": "PET-C5",
+      "asset": "pets_cat_siamese",
+      "species": "猫",
+      "name": "暹罗猫",
+      "price": 350,
+      "foodPerDay": 5,
+      "moodBonus": 5,
+      "special": "触发特殊对话"
+    },
+    {
+      "id": "PET-C6",
+      "asset": "pets_cat_ragdoll",
+      "species": "猫",
+      "name": "布偶猫",
+      "price": 450,
+      "foodPerDay": 6,
+      "moodBonus": 6,
+      "special": "约会时对方好感 +2"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "table": "houses",
+  "name": "住宅",
+  "count": 4,
+  "rows": [
+    {
+      "id": "H1",
+      "name": "民居·乙",
+      "building": "B16",
+      "tier": 2,
+      "x0": 3620,
+      "x1": 4180,
+      "downpay": 2500,
+      "full": 3400,
+      "monthly": 360,
+      "months": 3,
+      "rent": 120,
+      "room": "room27"
+    },
+    {
+      "id": "H2",
+      "name": "半山小院",
+      "building": "B15",
+      "tier": 2,
+      "x0": 2420,
+      "x1": 2980,
+      "downpay": 2700,
+      "full": 3600,
+      "monthly": 380,
+      "months": 3,
+      "rent": 140,
+      "room": "room28"
+    },
+    {
+      "id": "H3",
+      "name": "云栖阁楼",
+      "building": "B13",
+      "tier": 2,
+      "x0": 50,
+      "x1": 550,
+      "downpay": 3000,
+      "full": 4000,
+      "monthly": 400,
+      "months": 3,
+      "rent": 160,
+      "room": "room29"
+    },
+    {
+      "id": "H4",
+      "name": "东岸别墅",
+      "building": "EV4",
+      "tier": 1,
+      "x0": 3400,
+      "x1": 4100,
+      "downpay": 8000,
+      "full": 8000,
+      "monthly": 0,
+      "months": 0,
+      "rent": 600,
+      "room": null,
+      "note": "二周目，需对岸声望 5"
+    }
+  ]
+}

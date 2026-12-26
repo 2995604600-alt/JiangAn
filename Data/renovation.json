@@ -1,0 +1,31 @@
+{
+  "table": "renovation",
+  "name": "装修档位",
+  "count": 4,
+  "rows": [
+    {
+      "level": "毛坯",
+      "cumCost": 0,
+      "mood": 0,
+      "unlock": "能住"
+    },
+    {
+      "level": "简装",
+      "cumCost": 800,
+      "mood": 3,
+      "unlock": "储物柜30格"
+    },
+    {
+      "level": "精装",
+      "cumCost": 2000,
+      "mood": 6,
+      "unlock": "收藏架、厨房"
+    },
+    {
+      "level": "定制",
+      "cumCost": 4000,
+      "mood": 10,
+      "unlock": "客人来访、四种风格"
+    }
+  ]
+}

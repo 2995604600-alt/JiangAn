@@ -1,0 +1,147 @@
+{
+  "table": "furniture",
+  "name": "家具",
+  "count": 20,
+  "rows": [
+    {
+      "id": "F01",
+      "name": "床",
+      "price": 200,
+      "effect": "体力恢复+5",
+      "group": "必需"
+    },
+    {
+      "id": "F02",
+      "name": "桌",
+      "price": 80,
+      "effect": "在家吃饭心情+2",
+      "group": "必需"
+    },
+    {
+      "id": "F03",
+      "name": "椅子×2",
+      "price": 60,
+      "effect": "—",
+      "group": "必需"
+    },
+    {
+      "id": "F04",
+      "name": "灶台",
+      "price": 150,
+      "effect": "解锁烹饪",
+      "group": "必需"
+    },
+    {
+      "id": "F05",
+      "name": "衣柜",
+      "price": 120,
+      "effect": "储物+10格",
+      "group": "必需"
+    },
+    {
+      "id": "F06",
+      "name": "书架",
+      "price": 180,
+      "effect": "书可摆放，心情+2",
+      "group": "功能"
+    },
+    {
+      "id": "F07",
+      "name": "冰箱",
+      "price": 300,
+      "effect": "食材保质期×2",
+      "group": "功能"
+    },
+    {
+      "id": "F08",
+      "name": "洗衣机",
+      "price": 250,
+      "effect": "心情+2",
+      "group": "功能"
+    },
+    {
+      "id": "F09",
+      "name": "鞋柜",
+      "price": 60,
+      "effect": "进门心情+1",
+      "group": "功能"
+    },
+    {
+      "id": "F10",
+      "name": "灯",
+      "price": 50,
+      "effect": "夜间在家不扣心情",
+      "group": "功能"
+    },
+    {
+      "id": "F11",
+      "name": "沙发",
+      "price": 220,
+      "effect": "休息心情+3",
+      "group": "装饰"
+    },
+    {
+      "id": "F12",
+      "name": "茶几",
+      "price": 90,
+      "effect": "—",
+      "group": "装饰"
+    },
+    {
+      "id": "F13",
+      "name": "窗帘",
+      "price": 70,
+      "effect": "睡眠+3",
+      "group": "装饰"
+    },
+    {
+      "id": "F14",
+      "name": "地毯",
+      "price": 110,
+      "effect": "心情+2",
+      "group": "装饰"
+    },
+    {
+      "id": "F15",
+      "name": "画",
+      "price": 100,
+      "effect": "心情+3",
+      "group": "装饰"
+    },
+    {
+      "id": "F16",
+      "name": "收藏架",
+      "price": 200,
+      "effect": "解锁陈列",
+      "group": "陈列"
+    },
+    {
+      "id": "F17",
+      "name": "花瓶",
+      "price": 40,
+      "effect": "可插花，心情+2",
+      "group": "陈列"
+    },
+    {
+      "id": "F18",
+      "name": "鱼缸",
+      "price": 160,
+      "effect": "可养鱼，心情+4",
+      "group": "陈列"
+    },
+    {
+      "id": "F19",
+      "name": "相框",
+      "price": 50,
+      "effect": "可放照片，心情+3",
+      "group": "陈列"
+    },
+    {
+      "id": "F20",
+      "name": "挂钟",
+      "price": 80,
+      "effect": "显示时间",
+      "group": "陈列"
+    }
+  ]
+}

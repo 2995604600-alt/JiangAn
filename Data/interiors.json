@@ -1,0 +1,42 @@
+{
+  "table": "interiors",
+  "name": "室内",
+  "count": 4,
+  "rows": [
+    {
+      "id": "room27",
+      "name": "民居·乙",
+      "building": "B16",
+      "size": "400×400",
+      "displaySlots": 6,
+      "garden": 0,
+      "type": "residential"
+    },
+    {
+      "id": "room28",
+      "name": "半山小院",
+      "building": "B15",
+      "size": "450×450",
+      "displaySlots": 6,
+      "garden": 3,
+      "type": "residential"
+    },
+    {
+      "id": "room29",
+      "name": "云栖阁楼",
+      "building": "B13",
+      "size": "500×450",
+      "displaySlots": 12,
+      "garden": 2,
+      "type": "residential"
+    },
+    {
+      "id": "room30",
+      "name": "书局二楼阅览区",
+      "building": "B11",
+      "size": "350×300",
+      "func": "读书（精力上限成长）",
+      "type": "public"
+    }
+  ]
+}
