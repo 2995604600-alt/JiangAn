@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1500" height="2400" viewBox="0 0 1500 2400" font-family="Microsoft YaHei, SimHei, sans-serif">
 <rect x="0" y="0" width="1500" height="2400" fill="#f3eee2"/>
-<text x="70" y="34" font-size="19" font-weight="700" fill="#1d1d1b">江岸谋生记 · 江岸山城 + 对岸（东岸）+ 跨江大桥 + 曲折步道 俯视布局图（初版 v0.6）</text>
-<text x="70" y="58" font-size="11" fill="#555">单位 cm · x 向东、y 向北（上山）· 比例 1 px = 10 cm · 北岸 y∈[-3100,5100]、江面 3700、对岸 y∈[-15100,-6800] · 数据同 地图摆放数据.json（含跨江大桥、崖壁步道 W03、之字步道 W11/W12、崖壁观景台 F04）</text>
+<text x="70" y="34" font-size="19" font-weight="700" fill="#1d1d1b">江岸谋生记 · 江岸山城 + 对岸（东岸）+ 跨江大桥 + 曲折步道 俯视布局图（v3 · 2026-12-27）</text>
+<text x="70" y="58" font-size="11" fill="#555">单位 cm · x 向东、y 向北（上山）· 比例 1 px = 10 cm · 北岸 y∈[-3100,5100]、江面 3700、对岸 y∈[-15100,-6800] · 依据 v3 修订后完整版 · 靛蓝为展车，橙色为摊亭，紫点为宠物，黄点为灯，棕点为座椅。点标仅示中心。</text>
 <rect x="70" y="90" width="1000.0" height="840.0" fill="#efe7d6"/>
 <rect x="70" y="850" width="1000.0" height="80.0" fill="#d6cfbd"/>
 <rect x="70" y="930" width="1000.0" height="370.0" fill="#a8cbd9"/>
@@ -327,6 +327,15 @@
 <rect x="412" y="1426.9" width="30.0" height="3.8" fill="#3a3a3a"/>
 <rect x="412" y="1419.4" width="30.0" height="3.8" fill="#3a3a3a"/>
 <rect x="412" y="1411.9" width="30.0" height="3.8" fill="#3a3a3a"/>
+<rect x="882" y="1410" width="30.0" height="60.0" fill="#ffffff" opacity="0.9"/>
+<rect x="882" y="1464.4" width="30.0" height="3.8" fill="#3a3a3a"/>
+<rect x="882" y="1456.9" width="30.0" height="3.8" fill="#3a3a3a"/>
+<rect x="882" y="1449.4" width="30.0" height="3.8" fill="#3a3a3a"/>
+<rect x="882" y="1441.9" width="30.0" height="3.8" fill="#3a3a3a"/>
+<rect x="882" y="1434.4" width="30.0" height="3.8" fill="#3a3a3a"/>
+<rect x="882" y="1426.9" width="30.0" height="3.8" fill="#3a3a3a"/>
+<rect x="882" y="1419.4" width="30.0" height="3.8" fill="#3a3a3a"/>
+<rect x="882" y="1411.9" width="30.0" height="3.8" fill="#3a3a3a"/>
 <rect x="592" y="1810" width="30.0" height="60.0" fill="#ffffff" opacity="0.9"/>
 <rect x="592" y="1864.4" width="30.0" height="3.8" fill="#3a3a3a"/>
 <rect x="592" y="1856.9" width="30.0" height="3.8" fill="#3a3a3a"/>
@@ -451,12 +460,12 @@
 <rect x="414" y="381.4" width="54.0" height="52.0" fill="#cfe0c6" stroke="#5d5346" stroke-width="1"/>
 <text x="441" y="372.4" font-size="8" fill="#1d1d1b" text-anchor="middle" font-weight="700">B11 索道书局</text>
 <circle cx="441" cy="440.2" r="2.4" fill="#c0392b"/>
-<rect x="530" y="381.4" width="66.0" height="52.0" fill="#cfe0c6" stroke="#5d5346" stroke-width="1"/>
-<text x="563" y="404.4" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">B12</text>
-<text x="563" y="413.4" font-size="8" fill="#3b3327" text-anchor="middle">轮渡车行</text>
-<circle cx="563" cy="440.2" r="2.4" fill="#c0392b"/>
+<rect x="820" y="381.4" width="66.0" height="52.0" fill="#cfe0c6" stroke="#5d5346" stroke-width="1"/>
+<text x="853" y="404.4" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">B12</text>
+<text x="853" y="413.4" font-size="8" fill="#3b3327" text-anchor="middle">轮渡车行</text>
+<circle cx="853" cy="440.2" r="2.4" fill="#c0392b"/>
 <rect x="575" y="133.4" width="50.0" height="40.0" fill="#cfe0c6" stroke="#5d5346" stroke-width="1"/>
-<text x="600" y="124.4" font-size="8" fill="#1d1d1b" text-anchor="middle" font-weight="700">B13 云栖住宅</text>
+<text x="600" y="124.4" font-size="8" fill="#1d1d1b" text-anchor="middle" font-weight="700">B13 云栖阁楼</text>
 <circle cx="600" cy="180.2" r="2.4" fill="#c0392b"/>
 <rect x="691.5" y="110" width="57.0" height="63.4" fill="#f2cba4" stroke="#5d5346" stroke-width="1"/>
 <text x="720" y="138.7" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">B14</text>
@@ -464,7 +473,7 @@
 <circle cx="720" cy="180.2" r="2.4" fill="#c0392b"/>
 <rect x="812" y="110" width="56.0" height="63.4" fill="#ded8ca" stroke="#5d5346" stroke-width="1"/>
 <text x="840" y="138.7" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">B15</text>
-<text x="840" y="147.7" font-size="8" fill="#3b3327" text-anchor="middle">民居·甲</text>
+<text x="840" y="147.7" font-size="8" fill="#3b3327" text-anchor="middle">半山小院</text>
 <rect x="932" y="110" width="56.0" height="63.4" fill="#ded8ca" stroke="#5d5346" stroke-width="1"/>
 <text x="960" y="138.7" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">B16</text>
 <text x="960" y="147.7" font-size="8" fill="#3b3327" text-anchor="middle">民居·乙</text>
@@ -484,10 +493,10 @@
 <text x="175" y="1352" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">D01</text>
 <text x="175" y="1361" font-size="8" fill="#3b3327" text-anchor="middle">对岸候船楼</text>
 <circle cx="175" cy="1325" r="2.4" fill="#c0392b"/>
-<rect x="270" y="1330" width="100.0" height="60.0" fill="#f2cba4" stroke="#5d5346" stroke-width="1"/>
-<text x="320" y="1357" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">D02</text>
-<text x="320" y="1366" font-size="8" fill="#3b3327" text-anchor="middle">顺风货栈</text>
-<circle cx="320" cy="1325" r="2.4" fill="#c0392b"/>
+<rect x="265" y="1330" width="100.0" height="60.0" fill="#f2cba4" stroke="#5d5346" stroke-width="1"/>
+<text x="315" y="1357" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">D02</text>
+<text x="315" y="1366" font-size="8" fill="#3b3327" text-anchor="middle">顺风货栈</text>
+<circle cx="315" cy="1325" r="2.4" fill="#c0392b"/>
 <rect x="430" y="1330" width="120.0" height="60.0" fill="#f2cba4" stroke="#5d5346" stroke-width="1"/>
 <text x="490" y="1357" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">D06</text>
 <text x="490" y="1366" font-size="8" fill="#3b3327" text-anchor="middle">南江船厂</text>
@@ -499,10 +508,10 @@
 <rect x="430" y="1520" width="40.0" height="60.0" fill="#cbd8e8" stroke="#5d5346" stroke-width="1"/>
 <text x="450" y="1553" font-size="8" fill="#1d1d1b" text-anchor="middle" font-weight="700">D04 江湾泵房</text>
 <circle cx="450" cy="1515" r="2.4" fill="#c0392b"/>
-<rect x="520" y="1520" width="60.0" height="60.0" fill="#f2cba4" stroke="#5d5346" stroke-width="1"/>
-<text x="550" y="1547" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">D05</text>
-<text x="550" y="1556" font-size="8" fill="#3b3327" text-anchor="middle">江岸照相馆</text>
-<circle cx="550" cy="1515" r="2.4" fill="#c0392b"/>
+<rect x="570" y="1520" width="60.0" height="60.0" fill="#f2cba4" stroke="#5d5346" stroke-width="1"/>
+<text x="600" y="1547" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">D05</text>
+<text x="600" y="1556" font-size="8" fill="#3b3327" text-anchor="middle">江岸照相馆</text>
+<circle cx="600" cy="1515" r="2.4" fill="#c0392b"/>
 <rect x="210" y="1980" width="25.0" height="30.0" fill="#cbd8e8" stroke="#5d5346" stroke-width="1"/>
 <text x="222.5" y="1971" font-size="8" fill="#1d1d1b" text-anchor="middle" font-weight="700">D07 摊位管理亭</text>
 <circle cx="222.5" cy="1975" r="2.4" fill="#c0392b"/>
@@ -535,7 +544,7 @@
 <circle cx="695" cy="2020" r="2.4" fill="#c0392b"/>
 <rect x="910" y="2080" width="70.0" height="50.0" fill="#f5e6c4" stroke="#5d5346" stroke-width="1"/>
 <text x="945" y="2102" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">EV4</text>
-<text x="945" y="2111" font-size="8" fill="#3b3327" text-anchor="middle">别墅·丁（待租）</text>
+<text x="945" y="2111" font-size="8" fill="#3b3327" text-anchor="middle">别墅·丁（待售）</text>
 <circle cx="945" cy="2020" r="2.4" fill="#c0392b"/>
 <rect x="210" y="1604" width="20.0" height="18.0" fill="#e8a04c" stroke="#8a5a1f" stroke-width="0.8"/>
 <text x="220" y="1611" font-size="8" fill="#3b2a10" text-anchor="middle" font-weight="700">EK1</text>
@@ -612,6 +621,10 @@
 <rect x="370" y="1470" width="42.0" height="18.0" fill="#8fb8d8" stroke="#2f5f86" stroke-width="0.8" stroke-dasharray="4 3"/>
 <rect x="370" y="1390" width="40.0" height="20.0" fill="#f5c08a" stroke="#a86a2a" stroke-width="0.8" stroke-dasharray="4 3"/>
 <text x="390" y="1511" font-size="8" fill="#1f3f5c" text-anchor="middle" font-weight="700">ST10 茶坊·步行街口站</text>
+<rect x="840" y="1488" width="40.0" height="12.0" fill="#bcd9ee" stroke="#4a7a9c" stroke-width="0.8"/>
+<rect x="840" y="1470" width="42.0" height="18.0" fill="#8fb8d8" stroke="#2f5f86" stroke-width="0.8" stroke-dasharray="4 3"/>
+<rect x="840" y="1390" width="40.0" height="20.0" fill="#f5c08a" stroke="#a86a2a" stroke-width="0.8" stroke-dasharray="4 3"/>
+<text x="860" y="1511" font-size="8" fill="#1f3f5c" text-anchor="middle" font-weight="700">ST17 江畔游园站</text>
 <rect x="550" y="1780" width="40.0" height="12.0" fill="#bcd9ee" stroke="#4a7a9c" stroke-width="0.8"/>
 <rect x="550" y="1792" width="42.0" height="18.0" fill="#8fb8d8" stroke="#2f5f86" stroke-width="0.8" stroke-dasharray="4 3"/>
 <rect x="550" y="1870" width="40.0" height="30.0" fill="#f5c08a" stroke="#a86a2a" stroke-width="0.8" stroke-dasharray="4 3"/>
@@ -662,22 +675,22 @@
 <circle cx="780" cy="835" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="880" cy="835" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="795" cy="665" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
-<circle cx="805" cy="698" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
-<circle cx="915" cy="698" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
+<circle cx="822" cy="647.5" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
+<circle cx="902" cy="650" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="930" cy="655" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="405" cy="670" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="527" cy="670" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="640" cy="670" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
-<circle cx="740" cy="670" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
+<circle cx="663" cy="663" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="1010" cy="670" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="140" cy="565" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="340" cy="565" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="450" cy="565" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
-<circle cx="710" cy="565" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
-<circle cx="830" cy="565" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
-<circle cx="950" cy="565" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
+<circle cx="710" cy="575.5" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
+<circle cx="830" cy="575.5" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
+<circle cx="950" cy="575.5" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="720" cy="410" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
-<circle cx="850" cy="415" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
+<circle cx="670" cy="402" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="920" cy="390" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="990" cy="410" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="250" cy="300" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
@@ -809,7 +822,7 @@
 <line x1="480" y1="2268" x2="510" y2="2268" stroke="#1f6f8b" stroke-width="2.4" stroke-dasharray="9 6"/><text x="516" y="2272" font-size="9">渡船航线</text>
 <line x1="600" y1="2268" x2="630" y2="2268" stroke="#444" stroke-width="2" stroke-dasharray="3 5"/><text x="636" y="2272" font-size="9">过江索道</text>
 <circle cx="728" cy="2268" r="3" fill="#c0392b"/><text x="736" y="2272" font-size="9">建筑入口门点</text>
-<text x="70" y="2334" font-size="9" fill="#555">核对：间距违规 0 · 重叠 0 · 门点全部落在人行/步道带 · 对岸密度（按可建带）码头作业区 23.79% / S0 建筑带 26.81% / S1 建筑带 34.30% / 别墅区 15.85% / 合计 24.48% · 对岸线环线 65000 cm / 4 辆 / 8 站 / 约 32 秒一班</text>
+<text x="70" y="2334" font-size="9" fill="#555">核对：建筑重叠 0 · 两岸 20 m 窗口峰值各 4 栋 · 对岸密度（按可建带）码头作业区 23.79% / S0 建筑带 26.81% / S1 建筑带 34.30% / 别墅区 15.85% / 合计 24.48% · 对岸线环线 65000 cm / 4 辆 / 9 站 / 估算 34 秒一班</text>
 <text x="70" y="2348" font-size="9" fill="#555">桥：BR1 6200 cm（车行 600 + 人行 2×100）· 桥墩 3 · 限速 500 · 与两岸建筑/绿地/树冲突 0 · 跨江线 27100 cm / 2 辆 / 约 36 秒一班 · 玩家车位 PK1/PK2 各 600×300</text>
 <text x="70" y="2362" font-size="9" fill="#555">步道：W01 之字形台阶 4 段 + 花池 4 · W03 崖壁步道 9 段 · F04 观景台 · W11/W12 各 3 段（共 28 段）· 与既有 162 个要素冲突 0（W01 平台与摊位 EK1–EK6 共处 6 处属设计）· 坡度 5%–20%</text>
 <rect x="680" y="790" width="80" height="620" fill="#d9d4c6" stroke="#1d1d1b" stroke-width="0.8"/>
@@ -896,8 +909,8 @@
 <text x="1280.0" y="1553.0" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">N02 酒吧</text>
 <rect x="1360.0" y="1520.0" width="50.0" height="60.0" fill="#bfc8ea" stroke="#5d5346" stroke-width="1"/>
 <text x="1385.0" y="1553.0" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">N03 棋牌室</text>
-<rect x="1100.0" y="1920.0" width="70.0" height="90.0" fill="#f2cba4" stroke="#5d5346" stroke-width="1"/>
-<text x="1135.0" y="1968.0" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">N04 餐厅</text>
+<rect x="1080" y="1920.0" width="70.0" height="90.0" fill="#f2cba4" stroke="#5d5346" stroke-width="1"/>
+<text x="1115" y="1968.0" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">N04 餐厅</text>
 <rect x="1230.0" y="1920.0" width="70.0" height="90.0" fill="#bfc8ea" stroke="#5d5346" stroke-width="1"/>
 <text x="1265.0" y="1968.0" font-size="9" fill="#1d1d1b" text-anchor="middle" font-weight="700">N05 KTV</text>
 <rect x="1360.0" y="1920.0" width="50.0" height="90.0" fill="#bfc8ea" stroke="#5d5346" stroke-width="1"/>
@@ -945,5 +958,53 @@
 <circle cx="1060.0" cy="2040.0" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="1260.0" cy="2040.0" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
 <circle cx="1370.0" cy="2040.0" r="4.2" fill="#7fae6d" stroke="#4d6b45" stroke-width="0.8"/>
-<text x="70" y="2376" font-size="9" fill="#555">东翼（v0.6）：x 4800…9000 · 新增场所 9（N01–N09）+ 钓场 F05 · 坡道 R4 14.8% · 连接道 C7 / C8 · 站 ST15 / ST16 · 三轮车位 W5 / W6 · 预留 G10 / G11 · 新要素重叠 0 · 净距违规 0</text>
+<text x="70" y="2376" font-size="9" fill="#555">东翼：x 4800…9000 · 新增场所 9（N01–N09）+ 钓场 F05 · 坡道 R4 14.8% · 连接道 C7 / C8 · 站 ST15 / ST16 · 三轮车位 W5 / W6 · 预留 G10 / G11 · N06 与 G7 仅触边</text>
+<g id="layout-v3">
+<circle id="PR-T1-01" cx="748" cy="575.5" r="3" fill="#925838" stroke="#413738" stroke-width="0.7"><title>PR-T1-01 seat</title></circle>
+<circle id="PR-T1-02" cx="770" cy="575.5" r="3" fill="#925838" stroke="#413738" stroke-width="0.7"><title>PR-T1-02 seat</title></circle>
+<circle id="PR-T1-03" cx="792" cy="575.5" r="3" fill="#925838" stroke="#413738" stroke-width="0.7"><title>PR-T1-03 seat</title></circle>
+<circle id="PR-T1-04" cx="734" cy="575.5" r="3" fill="#ffd459" stroke="#413738" stroke-width="0.7"><title>PR-T1-04 light</title></circle>
+<circle id="PR-T1-05" cx="806" cy="575.5" r="3" fill="#ffd459" stroke="#413738" stroke-width="0.7"><title>PR-T1-05 light</title></circle>
+<rect id="PR-T1-06" x="946" y="410" width="36" height="30" fill="#ac521e" stroke="#fff" stroke-width="0.6"><title>PR-T1-06 kiosk</title></rect>
+<text x="964" y="427.5" fill="#fff" text-anchor="middle" font-size="7">报刊亭</text>
+<rect id="PR-T1-07" x="1014" y="415.4" width="20" height="18" fill="#ac521e" stroke="#fff" stroke-width="0.6"><title>PR-T1-07 EK</title></rect>
+<text x="1024" y="426.9" fill="#fff" text-anchor="middle" font-size="7">早点</text>
+<circle id="PR-P01-01" cx="777" cy="689.5" r="3" fill="#ffd459" stroke="#413738" stroke-width="0.7"><title>PR-P01-01 light</title></circle>
+<circle id="PR-P01-02" cx="815" cy="670.5" r="3" fill="#ffd459" stroke="#413738" stroke-width="0.7"><title>PR-P01-02 light</title></circle>
+<circle id="PR-P01-03" cx="836" cy="702" r="3" fill="#ffd459" stroke="#413738" stroke-width="0.7"><title>PR-P01-03 light</title></circle>
+<circle id="PR-P01-04" cx="874" cy="702" r="3" fill="#ffd459" stroke="#413738" stroke-width="0.7"><title>PR-P01-04 light</title></circle>
+<circle id="PR-P01-05" cx="904" cy="670.5" r="3" fill="#ffd459" stroke="#413738" stroke-width="0.7"><title>PR-P01-05 light</title></circle>
+<circle id="PR-P01-06" cx="934" cy="702" r="3" fill="#ffd459" stroke="#413738" stroke-width="0.7"><title>PR-P01-06 light</title></circle>
+<circle id="PR-PET-01" cx="729" cy="698" r="3" fill="#8c54b1" stroke="#413738" stroke-width="0.7"><title>PR-PET-01 pets_dog_brown</title></circle>
+<circle id="PR-PET-02" cx="740" cy="698" r="3" fill="#8c54b1" stroke="#413738" stroke-width="0.7"><title>PR-PET-02 pets_dog_corgi</title></circle>
+<circle id="PR-PET-03" cx="751" cy="698" r="3" fill="#8c54b1" stroke="#413738" stroke-width="0.7"><title>PR-PET-03 pets_dog_shiba</title></circle>
+<circle id="PR-PET-04" cx="762" cy="698" r="3" fill="#8c54b1" stroke="#413738" stroke-width="0.7"><title>PR-PET-04 pets_dog_golden</title></circle>
+<circle id="PR-PET-05" cx="729" cy="676.5" r="3" fill="#8c54b1" stroke="#413738" stroke-width="0.7"><title>PR-PET-05 pets_dog_border</title></circle>
+<circle id="PR-PET-06" cx="740" cy="676.5" r="3" fill="#8c54b1" stroke="#413738" stroke-width="0.7"><title>PR-PET-06 pets_dog_poodle</title></circle>
+<circle id="PR-PET-07" cx="751" cy="676.5" r="3" fill="#8c54b1" stroke="#413738" stroke-width="0.7"><title>PR-PET-07 pets_cat_tabby</title></circle>
+<circle id="PR-PET-08" cx="762" cy="676.5" r="3" fill="#8c54b1" stroke="#413738" stroke-width="0.7"><title>PR-PET-08 pets_cat_orange</title></circle>
+<circle id="PR-PET-09" cx="729" cy="655" r="3" fill="#8c54b1" stroke="#413738" stroke-width="0.7"><title>PR-PET-09 pets_cat_calico</title></circle>
+<circle id="PR-PET-10" cx="740" cy="655" r="3" fill="#8c54b1" stroke="#413738" stroke-width="0.7"><title>PR-PET-10 pets_cat_cow</title></circle>
+<circle id="PR-PET-11" cx="751" cy="655" r="3" fill="#8c54b1" stroke="#413738" stroke-width="0.7"><title>PR-PET-11 pets_cat_siamese</title></circle>
+<circle id="PR-PET-12" cx="762" cy="655" r="3" fill="#8c54b1" stroke="#413738" stroke-width="0.7"><title>PR-PET-12 pets_cat_ragdoll</title></circle>
+<rect id="SHOW-CAR-01" x="820" y="460" width="19" height="30" fill="#48568a" stroke="#fff" stroke-width="0.6"><title>SHOW-CAR-01 vehicles_cars_low_sedan</title></rect>
+<text x="829.5" y="477.5" fill="#fff" text-anchor="middle" font-size="7">低</text>
+<rect id="SHOW-CAR-02" x="842" y="460" width="19" height="30" fill="#48568a" stroke="#fff" stroke-width="0.6"><title>SHOW-CAR-02 vehicles_cars_mid_suv</title></rect>
+<text x="851.5" y="477.5" fill="#fff" text-anchor="middle" font-size="7">中</text>
+<rect id="SHOW-CAR-03" x="864" y="460" width="19" height="30" fill="#48568a" stroke="#fff" stroke-width="0.6"><title>SHOW-CAR-03 vehicles_cars_high_sports</title></rect>
+<text x="873.5" y="477.5" fill="#fff" text-anchor="middle" font-size="7">高</text>
+<rect id="NK1" x="795" y="692" width="20" height="18" fill="#ac521e" stroke="#fff" stroke-width="0.6"><title>NK1 卤味摊</title></rect>
+<text x="805" y="703.5" fill="#fff" text-anchor="middle" font-size="7">NK1</text>
+<rect id="NK2" x="895" y="692" width="20" height="18" fill="#ac521e" stroke="#fff" stroke-width="0.6"><title>NK2 烤红薯摊</title></rect>
+<text x="905" y="703.5" fill="#fff" text-anchor="middle" font-size="7">NK2</text>
+<circle id="door-N01" cx="1150" cy="1515" r="2.4" fill="#c0392b"/>
+<circle id="door-N02" cx="1280" cy="1515" r="2.4" fill="#c0392b"/>
+<circle id="door-N03" cx="1385" cy="1515" r="2.4" fill="#c0392b"/>
+<circle id="door-N04" cx="1115" cy="1915" r="2.4" fill="#c0392b"/>
+<circle id="door-N05" cx="1260" cy="1915" r="2.4" fill="#c0392b"/>
+<circle id="door-N06" cx="1380" cy="1915" r="2.4" fill="#c0392b"/>
+<circle id="door-N07" cx="1170" cy="2060" r="2.4" fill="#c0392b"/>
+<circle id="door-N08" cx="1315" cy="2060" r="2.4" fill="#c0392b"/>
+<circle id="door-N09" cx="1185" cy="1325" r="2.4" fill="#c0392b"/>
+</g>
 </svg>

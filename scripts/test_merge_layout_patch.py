@@ -10,9 +10,10 @@
       会写文件的合并命令只在副本里运行，正式文件只读。
     * 全部用例结束后核对正式文件 SHA-256 未变。
     * 「应失败的输入确实失败」时本程序返回 0；出现任何未预期结果返回 1。
-    * 只用 Python 标准库，不联网，不依赖特定用户目录。
+    * 使用 Python 标准库和本地 Git 历史（需包含 M8 审定提交），不联网，不依赖特定用户目录。
 """
 
+import functools
 import hashlib
 import json
 import os
@@ -53,10 +54,18 @@ def write_text(path, text):
 def dump_json(data, indent=1, line_end="\n"):
     return json.dumps(data, ensure_ascii=False, indent=indent).replace("\n", line_end)
 
+@functools.lru_cache(maxsize=4)
+def m8_fixture(rel):
+    """保留整改前的真实反例，避免用当前正确布局去断言旧错误。"""
+    rev = "d39e50563e783ff951c0d0ceb41c0227b145dc3c"
+    blob = subprocess.check_output(["git", "show", rev + ":" + rel.replace(os.sep, "/")], cwd=ROOT)
+    return blob.decode("utf-8").replace("\n", os.linesep)
+
+
 class Copy(object):
     """独立临时副本：只放脚本和两个 JSON 输入，不预置两份产物。"""
 
-    def __init__(self, tag):
+    def __init__(self, tag, legacy=False):
         self.tag = tag
         self.root = tempfile.mkdtemp(prefix="m9-test-" + tag + "-")
         PENDING.append(self)
@@ -64,7 +73,10 @@ class Copy(object):
             src = os.path.join(ROOT, rel)
             dst = os.path.join(self.root, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copyfile(src, dst)
+            if legacy and rel != SCRIPT_REL:
+                write_text(dst, m8_fixture(rel))
+            else:
+                shutil.copyfile(src, dst)
         self.script = os.path.join(self.root, SCRIPT_REL)
         self.base = os.path.join(self.root, BASE_REL)
         self.patch = os.path.join(self.root, PATCH_REL)
@@ -238,9 +250,9 @@ def clean_copy(tag):
 
 def case_baseline(ck):
     ck.start("01 真实基线复现（副本合并）")
-    cp = Copy("baseline")
-    committed_full = read_json(os.path.join(ROOT, FULL_REL))
-    committed_report = read_json(os.path.join(ROOT, REPORT_REL))
+    cp = Copy("baseline", legacy=True)
+    committed_full = json.loads(m8_fixture(FULL_REL))
+    committed_report = json.loads(m8_fixture(REPORT_REL))
     code, out = cp.run()
     ck.eq(code, 0, "无参合并退出码 0")
     ck.has(out, "set 应用 11 条，add 应用 31 条", "应用 11 条 set、31 条 add")
@@ -254,7 +266,7 @@ def case_baseline(ck):
     report = read_json(cp.report)
     ck.check(full == committed_full, "完整版与已入库版本 JSON 深比较一致")
     ck.eq(list(full.keys()), list(committed_full.keys()), "完整版顶层键顺序一致")
-    ck.eq(sha256_of(cp.full), sha256_of(os.path.join(ROOT, FULL_REL)), "完整版字节与已入库版本一致")
+    ck.eq(sha256_of(cp.full), hashlib.sha256(m8_fixture(FULL_REL).encode("utf-8")).hexdigest().upper(), "完整版字节与已入库版本一致")
     for key in ("errors", "applied_set", "applied_add", "clearance", "assets"):
         ck.check(report.get(key) == committed_report.get(key), "报告旧字段一致：" + key)
     old_d = committed_report["density"]
@@ -371,7 +383,7 @@ def case_check_only(ck):
 
 def case_strict(ck):
     ck.start("03 严格模式阻断四组风险")
-    cp = Copy("strict")
+    cp = Copy("strict", legacy=True)
     code_d, out_d = cp.run(["--check-only"])
     code_s, out_s = cp.run(["--check-only", "--strict"])
     ck.eq(code_d, 0, "默认模式退出码 0")
@@ -493,7 +505,7 @@ def case_faults(ck):
          ["错误 1 条", "[E-CLEAR-DECL]", "编号=B11 ↔ B12", "期望=999", "实际=2220"], []),
     ]
     for name, tag, mutate, expect_code, needles, absent in faults:
-        cp = Copy(tag)
+        cp = Copy(tag, legacy=True)
         mutate(cp)
         code, out = cp.run()
         ck.eq(code, expect_code, name + "：退出码")
@@ -503,7 +515,7 @@ def case_faults(ck):
             ck.lacks(out, needle, name + "：不应出现 " + needle)
         ck.check(not cp.has_products(), name + "：出错时不写产物")
 
-    cp = Copy("stopfields")
+    cp = Copy("stopfields", legacy=True)
     patch = cp.load_patch()
     patch["ops"]["add"].append({"coll": "far.stops", "id": "ST99", "name": "样例站",
                                 "tier": 0, "cx": 0, "side": "S"})
@@ -632,7 +644,7 @@ def case_input_driven(ck):
 
 def case_st17(ck):
     ck.start("07 ST17 推导样例（只在副本内构造，不写回补丁）")
-    cp = Copy("st17")
+    cp = Copy("st17", legacy=True)
     patch_hash = sha256_of(cp.patch)
     base = cp.load_base()
     patch = cp.load_patch()
@@ -663,7 +675,7 @@ def case_st17(ck):
 
 def case_density(ck):
     ck.start("08 S1 面积阈值反例（一大一小）")
-    cp = Copy("densitybig")
+    cp = Copy("densitybig", legacy=True)
     base = cp.load_base()
     rect = {"x0": 3700, "x1": 4100, "y0": -13800, "y1": -13500}
     clash = [b["id"] for b in base["far"]["buildings"]
@@ -685,7 +697,7 @@ def case_density(ck):
     ck.lacks(out, "[E-OVERLAP]", "大反例：没有引入建筑重叠错误")
     ck.check(not cp.has_products(), "大反例：出错时不写产物")
 
-    cp = Copy("densitysmall")
+    cp = Copy("densitysmall", legacy=True)
     patch = cp.load_patch()
     patch["ops"]["set"].append({"coll": "far.buildings", "id": "N04",
                                 "fields": {"x0": 5300, "x1": 5600, "y0": -13900, "y1": -13600}})
@@ -696,6 +708,60 @@ def case_density(ck):
     ck.has(out, "排除 2 条", "小反例：排除对象变为 D07 与 N04")
     ck.lacks(out, "[E-DENSITY]", "小反例：不触发密度错误")
 
+def case_current(ck):
+    ck.start("10 当前底图与配套补丁严格合并")
+    cp = Copy("current")
+    shutil.copyfile(os.path.join(ROOT, MODEL_REL), os.path.join(cp.root, MODEL_REL))
+    code, out = cp.run(["--strict"])
+    ck.eq(code, 0, "当前地图严格合并成功")
+    if code:
+        print(out)
+        return
+    data, report = read_json(cp.full), read_json(cp.report)
+    ck.check(data == read_json(os.path.join(ROOT, FULL_REL)), "当前完整版可复现")
+    expected = read_json(os.path.join(ROOT, REPORT_REL))
+    # Windows 与 Linux 检出时换行不同，输入字节哈希按本机副本另验。
+    for label, path in (("base", cp.base), ("patch", cp.patch)):
+        ck.eq(report["inputs"][label]["sha256"], sha256_of(path), label + " 输入哈希")
+    for obj in (expected, report):
+        obj.pop("inputs")
+    ck.check(report == expected, "当前严格报告可复现")
+    ck.eq(report["risks"], [], "无剩余风险组")
+    ck.eq(report["density"]["footprint"], 4260000, "S1 占地")
+    assets = report["diagnostics"]["assetsDetail"]["fullScope"]
+    ck.eq((assets["count"], assets["instances"], assets["materialRefs"]), (20, 31, 9), "跨集合资产口径")
+    ck.eq(report["diagnostics"]["evidence"]["rows"], [], "树与摆件无命中")
+    ck.eq(report["diagnostics"]["evidence"]["roomDuplicates"], {}, "室内编号无重复")
+    ck.eq(report["recomputed"]["stalls"]["byGeography"]["north"]["ids"], ["NK1", "NK2"], "北岸摊位归属")
+    ck.eq(len(data["farChecks"]["stopRows"]), 9, "对岸站表齐全")
+    st = next(x for x in data["far"]["stops"] if x["id"] == "ST17")
+    pk = next(x for x in data["crossBays"] if x["id"] == "PK2")
+    ck.eq(min(st[k]["x0"] for k in ("plat", "bay")) - pk["x1"], 200, "ST17 退让 PK2")
+    base = cp.load_base()
+    for key, field in (("maxWin", "n"), ("nearest", "gap"), ("dens", "footprint")):
+        altered = cp.load_base()
+        table = altered["farChecks"][key]
+        row = table["bands"][2] if key == "dens" else table[0] if key == "nearest" else table
+        row[field] += 10
+        cp.save_base(altered)
+        code, out = cp.run(["--check-only"])
+        ck.eq(code, 1, key + " 过时汇总阻断")
+        ck.has(out, "[E-SUMMARY]", key + " 定位汇总错误")
+        cp.save_base(base)
+    base["farChecks"]["stopRows"].pop()
+    cp.save_base(base)
+    code, out = cp.run(["--strict", "--check-only"])
+    ck.eq(code, 1, "缺少站表行阻断")
+    ck.has(out, "[E-SUMMARY]", "给出汇总错误")
+    patch = cp.load_patch()
+    shutil.copyfile(os.path.join(ROOT, BASE_REL), cp.base)
+    patch["patch"]["baseVersion"] = "v2"
+    cp.save_patch(patch)
+    code, out = cp.run(["--check-only"])
+    ck.eq(code, 1, "混用不同版底图和补丁阻断")
+    ck.has(out, "[E-BASE-VERSION]", "给出版本错误")
+
+
 def main():
     print("== M9 回归测试 ==")
     before = official_hashes()
@@ -704,7 +770,7 @@ def main():
         print("  " + rel + " " + before[rel])
     ck = Checker()
     cases = (case_baseline, case_check_only, case_strict, case_clean_sample,
-             case_faults, case_input_driven, case_st17, case_density)
+             case_faults, case_input_driven, case_st17, case_density, case_current)
     for fn in cases:
         try:
             fn(ck)

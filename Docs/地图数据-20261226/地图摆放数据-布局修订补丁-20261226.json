@@ -1,12 +1,12 @@
 {
   "patch": {
     "id": "JiangAn-layout-20261226",
-    "version": "v2",
+    "version": "v3",
     "base": "地图摆放数据.json",
     "unit": "cm",
     "axes": "x 向东为正，y 向北（上山）为正，z 向上",
-    "date": "2026-12-26",
-    "source": "22-地图布局修订（零新增资产）.md + 25/28/29/30/31 系列设计",
+    "date": "2026-12-27",
+    "source": "22 第十一节，M8 勘误定稿。移动建筑、站台、树和北岸摊位已写入 v3 底图。",
     "assetBudget": {
       "newModelFiles": 0,
       "newSkeletons": 0,
@@ -24,64 +24,11 @@
         "重新蒙皮"
       ],
       "acceptance": "资产库文件数与修订前完全一致；摆放条目数可以增加"
-    }
+    },
+    "baseVersion": "v3"
   },
   "ops": {
     "set": [
-      {
-        "coll": "buildings",
-        "id": "B12",
-        "reason": "P0-1 T1 东段 4540cm 空廊：把唯一东段建筑东移，使 T1 西/中/东各有一栋",
-        "fields": {
-          "x0": 1200,
-          "x1": 1860,
-          "door": [
-            1530,
-            1798
-          ]
-        },
-        "keep": [
-          "y0",
-          "y1",
-          "h",
-          "floors",
-          "face",
-          "host",
-          "fn",
-          "room"
-        ],
-        "check": "移位后与 B11（x1=-1020）净距 2220；与 H4 吊脚楼（y0=2500）y 向净距 114，与既有 T1 建筑一致"
-      },
-      {
-        "coll": "far.buildings",
-        "id": "D08",
-        "reason": "P1-7 S1 密度 34.30% 逼近上限：商场减进深，从背面收，保留临街立面",
-        "fields": {
-          "y0": -13810
-        },
-        "scaleNote": "进深 900 → 810，缩放 −10.0%，在 ±10% 安全区间内；从背面（y0）收，临街面 y1=-13000 与门点不动",
-        "check": "footprint 4,260,000 → 4,143,000（−117,000），密度 34.30% → 33.36%"
-      },
-      {
-        "coll": "far.buildings",
-        "id": "N05",
-        "reason": "P1-7 还回 v0.6 收窄的 100cm，恢复包厢工位",
-        "fields": {
-          "x0": 6500
-        },
-        "scaleNote": "恢复模型原始面宽 800（v0.6 曾缩放到 87.5%），本次回到 100%，不产生新的缩放",
-        "check": "与 N06（x0=7900）净距 600"
-      },
-      {
-        "coll": "far.buildings",
-        "id": "N06",
-        "reason": "P1-7 还回 v0.6 收窄的 100cm，恢复机位数量",
-        "fields": {
-          "x1": 8500
-        },
-        "scaleNote": "恢复模型原始面宽 600（v0.6 曾缩放到 83.3%），本次回到 100%，不产生新的缩放",
-        "check": "与 N05（x1=7300）净距 600；x1=8500 未越界（mapFar.x1=9000）"
-      },
       {
         "coll": "buildings",
         "id": "B05",
@@ -107,8 +54,7 @@
         "id": "EV4",
         "reason": "原 fn 写「长租结局目标（3000 元 + 交情）」，与 16 号文档的 8,000 元冲突，统一为 8,000 元购买",
         "fields": {
-          "fn": "出售 8,000 元（二周目，需对岸声望 5）；购得后可整租 600 元/月",
-          "name": "别墅·丁（待售）"
+          "fn": "出售 8,000 元（二周目，需对岸声望 5）；购得后可整租 600 元/月"
         },
         "note": "名字从「待租」改为「待售」"
       },
@@ -117,7 +63,6 @@
         "id": "B16",
         "reason": "民居·乙 改为可购买住宅，新增住宅室内 room27",
         "fields": {
-          "name": "民居·乙（可购）",
           "room": "room27 民居·乙（可购）",
           "fn": "出售 2,500 元（首付），购得后可出租 120 元/月；室内含 6 个摆放位"
         }
@@ -127,7 +72,6 @@
         "id": "B15",
         "reason": "民居·甲 改为可购买住宅「半山小院」，新增住宅室内 room28",
         "fields": {
-          "name": "半山小院（可购）",
           "room": "room28 半山小院（含小院）",
           "fn": "出售 2,700 元（首付），带小院可种植 3 块地；室内含 6 个摆放位"
         }
@@ -137,7 +81,6 @@
         "id": "B13",
         "reason": "云栖住宅 改为可购买住宅「云栖阁楼」，新增住宅室内 room29",
         "fields": {
-          "name": "云栖阁楼（可购）",
           "room": "room29 云栖阁楼（2 层 + 露台）",
           "fn": "出售 3,000 元（首付），露台可种植 2 块地；室内含 12 个摆放位"
         }
@@ -159,8 +102,8 @@
         "asset": "seat",
         "op": "instantiate",
         "reason": "P0-1 半山观景位",
-        "x": 1850,
-        "y": 550,
+        "x": 1780,
+        "y": 445,
         "z": 400,
         "yaw": 0,
         "note": "复用滨江长椅，同一模型第 2 次实例化"
@@ -170,8 +113,8 @@
         "id": "PR-T1-02",
         "asset": "seat",
         "op": "instantiate",
-        "x": 2050,
-        "y": 550,
+        "x": 2000,
+        "y": 445,
         "z": 400,
         "yaw": 0
       },
@@ -180,8 +123,8 @@
         "id": "PR-T1-03",
         "asset": "seat",
         "op": "instantiate",
-        "x": 2250,
-        "y": 550,
+        "x": 2220,
+        "y": 445,
         "z": 400,
         "yaw": 0
       },
@@ -190,8 +133,8 @@
         "id": "PR-T1-04",
         "asset": "light",
         "op": "instantiate",
-        "x": 1900,
-        "y": 680,
+        "x": 1640,
+        "y": 445,
         "z": 400,
         "yaw": 0
       },
@@ -200,8 +143,8 @@
         "id": "PR-T1-05",
         "asset": "light",
         "op": "instantiate",
-        "x": 2300,
-        "y": 680,
+        "x": 2360,
+        "y": 445,
         "z": 400,
         "yaw": 0
       },
@@ -210,11 +153,11 @@
         "id": "PR-T1-06",
         "asset": "kiosk",
         "op": "instantiate",
-        "reason": "P0-1 东段报刊亭，承接山顶居民下山吃早饭",
-        "x0": 2600,
-        "x1": 2960,
-        "y0": 400,
-        "y1": 700,
+        "reason": "T1 东侧独立退让区，保留 y 1600…1800 人行带",
+        "x0": 3760,
+        "x1": 4120,
+        "y0": 1800,
+        "y1": 2100,
         "z": 400,
         "yaw": 0
       },
@@ -223,46 +166,15 @@
         "id": "PR-T1-07",
         "asset": "EK",
         "op": "instantiate + materialSwap",
-        "reason": "P0-1 早餐摊：复用夜市摊位结构，只换招牌贴图",
-        "x0": 3200,
-        "x1": 3400,
-        "y0": 400,
-        "y1": 580,
+        "reason": "T1 东侧早餐摊，避开观景人行道与梯坎",
+        "x0": 4440,
+        "x1": 4640,
+        "y0": 1866,
+        "y1": 2046,
         "z": 400,
         "yaw": 0,
         "material": "Sign_Breakfast（豆浆 / 油条）",
         "note": "模型复用 EK1–EK10，新增材质引用 1 个，不新建模型"
-      },
-      {
-        "coll": "far.stalls",
-        "id": "EK11",
-        "asset": "EK",
-        "op": "instantiate + materialSwap",
-        "reason": "P1-5 北岸夜间聚集点：公园夜宵摊（卤味）",
-        "x0": 2250,
-        "x1": 2450,
-        "y0": -900,
-        "y1": -720,
-        "z": 0,
-        "yaw": 0,
-        "material": "Sign_Braised（卤味）",
-        "hours": "17:00–23:00",
-        "note": "模型复用对岸夜市摊位，仅换招牌贴图"
-      },
-      {
-        "coll": "far.stalls",
-        "id": "EK12",
-        "asset": "EK",
-        "op": "instantiate + materialSwap",
-        "reason": "P1-5 北岸夜间聚集点：公园夜宵摊（烤红薯）",
-        "x0": 3250,
-        "x1": 3450,
-        "y0": -900,
-        "y1": -720,
-        "z": 0,
-        "yaw": 0,
-        "material": "Sign_RoastSweetPotato（烤红薯）",
-        "hours": "17:00–23:00"
       },
       {
         "coll": "props",
@@ -270,8 +182,8 @@
         "asset": "light",
         "op": "instantiate + materialSwap",
         "reason": "P1-5 公园灯串，换 MarketNight 贴图",
-        "x": 2150,
-        "y": -820,
+        "x": 2070,
+        "y": -695,
         "z": 0,
         "yaw": 0,
         "material": "MarketNight"
@@ -282,7 +194,7 @@
         "asset": "light",
         "op": "instantiate + materialSwap",
         "x": 2450,
-        "y": -820,
+        "y": -505,
         "z": 0,
         "yaw": 0,
         "material": "MarketNight"
@@ -292,7 +204,7 @@
         "id": "PR-P01-03",
         "asset": "light",
         "op": "instantiate + materialSwap",
-        "x": 2750,
+        "x": 2660,
         "y": -820,
         "z": 0,
         "yaw": 0,
@@ -303,7 +215,7 @@
         "id": "PR-P01-04",
         "asset": "light",
         "op": "instantiate + materialSwap",
-        "x": 3050,
+        "x": 3040,
         "y": -820,
         "z": 0,
         "yaw": 0,
@@ -314,8 +226,8 @@
         "id": "PR-P01-05",
         "asset": "light",
         "op": "instantiate + materialSwap",
-        "x": 3350,
-        "y": -820,
+        "x": 3340,
+        "y": -505,
         "z": 0,
         "yaw": 0,
         "material": "MarketNight"
@@ -325,23 +237,11 @@
         "id": "PR-P01-06",
         "asset": "light",
         "op": "instantiate + materialSwap",
-        "x": 3650,
+        "x": 3640,
         "y": -820,
         "z": 0,
         "yaw": 0,
         "material": "MarketNight"
-      },
-      {
-        "coll": "far.stops",
-        "id": "ST17",
-        "asset": "busStop",
-        "op": "instantiate",
-        "reason": "P1-4 东翼与西段之间 S0 层 86 米无站（ST10 x=-1800 到 ST15 x=6800）",
-        "tier": 0,
-        "cx": 2500,
-        "side": "S",
-        "geometry": "按 ST10 同规格复制，仅平移 4300cm",
-        "note": "复用现有公交站模型，不新建"
       },
       {
         "coll": "showroom",
@@ -349,46 +249,48 @@
         "asset": "vehicles_cars_low_sedan",
         "op": "instantiate",
         "reason": "B12 轮渡车行展厅：低档代表车，按日轮换",
-        "x0": 1200,
-        "x1": 1390,
+        "x0": 2500,
+        "x1": 2690,
         "y0": 1300,
         "y1": 1600,
         "z": 400,
         "yaw": 0,
-        "rotationRule": "day%3==0 显示低档，==1 中档，==2 高档"
+        "rotationRule": "每档固定 1 个展位，同档 3 款按游戏日轮换"
       },
       {
         "coll": "showroom",
         "id": "SHOW-CAR-02",
         "asset": "vehicles_cars_mid_suv",
         "op": "instantiate",
-        "x0": 1420,
-        "x1": 1610,
+        "x0": 2720,
+        "x1": 2910,
         "y0": 1300,
         "y1": 1600,
         "z": 400,
-        "yaw": 0
+        "yaw": 0,
+        "rotationRule": "每档固定 1 个展位，同档 3 款按游戏日轮换"
       },
       {
         "coll": "showroom",
         "id": "SHOW-CAR-03",
         "asset": "vehicles_cars_high_sports",
         "op": "instantiate",
-        "x0": 1640,
-        "x1": 1830,
+        "x0": 2940,
+        "x1": 3130,
         "y0": 1300,
         "y1": 1600,
         "z": 400,
-        "yaw": 0
+        "yaw": 0,
+        "rotationRule": "每档固定 1 个展位，同档 3 款按游戏日轮换"
       },
       {
         "coll": "props",
         "id": "PR-PET-01",
         "asset": "pets_dog_brown",
         "op": "instantiate",
-        "reason": "B05 尾巴宠物店庭院展示位",
-        "x": 1100,
-        "y": -790,
+        "reason": "B05 东侧室外展示区，避开建筑和人行带",
+        "x": 1590,
+        "y": -780,
         "z": 0,
         "yaw": 90
       },
@@ -397,9 +299,9 @@
         "id": "PR-PET-02",
         "asset": "pets_dog_corgi",
         "op": "instantiate",
-        "reason": "B05 尾巴宠物店庭院展示位",
-        "x": 1170,
-        "y": -790,
+        "reason": "B05 东侧室外展示区，避开建筑和人行带",
+        "x": 1700,
+        "y": -780,
         "z": 0,
         "yaw": 90
       },
@@ -408,9 +310,9 @@
         "id": "PR-PET-03",
         "asset": "pets_dog_shiba",
         "op": "instantiate",
-        "reason": "B05 尾巴宠物店庭院展示位",
-        "x": 1240,
-        "y": -790,
+        "reason": "B05 东侧室外展示区，避开建筑和人行带",
+        "x": 1810,
+        "y": -780,
         "z": 0,
         "yaw": 90
       },
@@ -419,9 +321,9 @@
         "id": "PR-PET-04",
         "asset": "pets_dog_golden",
         "op": "instantiate",
-        "reason": "B05 尾巴宠物店庭院展示位",
-        "x": 1310,
-        "y": -790,
+        "reason": "B05 东侧室外展示区，避开建筑和人行带",
+        "x": 1920,
+        "y": -780,
         "z": 0,
         "yaw": 90
       },
@@ -430,9 +332,9 @@
         "id": "PR-PET-05",
         "asset": "pets_dog_border",
         "op": "instantiate",
-        "reason": "B05 尾巴宠物店庭院展示位",
-        "x": 1380,
-        "y": -790,
+        "reason": "B05 东侧室外展示区，避开建筑和人行带",
+        "x": 1590,
+        "y": -565,
         "z": 0,
         "yaw": 90
       },
@@ -441,9 +343,9 @@
         "id": "PR-PET-06",
         "asset": "pets_dog_poodle",
         "op": "instantiate",
-        "reason": "B05 尾巴宠物店庭院展示位",
-        "x": 1450,
-        "y": -790,
+        "reason": "B05 东侧室外展示区，避开建筑和人行带",
+        "x": 1700,
+        "y": -565,
         "z": 0,
         "yaw": 90
       },
@@ -452,9 +354,9 @@
         "id": "PR-PET-07",
         "asset": "pets_cat_tabby",
         "op": "instantiate",
-        "reason": "B05 尾巴宠物店庭院展示位",
-        "x": 1100,
-        "y": -690,
+        "reason": "B05 东侧室外展示区，避开建筑和人行带",
+        "x": 1810,
+        "y": -565,
         "z": 0,
         "yaw": 270
       },
@@ -463,9 +365,9 @@
         "id": "PR-PET-08",
         "asset": "pets_cat_orange",
         "op": "instantiate",
-        "reason": "B05 尾巴宠物店庭院展示位",
-        "x": 1170,
-        "y": -690,
+        "reason": "B05 东侧室外展示区，避开建筑和人行带",
+        "x": 1920,
+        "y": -565,
         "z": 0,
         "yaw": 270
       },
@@ -474,9 +376,9 @@
         "id": "PR-PET-09",
         "asset": "pets_cat_calico",
         "op": "instantiate",
-        "reason": "B05 尾巴宠物店庭院展示位",
-        "x": 1240,
-        "y": -690,
+        "reason": "B05 东侧室外展示区，避开建筑和人行带",
+        "x": 1590,
+        "y": -350,
         "z": 0,
         "yaw": 270
       },
@@ -485,9 +387,9 @@
         "id": "PR-PET-10",
         "asset": "pets_cat_cow",
         "op": "instantiate",
-        "reason": "B05 尾巴宠物店庭院展示位",
-        "x": 1310,
-        "y": -690,
+        "reason": "B05 东侧室外展示区，避开建筑和人行带",
+        "x": 1700,
+        "y": -350,
         "z": 0,
         "yaw": 270
       },
@@ -496,9 +398,9 @@
         "id": "PR-PET-11",
         "asset": "pets_cat_siamese",
         "op": "instantiate",
-        "reason": "B05 尾巴宠物店庭院展示位",
-        "x": 1380,
-        "y": -690,
+        "reason": "B05 东侧室外展示区，避开建筑和人行带",
+        "x": 1810,
+        "y": -350,
         "z": 0,
         "yaw": 270
       },
@@ -507,9 +409,9 @@
         "id": "PR-PET-12",
         "asset": "pets_cat_ragdoll",
         "op": "instantiate",
-        "reason": "B05 尾巴宠物店庭院展示位",
-        "x": 1450,
-        "y": -690,
+        "reason": "B05 东侧室外展示区，避开建筑和人行带",
+        "x": 1920,
+        "y": -350,
         "z": 0,
         "yaw": 270
       }
@@ -636,7 +538,7 @@
         "addField": {
           "name": "LastRoom",
           "type": "uint8",
-          "range": "0–26"
+          "range": "0–30（设计范围，旧记录按版本与建筑核对后迁移）"
         },
         "logic": "读档时优先恢复到 LastRoom 的门点；无记录时回退到 B02 劳务市场门点"
       },
@@ -742,23 +644,22 @@
   "verify": {
     "density": {
       "S1-build": {
-        "before": 34.3,
-        "after": 34.81,
+        "before": 34.81,
+        "after": 34.3,
         "cap": 35,
-        "calc": "footprint 4,260,000 − 1300×90（D08 减进深）+ 100×900（N05 还宽）+ 100×900（N06 还宽）= 4,323,000；÷ 12,420,000 = 34.81%"
+        "calc": "D08、N05、N06 沿用建模规格。6 栋占地 4,260,000 ÷ 12,420,000，约 34.30%。"
       }
     },
     "clearance": [
       {
         "pair": "B11 ↔ B12",
-        "gap": 2220,
+        "gap": 3520,
         "ok": true
       },
       {
         "pair": "B12 ↔ H4",
-        "gap": 114,
-        "ok": true,
-        "note": "与既有 T1 建筑（y1=2386 对崖带 y0=2500）一致"
+        "gap": 1006,
+        "ok": true
       },
       {
         "pair": "N05 ↔ N06",
@@ -769,9 +670,14 @@
         "pair": "D08 ↔ D09",
         "gap": 500,
         "ok": true
+      },
+      {
+        "pair": "B12 ↔ H5",
+        "gap": 552,
+        "ok": true
       }
     ],
-    "sightlines": "T1 观景人行道（y 400…700）新增 4 组摆放物，均为低矮件（长椅 45cm / 路灯 320cm / 报刊亭 240cm），不遮挡 D10 要求的 ≥2000cm 大缺口",
+    "sightlines": "T1 东段观景带仅保留 3 椅 2 灯。报刊亭、早餐摊在道路北侧退让区。沿街建筑平面大缺口 3270、3520、4850 cm，模型高度与视线待实景核验。",
     "verticalBenchmarks": {
       "waterZ": -120,
       "bridgeClearance": 320,
@@ -782,11 +688,27 @@
     },
     "assetInventory": {
       "newModelFiles": 0,
-      "newInstantiations": 16,
-      "materialSwaps": 9,
-      "translated": 4,
-      "scaled": 3,
-      "hostReassigned": 2
+      "newInstantiations": 28,
+      "materialSwaps": 7,
+      "translated": 0,
+      "scaled": 0,
+      "hostReassigned": 2,
+      "scope": "仅统计 v3 补丁指令。底图另含 ST17 和北岸两摊，合计 31 个实例、9 次材质替换。"
+    },
+    "baseChanges": {
+      "translatedBuildings": [
+        "B12",
+        "D02",
+        "D05",
+        "N04"
+      ],
+      "fixedInstances": [
+        "NK1",
+        "NK2",
+        "ST17"
+      ],
+      "materialSwaps": 2,
+      "combinedModels": 20
     }
   },
   "catalog": {
@@ -2174,7 +2096,7 @@
         "sources": [
           {
             "what": "读书",
-            "where": "S27 图书馆",
+            "where": "B11 书局二楼阅览区（room30）",
             "cost": "精力-10",
             "gain": 2,
             "perWeek": 2
@@ -2369,7 +2291,7 @@
       }
     ]
   },
-  "showroomRule": "展场同时摆 3 辆（每档一辆），按游戏日轮换；9 辆全部可在对话菜单里购买",
+  "showroomRule": "车行前的港湾带固定 3 个展位，每档 1 辆，按游戏日轮换。9 辆全部可在对话菜单里购买。",
   "mapAssessment": {
     "question": "有了车这个移动方式，地图要不要改布局",
     "answer": "不需要改布局",

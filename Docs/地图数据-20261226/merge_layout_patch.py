@@ -65,11 +65,11 @@ D7_CAP = 4
 D8_MIN = 120
 
 SUPPORTED_COLLECTIONS = (
-    "buildings", "stops", "props", "showroom",
+    "buildings", "stops", "props", "showroom", "stalls",
     "far.buildings", "far.stalls", "far.stops",
 )
 CREATABLE_COLLECTIONS = ("props", "showroom")
-RECT_COLLECTIONS = ("buildings", "far.buildings", "far.stalls")
+RECT_COLLECTIONS = ("buildings", "far.buildings", "far.stalls", "stalls")
 POINT_OR_RECT_COLLECTIONS = ("props", "showroom")
 
 NORTH_SITE_COLLECTIONS = (
@@ -163,7 +163,7 @@ def resolve(data, coll, create=False):
     """把 "far.buildings" 这种路径解析成实际列表；未知或缺失返回 None。"""
     if coll not in SUPPORTED_COLLECTIONS:
         return None
-    if coll in ("buildings", "stops", "props", "showroom"):
+    if not coll.startswith("far."):
         seq = data.get(coll)
         if isinstance(seq, list):
             return seq
@@ -426,13 +426,16 @@ def check_overlaps(data, report):
 
 
 def check_density(data, report):
-    """口径：S1 建筑带，小型设施（占地 < 100,000 cm²）不计入建筑占地。"""
+    """v3 按可建带统计。v2 的面积阈值保留给历史回归。"""
+    fixed = (data.get("meta") or {}).get("version") == "v3"
     in_band = [b for b in geo_items(resolve(data, "far.buildings") or [])
                if b["y0"] >= S1_BAND_Y[0] and b["y1"] <= S1_BAND_Y[1]]
     counted, excluded = [], []
     for b in in_band:
         area = (b["x1"] - b["x0"]) * (b["y1"] - b["y0"])
-        if area >= S1_MIN_AREA:
+        # v3 仅排除广场管理亭，未知小建筑不能靠面积阈值逃过密度检查。
+        include = (b["id"], b.get("band")) != ("D07", "plaza") if fixed else area >= S1_MIN_AREA
+        if include:
             counted.append(b)
         else:
             excluded.append({"id": b["id"], "name": b.get("name"), "kind": b.get("kind"),
@@ -451,8 +454,8 @@ def check_density(data, report):
         "cap": S1_CAP,
         "ok": ratio <= S1_CAP,
         "excluded": excluded,
-        "basis": "面积阈值：占地 < %d cm² 不计入（沿用原脚本硬条件）；初版 D4 写的是站亭不计入，数据没有权威身份字段，排除名单待核定" % S1_MIN_AREA,
-        "status": "口径待核",
+        "basis": "按 S1 建筑带统计，仅排除广场管理亭 D07" if fixed else "面积阈值：占地 < %d cm² 不计入（沿用原脚本硬条件）；初版 D4 写的是站亭不计入，数据没有权威身份字段，排除名单待核定" % S1_MIN_AREA,
+        "status": "v3 建筑带" if fixed else "口径待核",
     }
 
 
@@ -735,7 +738,7 @@ def check_assets(data, patch, report):
     """资产清点：资源名、实例数、材质次数与资产库文件数分开；预算超限写入错误。"""
     per = {}
     legacy_names = set()
-    for coll in ("props", "showroom", "far.stalls", "far.stops"):
+    for coll in ("props", "showroom", "far.stalls", "far.stops", "stalls"):
         seq = resolve(data, coll) or []
         names, mats = [], []
         for item in seq:
@@ -842,7 +845,7 @@ def check_assets(data, patch, report):
         "originalScope": {"collections": ["props", "showroom"], "distinct": sorted(legacy_names),
                           "count": len(legacy_names),
                           "instances": per["props"]["instances"] + per["showroom"]["instances"]},
-        "fullScope": {"collections": ["props", "showroom", "far.stalls", "far.stops"],
+        "fullScope": {"collections": list(per),
                       "distinct": sorted(full_names), "count": len(full_names),
                       "instances": sum(per[c]["instances"] for c in per),
                       "materialRefs": sum(per[c]["materialRefs"] for c in per)},
@@ -1050,18 +1053,21 @@ def window_rows(hits, size):
 def check_d7(data, base, report):
     """初版 D7：任意 2000×2000 cm 窗口内建筑数（不含站亭）≤ 4。"""
     risk_items = []
+    fixed = (data.get("meta") or {}).get("version") == "v3"
     result = {"window": D7_WINDOW, "cap": D7_CAP,
               "rule": "正面积相交；窗口位置取建筑边界临界坐标（含半整数），不扫固定网格、不用中心点、碰边不算重叠",
-              "pavilionRule": "名称含「亭」的建筑视为站亭并排除（口径待核定）",
+              "pavilionRule": "按 v3 固定底图中的亭类设施编号排除，同时给出全计峰值" if fixed else "名称含「亭」的建筑视为站亭并排除（口径待核定）",
               "merged": {}, "base": {}}
     for label, coll in (("north", "buildings"), ("far", "far.buildings")):
         for scope_name, source in (("merged", data), ("base", base)):
             items = geo_items(resolve(source, coll) or [])
-            keep = [b for b in items if not is_pavilion(b)]
+            pavilions = ({"B06"} if coll == "buildings" else {"D07", "D11", "N09"}) if fixed else {
+                b["id"] for b in items if is_pavilion(b)}
+            keep = [b for b in items if b["id"] not in pavilions]
             peak_all, hits_all = scan_windows(items, D7_WINDOW)
             peak_np, hits_np = scan_windows(keep, D7_WINDOW)
             result[scope_name][label] = {
-                "pavilions": [b["id"] for b in items if is_pavilion(b)],
+                "pavilions": [b["id"] for b in items if b["id"] in pavilions],
                 "all": {"peak": peak_all, "windows": window_rows(hits_all, D7_WINDOW)},
                 "noPavilion": {"peak": peak_np, "windows": window_rows(hits_np, D7_WINDOW)},
             }
@@ -1171,11 +1177,15 @@ def recompute(data, base, report):
     north_map = ((data.get("meta") or {}).get("map")) or {}
     far_map = ((data.get("far") or {}).get("map")) or {}
     by_geo = {"north": [], "far": [], "other": []}
-    for s in stalls:
+    north_stalls = geo_items(data.get("stalls") or [])
+    for s in stalls + north_stalls:
         side = side_of(s, north_map, far_map) or "other"
         by_geo[side].append(s)
     table_stalls = table_dens.get("stalls") or {}
     out["stalls"] = {
+        # 兼容 v2，byCollection 仍只表示 far.stalls。
+        "northCollection": {"count": len(north_stalls),
+                            "footprint": sum((s["x1"] - s["x0"]) * (s["y1"] - s["y0"]) for s in north_stalls)},
         "byCollection": {"count": len(stalls),
                          "footprint": sum((s["x1"] - s["x0"]) * (s["y1"] - s["y0"]) for s in stalls)},
         "byGeography": {k: {"count": len(v),
@@ -1203,7 +1213,7 @@ def collect_evidence(data, report):
     """树、摆放与摊位重合、室内编号只登记证据。"""
     rows = []
     rect_targets = []
-    for coll in ("buildings", "far.buildings", "far.stalls"):
+    for coll in ("buildings", "far.buildings", "far.stalls", "stalls"):
         for b in geo_items(resolve(data, coll) or []):
             rect_targets.append((coll, b["id"], b))
     for coll in ("props", "showroom"):
@@ -1219,7 +1229,7 @@ def collect_evidence(data, report):
                 if r["x0"] <= t[0] <= r["x1"] and r["y0"] <= t[1] <= r["y1"]:
                     rows.append({"type": "树落在矩形内", "side": side, "tree": [t[0], t[1]],
                                  "target": "%s/%s" % (coll, ident)})
-    stalls = geo_items(resolve(data, "far.stalls") or [])
+    stalls = geo_items(resolve(data, "far.stalls") or []) + geo_items(data.get("stalls") or [])
     for p in (resolve(data, "props") or []):
         if not isinstance(p, dict):
             continue
@@ -1262,9 +1272,46 @@ def collect_evidence(data, report):
 
 def collect_unverified(data, patch, report):
     report.unverified_item("UE 导航与引擎表现未验证：没有在引擎或渲染环境运行")
-    report.unverified_item("checks.stopRows 与 farChecks.stopRows 的 near 列表未重算：near 的选取口径未在数据中定义")
-    report.unverified_item("D7 站亭识别按名称含「亭」判定，数据没有权威身份字段，口径待核定")
+    report.unverified_item("checks.stopRows 与 farChecks.stopRows 的 near 步行距离未由合并脚本独立复算")
+    if (data.get("meta") or {}).get("version") != "v3":
+        report.unverified_item("D7 站亭识别按名称含「亭」判定，数据没有权威身份字段，口径待核定")
     report.unverified_item("不同可建带之间的建筑净距未纳入本轮 D2 扫描：初版 D2 只写建筑带与崖带、平台与平台")
+
+
+def check_summaries(data, density, report):
+    rec = report.diag["recomputed"]
+    if (data.get("meta") or {}).get("version") == "v3":
+        # v3 固定底图已带汇总，不能因版本号而默认通过。
+        for label, key in (("north", "checks"), ("far", "farChecks")):
+            peak = report.diag["d7"]["merged"][label]["noPavilion"]["peak"]
+            recorded = ((data.get(key) or {}).get("maxWin") or {}).get("n")
+            if recorded != peak:
+                report.error("E-SUMMARY", key, "-", "maxWin.n", peak, recorded, "窗口峰值不符")
+        for key in ("nearest_north", "nearest_far", "stairClear"):
+            for row in rec[key]:
+                if row.get("tableStatus") or row.get("tableGap", row.get("tableMin")) is None:
+                    report.error("E-SUMMARY", key, row["id"], key, "与几何一致", row, "汇总缺失或过时")
+        for key in ("stops_north", "stops_far"):
+            row = rec[key]
+            if row["count"] != row["tableCount"] or row["ids"] != row["tableRowIds"]:
+                report.error("E-SUMMARY", key, "-", key, "与站点一致", row, "站数或站表不一致")
+        totals = rec["farDensityAll"]
+        for key, table_key in (("footprint", "tableFootprint"), ("ratio", "tableRatio"),
+                               ("terraceRatio", "tableTerraceRatio")):
+            if totals[key] is None or totals[key] != totals[table_key]:
+                report.error("E-SUMMARY", "farChecks", "-", key, totals[key], totals[table_key], "全岸汇总不符")
+        bands = ((data.get("farChecks") or {}).get("dens") or {}).get("bands") or []
+        s1 = next((b for b in bands if b.get("key") == "S1-build"), {})
+        for key in ("footprint", "bandArea", "ratio"):
+            if s1.get(key) != density[key]:
+                report.error("E-SUMMARY", "farChecks", "S1-build", key, density[key], s1.get(key), "建筑带汇总不符")
+        for bank, coll, table in (("north", "northCollection", (data.get("checks") or {}).get("nightStalls", {})),
+                                  ("far", "byCollection", rec["stalls"]["table"])):
+            actual = rec["stalls"][coll]
+            geo = rec["stalls"]["byGeography"][bank]
+            if any(actual[k] != table.get(k) or actual[k] != geo[k] for k in actual):
+                report.error("E-SUMMARY", bank, "-", "stalls", actual, table, "摊位集合、位置与汇总不符")
+        return
     report.warn("W-SUMMARY-SNAPSHOT", "checks/farChecks", "-", "汇总表", "随补丁重算", "沿用基线快照",
                 "本轮只复算并登记差异，没有重写正式汇总")
 
@@ -1313,7 +1360,7 @@ def main(argv=None):
     parser.add_argument("--check-only", action="store_true",
                         help="只读复验，不创建也不替换任何产物")
     parser.add_argument("--strict", action="store_true",
-                        help="把四组现存布局冲突纳入阻断")
+                        help="将四类布局风险列为阻断错误")
     args = parser.parse_args(argv)
 
     try:
@@ -1326,6 +1373,11 @@ def main(argv=None):
     data = copy.deepcopy(base)
     report = Report()
     validate_patch(patch, report)
+    header = patch.get("patch") if isinstance(patch, dict) else None
+    expected = header.get("baseVersion") if isinstance(header, dict) else None
+    actual = (base.get("meta") or {}).get("version")
+    if expected != actual:
+        report.error("E-BASE-VERSION", "patch", "-", "baseVersion", expected, actual, "补丁与底图版本不符")
     ops = patch.get("ops") if isinstance(patch, dict) else None
     ops = ops if isinstance(ops, dict) else {}
     apply_set(data, ops.get("set") or [], report)
@@ -1343,6 +1395,7 @@ def main(argv=None):
     recompute(data, base, report)
     collect_evidence(data, report)
     collect_unverified(data, patch, report)
+    check_summaries(data, density, report)
 
     if args.strict:
         for risk in sorted(report.risks, key=lambda r: r["group"]):

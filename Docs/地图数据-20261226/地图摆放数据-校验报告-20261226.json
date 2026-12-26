@@ -1,10 +1,6 @@
 {
   "errors": [],
   "applied_set": [
-    "buildings/B12",
-    "far.buildings/D08",
-    "far.buildings/N05",
-    "far.buildings/N06",
     "buildings/B05",
     "buildings/B12",
     "far.buildings/EV4",
@@ -21,15 +17,12 @@
     "props/PR-T1-05",
     "props/PR-T1-06",
     "props/PR-T1-07",
-    "far.stalls/EK11",
-    "far.stalls/EK12",
     "props/PR-P01-01",
     "props/PR-P01-02",
     "props/PR-P01-03",
     "props/PR-P01-04",
     "props/PR-P01-05",
     "props/PR-P01-06",
-    "far.stops/ST17",
     "showroom/SHOW-CAR-01",
     "showroom/SHOW-CAR-02",
     "showroom/SHOW-CAR-03",
@@ -48,46 +41,7467 @@
   ],
   "density": {
     "band": "S1-build",
-    "buildings": ["D08", "D09", "D10", "N04", "N05", "N06"],
-    "footprint": 4323000,
+    "buildings": [
+      "D08",
+      "D09",
+      "D10",
+      "N04",
+      "N05",
+      "N06"
+    ],
+    "footprint": 4260000,
     "bandArea": 12420000,
-    "ratio": 34.81,
+    "ratio": 34.3,
     "cap": 35.0,
-    "ok": true
+    "ok": true,
+    "excluded": [
+      {
+        "id": "D07",
+        "name": "摊位管理亭",
+        "kind": "设施",
+        "band": "plaza",
+        "area": 75000
+      }
+    ],
+    "basis": "按 S1 建筑带统计，仅排除广场管理亭 D07",
+    "status": "v3 建筑带"
   },
   "clearance": [
-    {"pair": "B09 ↔ H1", "gap": 1707},
-    {"pair": "B09 ↔ H3", "gap": 2816},
-    {"pair": "B09 ↔ H4", "gap": 4170},
-    {"pair": "B09 ↔ H5", "gap": 6970},
-    {"pair": "B10 ↔ H1", "gap": 2242},
-    {"pair": "B10 ↔ H3", "gap": 1985},
-    {"pair": "B10 ↔ H4", "gap": 2981},
-    {"pair": "B10 ↔ H5", "gap": 5780},
-    {"pair": "B11 ↔ H1", "gap": 3122},
-    {"pair": "B11 ↔ H3", "gap": 1666},
-    {"pair": "B11 ↔ H4", "gap": 1923},
-    {"pair": "B11 ↔ H5", "gap": 4721},
-    {"pair": "B12 ↔ H1", "gap": 5651},
-    {"pair": "B12 ↔ H3", "gap": 2310},
-    {"pair": "B12 ↔ H4", "gap": 114},
-    {"pair": "B12 ↔ H5", "gap": 1844}
+    {
+      "pair": "B09 ↔ H1",
+      "gap": 1707
+    },
+    {
+      "pair": "B09 ↔ H3",
+      "gap": 2816
+    },
+    {
+      "pair": "B09 ↔ H4",
+      "gap": 4170
+    },
+    {
+      "pair": "B09 ↔ H5",
+      "gap": 6970
+    },
+    {
+      "pair": "B10 ↔ H1",
+      "gap": 2242
+    },
+    {
+      "pair": "B10 ↔ H3",
+      "gap": 1985
+    },
+    {
+      "pair": "B10 ↔ H4",
+      "gap": 2981
+    },
+    {
+      "pair": "B10 ↔ H5",
+      "gap": 5780
+    },
+    {
+      "pair": "B11 ↔ H1",
+      "gap": 3122
+    },
+    {
+      "pair": "B11 ↔ H3",
+      "gap": 1666
+    },
+    {
+      "pair": "B11 ↔ H4",
+      "gap": 1923
+    },
+    {
+      "pair": "B11 ↔ H5",
+      "gap": 4721
+    },
+    {
+      "pair": "B12 ↔ H1",
+      "gap": 6904
+    },
+    {
+      "pair": "B12 ↔ H3",
+      "gap": 3344
+    },
+    {
+      "pair": "B12 ↔ H4",
+      "gap": 1006
+    },
+    {
+      "pair": "B12 ↔ H5",
+      "gap": 552
+    }
   ],
   "vertical": {
-    "expected": {"waterZ": -120, "bridgeClearance": 320, "tierRise": 400, "stairAngle": 33.7, "rampSlope": 14.8},
-    "got": {"waterZ": -120, "tierRise": 400, "rampSlope": 14.8},
+    "expected": {
+      "waterZ": -120,
+      "bridgeClearance": 320,
+      "tierRise": 400,
+      "stairAngle": 33.7,
+      "rampSlope": 14.8
+    },
+    "got": {
+      "waterZ": -120,
+      "tierRise": 400,
+      "bridgeClearance": 320,
+      "rampSlope": 14.8,
+      "stairAngle": 33.7
+    },
     "ok": true
   },
   "assets": {
     "distinctModelsReferenced": [
-      "EK", "kiosk", "light",
-      "pets_cat_calico", "pets_cat_cow", "pets_cat_orange", "pets_cat_ragdoll", "pets_cat_siamese", "pets_cat_tabby",
-      "pets_dog_border", "pets_dog_brown", "pets_dog_corgi", "pets_dog_golden", "pets_dog_poodle", "pets_dog_shiba",
+      "EK",
+      "kiosk",
+      "light",
+      "pets_cat_calico",
+      "pets_cat_cow",
+      "pets_cat_orange",
+      "pets_cat_ragdoll",
+      "pets_cat_siamese",
+      "pets_cat_tabby",
+      "pets_dog_border",
+      "pets_dog_brown",
+      "pets_dog_corgi",
+      "pets_dog_golden",
+      "pets_dog_poodle",
+      "pets_dog_shiba",
       "seat",
-      "vehicles_cars_high_sports", "vehicles_cars_low_sedan", "vehicles_cars_mid_suv"
+      "vehicles_cars_high_sports",
+      "vehicles_cars_low_sedan",
+      "vehicles_cars_mid_suv"
     ],
     "count": 19,
     "budgetNewModels": 0,
     "ok": true
+  },
+  "errorDetails": [],
+  "warnings": [
+    "[W-D3-EXCEPTION] 集合=buildings 编号=B03 ↔ H3 字段=D3 期望=净距 0、x 向重叠 >= 200、高出屋檐 >= 100、上层出入口在上一台地 实际=x 向重叠 285、高出屋檐 124：D3 贴靠例外成立，已记录特殊情况，不计入风险①",
+    "[W-SITE-UNASSIGNED] 集合=site 编号=- 字段=场地归属 期望=落在北岸或对岸地图范围内 实际=未归类 far.fishing.pier/-：以下场地矩形不在任一地图范围内，未参与关系扫描",
+    "[W-SITE-RELATION] 集合=site 编号=- 字段=建筑与场地关系 期望=仅登记 实际=包含 6 处、仅触边 8 处：包含关系（码头内建筑等）与仅触边不判错，登记待核定"
+  ],
+  "warningDetails": [
+    {
+      "code": "W-D3-EXCEPTION",
+      "coll": "buildings",
+      "id": "B03 ↔ H3",
+      "path": "D3",
+      "expected": "净距 0、x 向重叠 >= 200、高出屋檐 >= 100、上层出入口在上一台地",
+      "actual": "x 向重叠 285、高出屋檐 124",
+      "message": "D3 贴靠例外成立，已记录特殊情况，不计入风险①"
+    },
+    {
+      "code": "W-SITE-UNASSIGNED",
+      "coll": "site",
+      "id": "-",
+      "path": "场地归属",
+      "expected": "落在北岸或对岸地图范围内",
+      "actual": "未归类 far.fishing.pier/-",
+      "message": "以下场地矩形不在任一地图范围内，未参与关系扫描"
+    },
+    {
+      "code": "W-SITE-RELATION",
+      "coll": "site",
+      "id": "-",
+      "path": "建筑与场地关系",
+      "expected": "仅登记",
+      "actual": "包含 6 处、仅触边 8 处",
+      "message": "包含关系（码头内建筑等）与仅触边不判错，登记待核定"
+    }
+  ],
+  "risks": [],
+  "unverified": [
+    "资产清单为空或缺失：资产名是否存在于资产库、资产库文件数是否与修订前一致未验证",
+    "摆放数据没有高度字段：verify.sightlines 声明的长椅、路灯、报刊亭高度与视线遮挡未验证",
+    "外部贴图未验证：材质名是否已在资产库、是否涉及新的 UV 集，仓库内无法核对",
+    "网格变换未验证：scaleNote 与占地变化不能证明模型等比缩放，需对照实际网格尺寸与实例变换",
+    "室内编号只登记数据内证据：与设计文档、README 和正式室内表的一致性未核对",
+    "UE 导航与引擎表现未验证：没有在引擎或渲染环境运行",
+    "checks.stopRows 与 farChecks.stopRows 的 near 步行距离未由合并脚本独立复算",
+    "不同可建带之间的建筑净距未纳入本轮 D2 扫描：初版 D2 只写建筑带与崖带、平台与平台"
+  ],
+  "recomputed": {
+    "nearest_north": [
+      {
+        "id": "B01",
+        "nearest": "H1",
+        "gap": 420,
+        "baseNearest": "H1",
+        "baseGap": 420,
+        "tableNearest": "H1",
+        "tableGap": 420
+      },
+      {
+        "id": "B02",
+        "nearest": "B01",
+        "gap": 640,
+        "baseNearest": "B01",
+        "baseGap": 640,
+        "tableNearest": "B01",
+        "tableGap": 640
+      },
+      {
+        "id": "B03",
+        "nearest": "H3",
+        "gap": 0,
+        "baseNearest": "H3",
+        "baseGap": 0,
+        "tableNearest": "H3",
+        "tableGap": 0
+      },
+      {
+        "id": "B04",
+        "nearest": "H3",
+        "gap": 411.2858,
+        "baseNearest": "H3",
+        "baseGap": 411.2858,
+        "tableNearest": "H3",
+        "tableGap": 411
+      },
+      {
+        "id": "B05",
+        "nearest": "B04",
+        "gap": 710,
+        "baseNearest": "B04",
+        "baseGap": 710,
+        "tableNearest": "B04",
+        "tableGap": 710
+      },
+      {
+        "id": "B06",
+        "nearest": "B07",
+        "gap": 878.2369,
+        "baseNearest": "B07",
+        "baseGap": 878.2369,
+        "tableNearest": "B07",
+        "tableGap": 878
+      },
+      {
+        "id": "B07",
+        "nearest": "B06",
+        "gap": 878.2369,
+        "baseNearest": "B06",
+        "baseGap": 878.2369,
+        "tableNearest": "B06",
+        "tableGap": 878
+      },
+      {
+        "id": "B08",
+        "nearest": "B05",
+        "gap": 2909.9581,
+        "baseNearest": "B05",
+        "baseGap": 2909.9581,
+        "tableNearest": "B05",
+        "tableGap": 2910
+      },
+      {
+        "id": "B09",
+        "nearest": "B10",
+        "gap": 570,
+        "baseNearest": "B10",
+        "baseGap": 570,
+        "tableNearest": "B10",
+        "tableGap": 570
+      },
+      {
+        "id": "B10",
+        "nearest": "B11",
+        "gap": 520,
+        "baseNearest": "B11",
+        "baseGap": 520,
+        "tableNearest": "B11",
+        "tableGap": 520
+      },
+      {
+        "id": "B11",
+        "nearest": "B10",
+        "gap": 520,
+        "baseNearest": "B10",
+        "baseGap": 520,
+        "tableNearest": "B10",
+        "tableGap": 520
+      },
+      {
+        "id": "B12",
+        "nearest": "H5",
+        "gap": 551.9022,
+        "baseNearest": "H5",
+        "baseGap": 551.9022,
+        "tableNearest": "H5",
+        "tableGap": 552
+      },
+      {
+        "id": "B13",
+        "nearest": "B14",
+        "gap": 665,
+        "baseNearest": "B14",
+        "baseGap": 665,
+        "tableNearest": "B14",
+        "tableGap": 665
+      },
+      {
+        "id": "B14",
+        "nearest": "B15",
+        "gap": 635,
+        "baseNearest": "B15",
+        "baseGap": 635,
+        "tableNearest": "B15",
+        "tableGap": 635
+      },
+      {
+        "id": "B15",
+        "nearest": "B14",
+        "gap": 635,
+        "baseNearest": "B14",
+        "baseGap": 635,
+        "tableNearest": "B14",
+        "tableGap": 635
+      },
+      {
+        "id": "B16",
+        "nearest": "B15",
+        "gap": 640,
+        "baseNearest": "B15",
+        "baseGap": 640,
+        "tableNearest": "B15",
+        "tableGap": 640
+      },
+      {
+        "id": "H1",
+        "nearest": "B01",
+        "gap": 420,
+        "baseNearest": "B01",
+        "baseGap": 420,
+        "tableNearest": "B01",
+        "tableGap": 420
+      },
+      {
+        "id": "H3",
+        "nearest": "B03",
+        "gap": 0,
+        "baseNearest": "B03",
+        "baseGap": 0,
+        "tableNearest": "B03",
+        "tableGap": 0
+      },
+      {
+        "id": "H4",
+        "nearest": "B12",
+        "gap": 1006.477,
+        "baseNearest": "B12",
+        "baseGap": 1006.477,
+        "tableNearest": "B12",
+        "tableGap": 1006
+      },
+      {
+        "id": "H5",
+        "nearest": "B12",
+        "gap": 551.9022,
+        "baseNearest": "B12",
+        "baseGap": 551.9022,
+        "tableNearest": "B12",
+        "tableGap": 552
+      }
+    ],
+    "nearest_far": [
+      {
+        "id": "D01",
+        "nearest": "D02",
+        "gap": 550,
+        "baseNearest": "D02",
+        "baseGap": 550,
+        "tableNearest": "D02",
+        "tableGap": 550
+      },
+      {
+        "id": "D02",
+        "nearest": "D01",
+        "gap": 550,
+        "baseNearest": "D01",
+        "baseGap": 550,
+        "tableNearest": "D01",
+        "tableGap": 550
+      },
+      {
+        "id": "D06",
+        "nearest": "D02",
+        "gap": 650,
+        "baseNearest": "D02",
+        "baseGap": 650,
+        "tableNearest": "D02",
+        "tableGap": 650
+      },
+      {
+        "id": "D03",
+        "nearest": "D04",
+        "gap": 500,
+        "baseNearest": "D04",
+        "baseGap": 500,
+        "tableNearest": "D04",
+        "tableGap": 500
+      },
+      {
+        "id": "D04",
+        "nearest": "D03",
+        "gap": 500,
+        "baseNearest": "D03",
+        "baseGap": 500,
+        "tableNearest": "D03",
+        "tableGap": 500
+      },
+      {
+        "id": "D05",
+        "nearest": "D04",
+        "gap": 1000,
+        "baseNearest": "D04",
+        "baseGap": 1000,
+        "tableNearest": "D04",
+        "tableGap": 1000
+      },
+      {
+        "id": "D07",
+        "nearest": "EV1",
+        "gap": 700,
+        "baseNearest": "EV1",
+        "baseGap": 700,
+        "tableNearest": "EV1",
+        "tableGap": 700
+      },
+      {
+        "id": "D08",
+        "nearest": "D09",
+        "gap": 500,
+        "baseNearest": "D09",
+        "baseGap": 500,
+        "tableNearest": "D09",
+        "tableGap": 500
+      },
+      {
+        "id": "D09",
+        "nearest": "D08",
+        "gap": 500,
+        "baseNearest": "D08",
+        "baseGap": 500,
+        "tableNearest": "D08",
+        "tableGap": 500
+      },
+      {
+        "id": "D10",
+        "nearest": "D11",
+        "gap": 500,
+        "baseNearest": "D11",
+        "baseGap": 500,
+        "tableNearest": "D11",
+        "tableGap": 500
+      },
+      {
+        "id": "D11",
+        "nearest": "D10",
+        "gap": 500,
+        "baseNearest": "D10",
+        "baseGap": 500,
+        "tableNearest": "D10",
+        "tableGap": 500
+      },
+      {
+        "id": "EV1",
+        "nearest": "D07",
+        "gap": 700,
+        "baseNearest": "D07",
+        "baseGap": 700,
+        "tableNearest": "D07",
+        "tableGap": 700
+      },
+      {
+        "id": "EV2",
+        "nearest": "D08",
+        "gap": 700,
+        "baseNearest": "D08",
+        "baseGap": 700,
+        "tableNearest": "D08",
+        "tableGap": 700
+      },
+      {
+        "id": "EV3",
+        "nearest": "D09",
+        "gap": 743.3034,
+        "baseNearest": "D09",
+        "baseGap": 743.3034,
+        "tableNearest": "D09",
+        "tableGap": 743
+      },
+      {
+        "id": "EV4",
+        "nearest": "D11",
+        "gap": 585.235,
+        "baseNearest": "D11",
+        "baseGap": 585.235,
+        "tableNearest": "D11",
+        "tableGap": 585
+      },
+      {
+        "id": "N01",
+        "nearest": "N02",
+        "gap": 500,
+        "baseNearest": "N02",
+        "baseGap": 500,
+        "tableNearest": "N02",
+        "tableGap": 500
+      },
+      {
+        "id": "N02",
+        "nearest": "N01",
+        "gap": 500,
+        "baseNearest": "N01",
+        "baseGap": 500,
+        "tableNearest": "N01",
+        "tableGap": 500
+      },
+      {
+        "id": "N03",
+        "nearest": "N02",
+        "gap": 500,
+        "baseNearest": "N02",
+        "baseGap": 500,
+        "tableNearest": "N02",
+        "tableGap": 500
+      },
+      {
+        "id": "N04",
+        "nearest": "N07",
+        "gap": 550,
+        "baseNearest": "N07",
+        "baseGap": 550,
+        "tableNearest": "N07",
+        "tableGap": 550
+      },
+      {
+        "id": "N05",
+        "nearest": "N07",
+        "gap": 550,
+        "baseNearest": "N07",
+        "baseGap": 550,
+        "tableNearest": "N07",
+        "tableGap": 550
+      },
+      {
+        "id": "N06",
+        "nearest": "N08",
+        "gap": 585.235,
+        "baseNearest": "N08",
+        "baseGap": 585.235,
+        "tableNearest": "N08",
+        "tableGap": 585
+      },
+      {
+        "id": "N07",
+        "nearest": "N08",
+        "gap": 500,
+        "baseNearest": "N08",
+        "baseGap": 500,
+        "tableNearest": "N08",
+        "tableGap": 500
+      },
+      {
+        "id": "N08",
+        "nearest": "N07",
+        "gap": 500,
+        "baseNearest": "N07",
+        "baseGap": 500,
+        "tableNearest": "N07",
+        "tableGap": 500
+      },
+      {
+        "id": "N09",
+        "nearest": "N01",
+        "gap": 1300,
+        "baseNearest": "N01",
+        "baseGap": 1300,
+        "tableNearest": "N01",
+        "tableGap": 1300
+      }
+    ],
+    "stairClear": [
+      {
+        "id": "S1",
+        "min": 170,
+        "who": "B01",
+        "tableMin": 170,
+        "tableWho": "B01"
+      },
+      {
+        "id": "S2",
+        "min": 120,
+        "who": "B02",
+        "tableMin": 120,
+        "tableWho": "B02"
+      },
+      {
+        "id": "S3",
+        "min": 284,
+        "who": "B11",
+        "tableMin": 284,
+        "tableWho": "B11"
+      },
+      {
+        "id": "S4",
+        "min": 293,
+        "who": "B12",
+        "tableMin": 293,
+        "tableWho": "B12"
+      }
+    ],
+    "farDensityAll": {
+      "count": 24,
+      "footprint": 11150000,
+      "tableFootprint": 11150000,
+      "tableRatio": 24.48,
+      "bandArea": 45540000,
+      "ratio": 24.48,
+      "terraceArea": 86940000,
+      "tableTerraceRatio": 12.82,
+      "terraceRatio": 12.82,
+      "note": "分母取表内 bandArea 与 terrace.all；本轮只复算分子与比值，没有重写正式汇总"
+    },
+    "stalls": {
+      "northCollection": {
+        "count": 2,
+        "footprint": 72000
+      },
+      "byCollection": {
+        "count": 10,
+        "footprint": 376000
+      },
+      "byGeography": {
+        "north": {
+          "count": 2,
+          "footprint": 72000,
+          "ids": [
+            "NK1",
+            "NK2"
+          ]
+        },
+        "far": {
+          "count": 10,
+          "footprint": 376000,
+          "ids": [
+            "EK1",
+            "EK2",
+            "EK3",
+            "EK4",
+            "EK5",
+            "EK6",
+            "EK7",
+            "EK8",
+            "EK9",
+            "EK10"
+          ]
+        },
+        "other": {
+          "count": 0,
+          "footprint": 0,
+          "ids": []
+        }
+      },
+      "table": {
+        "count": 10,
+        "footprint": 376000,
+        "note": "不计入建筑密度"
+      }
+    },
+    "stops_north": {
+      "count": 9,
+      "ids": [
+        "ST0",
+        "ST1",
+        "ST2",
+        "ST3",
+        "ST4",
+        "ST5",
+        "ST6",
+        "ST7",
+        "ST8"
+      ],
+      "tableCount": 9,
+      "tableRowIds": [
+        "ST0",
+        "ST1",
+        "ST2",
+        "ST3",
+        "ST4",
+        "ST5",
+        "ST6",
+        "ST7",
+        "ST8"
+      ],
+      "missingInTableRows": [],
+      "extraInTableRows": []
+    },
+    "stops_far": {
+      "count": 9,
+      "ids": [
+        "ST9",
+        "ST10",
+        "ST11",
+        "ST12",
+        "ST13",
+        "ST14",
+        "ST15",
+        "ST16",
+        "ST17"
+      ],
+      "tableCount": 9,
+      "tableRowIds": [
+        "ST9",
+        "ST10",
+        "ST11",
+        "ST12",
+        "ST13",
+        "ST14",
+        "ST15",
+        "ST16",
+        "ST17"
+      ],
+      "missingInTableRows": [],
+      "extraInTableRows": []
+    }
+  },
+  "diagnostics": {
+    "declaredClearance": [
+      {
+        "pair": "B11 ↔ B12",
+        "collA": "buildings",
+        "collB": "buildings",
+        "relation": "分离",
+        "declared": 3520,
+        "computed": 3520,
+        "overlap": [
+          0,
+          0
+        ],
+        "okField": true,
+        "note": null,
+        "rule": {
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻"
+        }
+      },
+      {
+        "pair": "B12 ↔ H4",
+        "collA": "buildings",
+        "collB": "buildings",
+        "relation": "分离",
+        "declared": 1006,
+        "computed": 1006.477,
+        "overlap": [
+          0,
+          0
+        ],
+        "okField": true,
+        "note": null,
+        "rule": {
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带"
+        }
+      },
+      {
+        "pair": "N05 ↔ N06",
+        "collA": "far.buildings",
+        "collB": "far.buildings",
+        "relation": "分离",
+        "declared": 600,
+        "computed": 600,
+        "overlap": [
+          0,
+          0
+        ],
+        "okField": true,
+        "note": null,
+        "rule": {
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻"
+        }
+      },
+      {
+        "pair": "D08 ↔ D09",
+        "collA": "far.buildings",
+        "collB": "far.buildings",
+        "relation": "分离",
+        "declared": 500,
+        "computed": 500,
+        "overlap": [
+          0,
+          0
+        ],
+        "okField": true,
+        "note": null,
+        "rule": {
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻"
+        }
+      },
+      {
+        "pair": "B12 ↔ H5",
+        "collA": "buildings",
+        "collB": "buildings",
+        "relation": "分离",
+        "declared": 552,
+        "computed": 551.9022,
+        "overlap": [
+          0,
+          0
+        ],
+        "okField": true,
+        "note": null,
+        "rule": {
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带"
+        }
+      }
+    ],
+    "ruleGaps": {
+      "rows": [
+        {
+          "pair": "B01 ↔ B02",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 640,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B01",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "B02",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B01 ↔ B03",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 1935,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B01",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "B03",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B01 ↔ B04",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3060,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B01",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "B04",
+            "kind": "社区",
+            "band": 0,
+            "h": 456
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B01 ↔ B05",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 4290,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B01",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "B05",
+            "kind": "社区",
+            "band": 0,
+            "h": 300
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B01 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 420,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B01",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B01 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 2220,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B01",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B01 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 4925.8908,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B01",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B01 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 7428.0819,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B01",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B02 ↔ B03",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 735,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B02",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "B03",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B02 ↔ B04",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 1860,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B02",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "B04",
+            "kind": "社区",
+            "band": 0,
+            "h": 456
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B02 ↔ B05",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3090,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B02",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "B05",
+            "kind": "社区",
+            "band": 0,
+            "h": 300
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B02 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 1620,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B02",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B02 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 1020,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B02",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B02 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 3976.9838,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B02",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B02 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 6325.2194,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B02",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B03 ↔ B04",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 555,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B03",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "B04",
+            "kind": "社区",
+            "band": 0,
+            "h": 456
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B03 ↔ B05",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 1785,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B03",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "B05",
+            "kind": "社区",
+            "band": 0,
+            "h": 300
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B03 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 2915,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B03",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B03 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "仅触边",
+          "gap": 0.0,
+          "overlap": [
+            285,
+            0
+          ],
+          "a": {
+            "id": "B03",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "d3": {
+            "ok": true,
+            "xOverlap": 285,
+            "heightDiff": 124,
+            "evidence": {
+              "attach": "B03",
+              "face": "北（上层）",
+              "floors": "2（下层吊脚、上层接 T1）",
+              "ruleB": {
+                "pair": "H3–B03",
+                "gap": 0,
+                "xOverlap": 285,
+                "heightDiff": 124
+              }
+            }
+          },
+          "status": "D3 例外成立（已记录特殊情况）"
+        },
+        {
+          "pair": "B03 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 3146.1445,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B03",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B03 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 5175.1546,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B03",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B04 ↔ B05",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 710,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B04",
+            "kind": "社区",
+            "band": 0,
+            "h": 456
+          },
+          "b": {
+            "id": "B05",
+            "kind": "社区",
+            "band": 0,
+            "h": 300
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B04 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 4053.7829,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B04",
+            "kind": "社区",
+            "band": 0,
+            "h": 456
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B04 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 411.2858,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B04",
+            "kind": "社区",
+            "band": 0,
+            "h": 456
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B04 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 3081.6807,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B04",
+            "kind": "社区",
+            "band": 0,
+            "h": 456
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B04 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 4512.2894,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B04",
+            "kind": "社区",
+            "band": 0,
+            "h": 456
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B05 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 5274.3432,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B05",
+            "kind": "社区",
+            "band": 0,
+            "h": 300
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B05 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 1485.4952,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B05",
+            "kind": "社区",
+            "band": 0,
+            "h": 300
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B05 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 2914,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B05",
+            "kind": "社区",
+            "band": 0,
+            "h": 300
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B05 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 3633.2212,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B05",
+            "kind": "社区",
+            "band": 0,
+            "h": 300
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B06 ↔ B07",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "平台 vs 平台",
+          "relation": "分离",
+          "gap": 878.2369,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B06",
+            "kind": "设施",
+            "band": -1,
+            "h": 260
+          },
+          "b": {
+            "id": "B07",
+            "kind": "设施",
+            "band": -1,
+            "h": 480
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B06 ↔ B08",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "平台 vs 平台",
+          "relation": "分离",
+          "gap": 8571.6859,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B06",
+            "kind": "设施",
+            "band": -1,
+            "h": 260
+          },
+          "b": {
+            "id": "B08",
+            "kind": "设施",
+            "band": -1,
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B06 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 1930,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B06",
+            "kind": "设施",
+            "band": -1,
+            "h": 260
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B06 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 4102.353,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B06",
+            "kind": "设施",
+            "band": -1,
+            "h": 260
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B06 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 7204.6721,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B06",
+            "kind": "设施",
+            "band": -1,
+            "h": 260
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B06 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 9521.5177,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B06",
+            "kind": "设施",
+            "band": -1,
+            "h": 260
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B07 ↔ B08",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "平台 vs 平台",
+          "relation": "分离",
+          "gap": 7200,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B07",
+            "kind": "设施",
+            "band": -1,
+            "h": 480
+          },
+          "b": {
+            "id": "B08",
+            "kind": "设施",
+            "band": -1,
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B07 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 2245.5512,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B07",
+            "kind": "设施",
+            "band": -1,
+            "h": 480
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B07 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 3146.8238,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B07",
+            "kind": "设施",
+            "band": -1,
+            "h": 480
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B07 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 6421.2538,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B07",
+            "kind": "设施",
+            "band": -1,
+            "h": 480
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B07 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 8503.6757,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B07",
+            "kind": "设施",
+            "band": -1,
+            "h": 480
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B08 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 8454.8802,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B08",
+            "kind": "设施",
+            "band": -1,
+            "h": 640
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B08 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 4897.4483,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B08",
+            "kind": "设施",
+            "band": -1,
+            "h": 640
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B08 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 5523.1332,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B08",
+            "kind": "设施",
+            "band": -1,
+            "h": 640
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B08 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 4950,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B08",
+            "kind": "设施",
+            "band": -1,
+            "h": 640
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B09 ↔ B10",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 570,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B09",
+            "kind": "街铺",
+            "band": 1,
+            "h": 596
+          },
+          "b": {
+            "id": "B10",
+            "kind": "社区",
+            "band": 1,
+            "h": 370
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B09 ↔ B11",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 1710,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B09",
+            "kind": "街铺",
+            "band": 1,
+            "h": 596
+          },
+          "b": {
+            "id": "B11",
+            "kind": "社区",
+            "band": 1,
+            "h": 364
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B09 ↔ B12",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 5770,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B09",
+            "kind": "街铺",
+            "band": 1,
+            "h": 596
+          },
+          "b": {
+            "id": "B12",
+            "kind": "社区",
+            "band": 1,
+            "h": 360
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B09 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 1706.5919,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B09",
+            "kind": "街铺",
+            "band": 1,
+            "h": 596
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B09 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 2815.7514,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B09",
+            "kind": "街铺",
+            "band": 1,
+            "h": 596
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B09 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 4170,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B09",
+            "kind": "街铺",
+            "band": 1,
+            "h": 596
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B09 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 6970,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B09",
+            "kind": "街铺",
+            "band": 1,
+            "h": 596
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B10 ↔ B11",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 520,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B10",
+            "kind": "社区",
+            "band": 1,
+            "h": 370
+          },
+          "b": {
+            "id": "B11",
+            "kind": "社区",
+            "band": 1,
+            "h": 364
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B10 ↔ B12",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 4580,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B10",
+            "kind": "社区",
+            "band": 1,
+            "h": 370
+          },
+          "b": {
+            "id": "B12",
+            "kind": "社区",
+            "band": 1,
+            "h": 360
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B10 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 2241.7752,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B10",
+            "kind": "社区",
+            "band": 1,
+            "h": 370
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B10 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 1985.436,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B10",
+            "kind": "社区",
+            "band": 1,
+            "h": 370
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B10 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 2980.9187,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B10",
+            "kind": "社区",
+            "band": 1,
+            "h": 370
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B10 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 5780.4737,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B10",
+            "kind": "社区",
+            "band": 1,
+            "h": 370
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B11 ↔ B12",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3520,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B11",
+            "kind": "社区",
+            "band": 1,
+            "h": 364
+          },
+          "b": {
+            "id": "B12",
+            "kind": "社区",
+            "band": 1,
+            "h": 360
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B11 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 3121.7232,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B11",
+            "kind": "社区",
+            "band": 1,
+            "h": 364
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B11 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 1666.12,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B11",
+            "kind": "社区",
+            "band": 1,
+            "h": 364
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B11 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 1923.3814,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B11",
+            "kind": "社区",
+            "band": 1,
+            "h": 364
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B11 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 4721.3765,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B11",
+            "kind": "社区",
+            "band": 1,
+            "h": 364
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B12 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 6904.0246,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B12",
+            "kind": "社区",
+            "band": 1,
+            "h": 360
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B12 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 3344.4814,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B12",
+            "kind": "社区",
+            "band": 1,
+            "h": 360
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B12 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 1006.477,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B12",
+            "kind": "社区",
+            "band": 1,
+            "h": 360
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B12 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 551.9022,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B12",
+            "kind": "社区",
+            "band": 1,
+            "h": 360
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B13 ↔ B14",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 665,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B13",
+            "kind": "社区",
+            "band": 2,
+            "h": 540
+          },
+          "b": {
+            "id": "B14",
+            "kind": "街铺",
+            "band": 2,
+            "h": 596
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B13 ↔ B15",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 1870,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B13",
+            "kind": "社区",
+            "band": 2,
+            "h": 540
+          },
+          "b": {
+            "id": "B15",
+            "kind": "背景",
+            "band": 2,
+            "h": 520
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B13 ↔ B16",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3070,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B13",
+            "kind": "社区",
+            "band": 2,
+            "h": 540
+          },
+          "b": {
+            "id": "B16",
+            "kind": "背景",
+            "band": 2,
+            "h": 520
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B13 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 6021.732,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B13",
+            "kind": "社区",
+            "band": 2,
+            "h": 540
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B13 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 4289.6685,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B13",
+            "kind": "社区",
+            "band": 2,
+            "h": 540
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B13 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 1604.6358,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B13",
+            "kind": "社区",
+            "band": 2,
+            "h": 540
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B13 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 3517.7914,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B13",
+            "kind": "社区",
+            "band": 2,
+            "h": 540
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B14 ↔ B15",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 635,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B14",
+            "kind": "街铺",
+            "band": 2,
+            "h": 596
+          },
+          "b": {
+            "id": "B15",
+            "kind": "背景",
+            "band": 2,
+            "h": 520
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B14 ↔ B16",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 1835,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B14",
+            "kind": "街铺",
+            "band": 2,
+            "h": 596
+          },
+          "b": {
+            "id": "B16",
+            "kind": "背景",
+            "band": 2,
+            "h": 520
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B14 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 6893.5463,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B14",
+            "kind": "街铺",
+            "band": 2,
+            "h": 596
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B14 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 4561.467,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B14",
+            "kind": "街铺",
+            "band": 2,
+            "h": 596
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B14 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 1566,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B14",
+            "kind": "街铺",
+            "band": 2,
+            "h": 596
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B14 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 2473.7787,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B14",
+            "kind": "街铺",
+            "band": 2,
+            "h": 596
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B15 ↔ B16",
+          "coll": "buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 640,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B15",
+            "kind": "背景",
+            "band": 2,
+            "h": 520
+          },
+          "b": {
+            "id": "B16",
+            "kind": "背景",
+            "band": 2,
+            "h": 520
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B15 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 7875.4781,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B15",
+            "kind": "背景",
+            "band": 2,
+            "h": 520
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B15 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 5113.8201,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B15",
+            "kind": "背景",
+            "band": 2,
+            "h": 520
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B15 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 1816.2478,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B15",
+            "kind": "背景",
+            "band": 2,
+            "h": 520
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B15 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 1723.5881,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B15",
+            "kind": "背景",
+            "band": 2,
+            "h": 520
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B16 ↔ H1",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 8907.9266,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B16",
+            "kind": "背景",
+            "band": 2,
+            "h": 520
+          },
+          "b": {
+            "id": "H1",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B16 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 5861.6684,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B16",
+            "kind": "背景",
+            "band": 2,
+            "h": 520
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B16 ↔ H4",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 2635.6699,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B16",
+            "kind": "背景",
+            "band": 2,
+            "h": 520
+          },
+          "b": {
+            "id": "H4",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "B16 ↔ H5",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "分离",
+          "gap": 1566,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "B16",
+            "kind": "背景",
+            "band": 2,
+            "h": 520
+          },
+          "b": {
+            "id": "H5",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D01 ↔ D02",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 550,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D01",
+            "kind": "设施",
+            "band": "quay",
+            "h": 480
+          },
+          "b": {
+            "id": "D02",
+            "kind": "街铺",
+            "band": "quay",
+            "h": 596
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D01 ↔ D06",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 2200,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D01",
+            "kind": "设施",
+            "band": "quay",
+            "h": 480
+          },
+          "b": {
+            "id": "D06",
+            "kind": "街铺",
+            "band": "quay",
+            "h": 420
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D01 ↔ N09",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 9500,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D01",
+            "kind": "设施",
+            "band": "quay",
+            "h": 480
+          },
+          "b": {
+            "id": "N09",
+            "kind": "设施",
+            "band": "quay",
+            "h": 320
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D02 ↔ D06",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 650,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D02",
+            "kind": "街铺",
+            "band": "quay",
+            "h": 596
+          },
+          "b": {
+            "id": "D06",
+            "kind": "街铺",
+            "band": "quay",
+            "h": 420
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D02 ↔ N09",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 7950,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D02",
+            "kind": "街铺",
+            "band": "quay",
+            "h": 596
+          },
+          "b": {
+            "id": "N09",
+            "kind": "设施",
+            "band": "quay",
+            "h": 320
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D06 ↔ N09",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 6100,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D06",
+            "kind": "街铺",
+            "band": "quay",
+            "h": 420
+          },
+          "b": {
+            "id": "N09",
+            "kind": "设施",
+            "band": "quay",
+            "h": 320
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D03 ↔ D04",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 500,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D03",
+            "kind": "街铺",
+            "band": "build",
+            "h": 596
+          },
+          "b": {
+            "id": "D04",
+            "kind": "设施",
+            "band": "build",
+            "h": 380
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D03 ↔ D05",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 1900,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D03",
+            "kind": "街铺",
+            "band": "build",
+            "h": 596
+          },
+          "b": {
+            "id": "D05",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D03 ↔ D08",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3400,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D03",
+            "kind": "街铺",
+            "band": "build",
+            "h": 596
+          },
+          "b": {
+            "id": "D08",
+            "kind": "商场",
+            "band": "build",
+            "h": 1280
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D03 ↔ D09",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3736.6429,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D03",
+            "kind": "街铺",
+            "band": "build",
+            "h": 596
+          },
+          "b": {
+            "id": "D09",
+            "kind": "电玩",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D03 ↔ D10",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 5800.862,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D03",
+            "kind": "街铺",
+            "band": "build",
+            "h": 596
+          },
+          "b": {
+            "id": "D10",
+            "kind": "设施",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D03 ↔ N01",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 7200,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D03",
+            "kind": "街铺",
+            "band": "build",
+            "h": 596
+          },
+          "b": {
+            "id": "N01",
+            "kind": "设施",
+            "band": "build",
+            "h": 620
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D03 ↔ N02",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 8700,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D03",
+            "kind": "街铺",
+            "band": "build",
+            "h": 596
+          },
+          "b": {
+            "id": "N02",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D03 ↔ N03",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 9800,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D03",
+            "kind": "街铺",
+            "band": "build",
+            "h": 596
+          },
+          "b": {
+            "id": "N03",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D03 ↔ N04",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 7782.0306,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D03",
+            "kind": "街铺",
+            "band": "build",
+            "h": 596
+          },
+          "b": {
+            "id": "N04",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D03 ↔ N05",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 9154.7802,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D03",
+            "kind": "街铺",
+            "band": "build",
+            "h": 596
+          },
+          "b": {
+            "id": "N05",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D03 ↔ N06",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 10373.042,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D03",
+            "kind": "街铺",
+            "band": "build",
+            "h": 596
+          },
+          "b": {
+            "id": "N06",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D04 ↔ D05",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 1000,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D04",
+            "kind": "设施",
+            "band": "build",
+            "h": 380
+          },
+          "b": {
+            "id": "D05",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D04 ↔ D08",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3400,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D04",
+            "kind": "设施",
+            "band": "build",
+            "h": 380
+          },
+          "b": {
+            "id": "D08",
+            "kind": "商场",
+            "band": "build",
+            "h": 1280
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D04 ↔ D09",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3461.5748,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D04",
+            "kind": "设施",
+            "band": "build",
+            "h": 380
+          },
+          "b": {
+            "id": "D09",
+            "kind": "电玩",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D04 ↔ D10",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 5099.0195,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D04",
+            "kind": "设施",
+            "band": "build",
+            "h": 380
+          },
+          "b": {
+            "id": "D10",
+            "kind": "设施",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D04 ↔ N01",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 6300,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D04",
+            "kind": "设施",
+            "band": "build",
+            "h": 380
+          },
+          "b": {
+            "id": "N01",
+            "kind": "设施",
+            "band": "build",
+            "h": 620
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D04 ↔ N02",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 7800,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D04",
+            "kind": "设施",
+            "band": "build",
+            "h": 380
+          },
+          "b": {
+            "id": "N02",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D04 ↔ N03",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 8900,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D04",
+            "kind": "设施",
+            "band": "build",
+            "h": 380
+          },
+          "b": {
+            "id": "N03",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D04 ↔ N04",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 6983.5521,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D04",
+            "kind": "设施",
+            "band": "build",
+            "h": 380
+          },
+          "b": {
+            "id": "N04",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D04 ↔ N05",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 8325.8633,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D04",
+            "kind": "设施",
+            "band": "build",
+            "h": 380
+          },
+          "b": {
+            "id": "N05",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D04 ↔ N06",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 9527.3291,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D04",
+            "kind": "设施",
+            "band": "build",
+            "h": 380
+          },
+          "b": {
+            "id": "N06",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D05 ↔ D08",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3504.6398,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D05",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "D08",
+            "kind": "商场",
+            "band": "build",
+            "h": 1280
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D05 ↔ D09",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3400,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D05",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "D09",
+            "kind": "电玩",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D05 ↔ D10",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 4049.6913,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D05",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "D10",
+            "kind": "设施",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D05 ↔ N01",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 4700,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D05",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N01",
+            "kind": "设施",
+            "band": "build",
+            "h": 620
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D05 ↔ N02",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 6200,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D05",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N02",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D05 ↔ N03",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 7300,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D05",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N03",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D05 ↔ N04",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 5640.0355,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D05",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N04",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D05 ↔ N05",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 6896.3759,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D05",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N05",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D05 ↔ N06",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 8052.9498,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D05",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N06",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D08 ↔ D09",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 500,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D08",
+            "kind": "商场",
+            "band": "build",
+            "h": 1280
+          },
+          "b": {
+            "id": "D09",
+            "kind": "电玩",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D08 ↔ D10",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3650,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D08",
+            "kind": "商场",
+            "band": "build",
+            "h": 1280
+          },
+          "b": {
+            "id": "D10",
+            "kind": "设施",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D08 ↔ N01",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 7027.2683,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D08",
+            "kind": "商场",
+            "band": "build",
+            "h": 1280
+          },
+          "b": {
+            "id": "N01",
+            "kind": "设施",
+            "band": "build",
+            "h": 620
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D08 ↔ N02",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 8371.5291,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D08",
+            "kind": "商场",
+            "band": "build",
+            "h": 1280
+          },
+          "b": {
+            "id": "N02",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D08 ↔ N03",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 9387.3585,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D08",
+            "kind": "商场",
+            "band": "build",
+            "h": 1280
+          },
+          "b": {
+            "id": "N03",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D08 ↔ N04",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 5950,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D08",
+            "kind": "商场",
+            "band": "build",
+            "h": 1280
+          },
+          "b": {
+            "id": "N04",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D08 ↔ N05",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 7450,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D08",
+            "kind": "商场",
+            "band": "build",
+            "h": 1280
+          },
+          "b": {
+            "id": "N05",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D08 ↔ N06",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 8750,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D08",
+            "kind": "商场",
+            "band": "build",
+            "h": 1280
+          },
+          "b": {
+            "id": "N06",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D09 ↔ D10",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 2150,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D09",
+            "kind": "电玩",
+            "band": "build",
+            "h": 640
+          },
+          "b": {
+            "id": "D10",
+            "kind": "设施",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D09 ↔ N01",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 5760.4253,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D09",
+            "kind": "电玩",
+            "band": "build",
+            "h": 640
+          },
+          "b": {
+            "id": "N01",
+            "kind": "设施",
+            "band": "build",
+            "h": 620
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D09 ↔ N02",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 7027.2683,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D09",
+            "kind": "电玩",
+            "band": "build",
+            "h": 640
+          },
+          "b": {
+            "id": "N02",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D09 ↔ N03",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 8007.6526,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D09",
+            "kind": "电玩",
+            "band": "build",
+            "h": 640
+          },
+          "b": {
+            "id": "N03",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D09 ↔ N04",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 4450,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D09",
+            "kind": "电玩",
+            "band": "build",
+            "h": 640
+          },
+          "b": {
+            "id": "N04",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D09 ↔ N05",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 5950,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D09",
+            "kind": "电玩",
+            "band": "build",
+            "h": 640
+          },
+          "b": {
+            "id": "N05",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D09 ↔ N06",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 7250,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D09",
+            "kind": "电玩",
+            "band": "build",
+            "h": 640
+          },
+          "b": {
+            "id": "N06",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D10 ↔ N01",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3801.3156,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D10",
+            "kind": "设施",
+            "band": "build",
+            "h": 640
+          },
+          "b": {
+            "id": "N01",
+            "kind": "设施",
+            "band": "build",
+            "h": 620
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D10 ↔ N02",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 4669.047,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D10",
+            "kind": "设施",
+            "band": "build",
+            "h": 640
+          },
+          "b": {
+            "id": "N02",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D10 ↔ N03",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 5481.788,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D10",
+            "kind": "设施",
+            "band": "build",
+            "h": 640
+          },
+          "b": {
+            "id": "N03",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D10 ↔ N04",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 1500,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D10",
+            "kind": "设施",
+            "band": "build",
+            "h": 640
+          },
+          "b": {
+            "id": "N04",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D10 ↔ N05",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3000,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D10",
+            "kind": "设施",
+            "band": "build",
+            "h": 640
+          },
+          "b": {
+            "id": "N05",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D10 ↔ N06",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 4300,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D10",
+            "kind": "设施",
+            "band": "build",
+            "h": 640
+          },
+          "b": {
+            "id": "N06",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D11 ↔ EV1",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 5753.4772,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D11",
+            "kind": "设施",
+            "band": "villa",
+            "h": 280
+          },
+          "b": {
+            "id": "EV1",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D11 ↔ EV2",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3355.9648,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D11",
+            "kind": "设施",
+            "band": "villa",
+            "h": 280
+          },
+          "b": {
+            "id": "EV2",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D11 ↔ EV3",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 970.8244,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D11",
+            "kind": "设施",
+            "band": "villa",
+            "h": 280
+          },
+          "b": {
+            "id": "EV3",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D11 ↔ EV4",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 585.235,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D11",
+            "kind": "设施",
+            "band": "villa",
+            "h": 280
+          },
+          "b": {
+            "id": "EV4",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D11 ↔ N07",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 2450.5102,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D11",
+            "kind": "设施",
+            "band": "villa",
+            "h": 280
+          },
+          "b": {
+            "id": "N07",
+            "kind": "商业",
+            "band": "villa",
+            "h": 1100
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "D11 ↔ N08",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 4350.2873,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "D11",
+            "kind": "设施",
+            "band": "villa",
+            "h": 280
+          },
+          "b": {
+            "id": "N08",
+            "kind": "街铺",
+            "band": "villa",
+            "h": 380
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "EV1 ↔ EV2",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 1700,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "EV1",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "b": {
+            "id": "EV2",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "EV1 ↔ EV3",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 4100,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "EV1",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "b": {
+            "id": "EV3",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "EV1 ↔ EV4",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 6600,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "EV1",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "b": {
+            "id": "EV4",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "EV1 ↔ N07",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 8500,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "EV1",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "b": {
+            "id": "N07",
+            "kind": "商业",
+            "band": "villa",
+            "h": 1100
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "EV1 ↔ N08",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 10400,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "EV1",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "b": {
+            "id": "N08",
+            "kind": "街铺",
+            "band": "villa",
+            "h": 380
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "EV2 ↔ EV3",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 1700,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "EV2",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "b": {
+            "id": "EV3",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "EV2 ↔ EV4",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 4200,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "EV2",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "b": {
+            "id": "EV4",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "EV2 ↔ N07",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 6100,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "EV2",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "b": {
+            "id": "N07",
+            "kind": "商业",
+            "band": "villa",
+            "h": 1100
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "EV2 ↔ N08",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 8000,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "EV2",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "b": {
+            "id": "N08",
+            "kind": "街铺",
+            "band": "villa",
+            "h": 380
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "EV3 ↔ EV4",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 1800,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "EV3",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "b": {
+            "id": "EV4",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "EV3 ↔ N07",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3700,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "EV3",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "b": {
+            "id": "N07",
+            "kind": "商业",
+            "band": "villa",
+            "h": 1100
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "EV3 ↔ N08",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 5600,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "EV3",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "b": {
+            "id": "N08",
+            "kind": "街铺",
+            "band": "villa",
+            "h": 380
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "EV4 ↔ N07",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 1200,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "EV4",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "b": {
+            "id": "N07",
+            "kind": "商业",
+            "band": "villa",
+            "h": 1100
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "EV4 ↔ N08",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3100,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "EV4",
+            "kind": "别墅",
+            "band": "villa",
+            "h": 640
+          },
+          "b": {
+            "id": "N08",
+            "kind": "街铺",
+            "band": "villa",
+            "h": 380
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N01 ↔ N02",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 500,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N01",
+            "kind": "设施",
+            "band": "build",
+            "h": 620
+          },
+          "b": {
+            "id": "N02",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N01 ↔ N03",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 1600,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N01",
+            "kind": "设施",
+            "band": "build",
+            "h": 620
+          },
+          "b": {
+            "id": "N03",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N01 ↔ N04",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3400,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N01",
+            "kind": "设施",
+            "band": "build",
+            "h": 620
+          },
+          "b": {
+            "id": "N04",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N01 ↔ N05",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3413.2096,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N01",
+            "kind": "设施",
+            "band": "build",
+            "h": 620
+          },
+          "b": {
+            "id": "N05",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N01 ↔ N06",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3757.6588,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N01",
+            "kind": "设施",
+            "band": "build",
+            "h": 620
+          },
+          "b": {
+            "id": "N06",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N02 ↔ N03",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 500,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N02",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N03",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N02 ↔ N04",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3544.009,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N02",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N04",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N02 ↔ N05",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3400,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N02",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N05",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N02 ↔ N06",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3436.5681,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N02",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N06",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N03 ↔ N04",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3996.2482,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N03",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N04",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N03 ↔ N05",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3452.5353,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N03",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N05",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N03 ↔ N06",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 3400,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N03",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N06",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N04 ↔ N05",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 800,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N04",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N05",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 640
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N04 ↔ N06",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 2100,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N04",
+            "kind": "街铺",
+            "band": "build",
+            "h": 560
+          },
+          "b": {
+            "id": "N06",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N05 ↔ N06",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 600,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N05",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 640
+          },
+          "b": {
+            "id": "N06",
+            "kind": "娱乐",
+            "band": "build",
+            "h": 560
+          },
+          "status": "符合"
+        },
+        {
+          "pair": "N07 ↔ N08",
+          "coll": "far.buildings",
+          "rule": "D1",
+          "threshold": 500,
+          "note": "同带同侧相邻",
+          "relation": "分离",
+          "gap": 500,
+          "overlap": [
+            0,
+            0
+          ],
+          "a": {
+            "id": "N07",
+            "kind": "商业",
+            "band": "villa",
+            "h": 1100
+          },
+          "b": {
+            "id": "N08",
+            "kind": "街铺",
+            "band": "villa",
+            "h": 380
+          },
+          "status": "符合"
+        }
+      ],
+      "exceptions": [
+        {
+          "pair": "B03 ↔ H3",
+          "coll": "buildings",
+          "rule": "D2",
+          "threshold": 400,
+          "note": "建筑带或平台 vs 崖带",
+          "relation": "仅触边",
+          "gap": 0.0,
+          "overlap": [
+            285,
+            0
+          ],
+          "a": {
+            "id": "B03",
+            "kind": "街铺",
+            "band": 0,
+            "h": 596
+          },
+          "b": {
+            "id": "H3",
+            "kind": "吊脚楼",
+            "band": -1,
+            "h": 720
+          },
+          "d3": {
+            "ok": true,
+            "xOverlap": 285,
+            "heightDiff": 124,
+            "evidence": {
+              "attach": "B03",
+              "face": "北（上层）",
+              "floors": "2（下层吊脚、上层接 T1）",
+              "ruleB": {
+                "pair": "H3–B03",
+                "gap": 0,
+                "xOverlap": 285,
+                "heightDiff": 124
+              }
+            }
+          },
+          "status": "D3 例外成立（已记录特殊情况）"
+        }
+      ]
+    },
+    "verticalDetail": {
+      "water": -120,
+      "tierDiffs": [
+        {
+          "from": "T0",
+          "to": "T1",
+          "rise": 400
+        },
+        {
+          "from": "T1",
+          "to": "T2",
+          "rise": 400
+        }
+      ],
+      "farTierDiffs": [
+        {
+          "from": "ES0",
+          "to": "ES1",
+          "rise": 400
+        }
+      ],
+      "ramps": [
+        {
+          "id": "R1",
+          "coll": "ramps",
+          "dir": "向西上行",
+          "axis": "x",
+          "run": 2700,
+          "rise": 400,
+          "declared": 14.8,
+          "computed": 14.8148
+        },
+        {
+          "id": "R2",
+          "coll": "ramps",
+          "dir": "向东上行",
+          "axis": "x",
+          "run": 2700,
+          "rise": 400,
+          "declared": 14.8,
+          "computed": 14.8148
+        },
+        {
+          "id": "R3",
+          "coll": "far.ramp",
+          "dir": "向西上行",
+          "axis": "x",
+          "run": 2700,
+          "rise": 400,
+          "declared": 14.8,
+          "computed": 14.8148
+        },
+        {
+          "id": "R4",
+          "coll": "far.rampEast",
+          "dir": "向西上行",
+          "axis": "x",
+          "run": 2700,
+          "rise": 400,
+          "declared": 14.8,
+          "computed": 14.8148
+        }
+      ],
+      "stairs": [
+        {
+          "id": "S1",
+          "rise": 400,
+          "run": 600,
+          "width": 280,
+          "angle": 33.6901,
+          "angleRounded": 33.7
+        },
+        {
+          "id": "S2",
+          "rise": 400,
+          "run": 600,
+          "width": 280,
+          "angle": 33.6901,
+          "angleRounded": 33.7
+        },
+        {
+          "id": "S3",
+          "rise": 400,
+          "run": 600,
+          "width": 280,
+          "angle": 33.6901,
+          "angleRounded": 33.7
+        },
+        {
+          "id": "S4",
+          "rise": 400,
+          "run": 600,
+          "width": 280,
+          "angle": 33.6901,
+          "angleRounded": 33.7
+        }
+      ],
+      "bridge": 320,
+      "benchmarks": {
+        "waterZ": -120,
+        "bridgeClearance": 320,
+        "tierRise": 400,
+        "stairAngle": 33.7,
+        "rampSlope": 14.8,
+        "changed": false
+      }
+    },
+    "assetsDetail": {
+      "perCollection": {
+        "props": {
+          "entries": 25,
+          "instances": 25,
+          "distinct": [
+            "EK",
+            "kiosk",
+            "light",
+            "pets_cat_calico",
+            "pets_cat_cow",
+            "pets_cat_orange",
+            "pets_cat_ragdoll",
+            "pets_cat_siamese",
+            "pets_cat_tabby",
+            "pets_dog_border",
+            "pets_dog_brown",
+            "pets_dog_corgi",
+            "pets_dog_golden",
+            "pets_dog_poodle",
+            "pets_dog_shiba",
+            "seat"
+          ],
+          "materialRefs": 7,
+          "materials": [
+            "MarketNight",
+            "Sign_Breakfast（豆浆 / 油条）"
+          ]
+        },
+        "showroom": {
+          "entries": 3,
+          "instances": 3,
+          "distinct": [
+            "vehicles_cars_high_sports",
+            "vehicles_cars_low_sedan",
+            "vehicles_cars_mid_suv"
+          ],
+          "materialRefs": 0,
+          "materials": []
+        },
+        "far.stalls": {
+          "entries": 10,
+          "instances": 0,
+          "distinct": [],
+          "materialRefs": 0,
+          "materials": []
+        },
+        "far.stops": {
+          "entries": 9,
+          "instances": 1,
+          "distinct": [
+            "busStop"
+          ],
+          "materialRefs": 0,
+          "materials": []
+        },
+        "stalls": {
+          "entries": 2,
+          "instances": 2,
+          "distinct": [
+            "EK"
+          ],
+          "materialRefs": 2,
+          "materials": [
+            "Sign_Braised（卤味）",
+            "Sign_RoastSweetPotato（烤红薯）"
+          ]
+        }
+      },
+      "originalScope": {
+        "collections": [
+          "props",
+          "showroom"
+        ],
+        "distinct": [
+          "EK",
+          "kiosk",
+          "light",
+          "pets_cat_calico",
+          "pets_cat_cow",
+          "pets_cat_orange",
+          "pets_cat_ragdoll",
+          "pets_cat_siamese",
+          "pets_cat_tabby",
+          "pets_dog_border",
+          "pets_dog_brown",
+          "pets_dog_corgi",
+          "pets_dog_golden",
+          "pets_dog_poodle",
+          "pets_dog_shiba",
+          "seat",
+          "vehicles_cars_high_sports",
+          "vehicles_cars_low_sedan",
+          "vehicles_cars_mid_suv"
+        ],
+        "count": 19,
+        "instances": 28
+      },
+      "fullScope": {
+        "collections": [
+          "props",
+          "showroom",
+          "far.stalls",
+          "far.stops",
+          "stalls"
+        ],
+        "distinct": [
+          "EK",
+          "busStop",
+          "kiosk",
+          "light",
+          "pets_cat_calico",
+          "pets_cat_cow",
+          "pets_cat_orange",
+          "pets_cat_ragdoll",
+          "pets_cat_siamese",
+          "pets_cat_tabby",
+          "pets_dog_border",
+          "pets_dog_brown",
+          "pets_dog_corgi",
+          "pets_dog_golden",
+          "pets_dog_poodle",
+          "pets_dog_shiba",
+          "seat",
+          "vehicles_cars_high_sports",
+          "vehicles_cars_low_sedan",
+          "vehicles_cars_mid_suv"
+        ],
+        "count": 20,
+        "instances": 31,
+        "materialRefs": 9
+      },
+      "newNames": [
+        "busStop"
+      ],
+      "resourceNames": [
+        "EK",
+        "busStop",
+        "kiosk",
+        "light",
+        "pets_cat_calico",
+        "pets_cat_cow",
+        "pets_cat_orange",
+        "pets_cat_ragdoll",
+        "pets_cat_siamese",
+        "pets_cat_tabby",
+        "pets_dog_border",
+        "pets_dog_brown",
+        "pets_dog_corgi",
+        "pets_dog_golden",
+        "pets_dog_poodle",
+        "pets_dog_shiba",
+        "seat",
+        "vehicles_cars_high_sports",
+        "vehicles_cars_low_sedan",
+        "vehicles_cars_mid_suv"
+      ],
+      "instanceCount": 31,
+      "materialRefCount": 9,
+      "materialNames": [
+        "MarketNight",
+        "Sign_Braised（卤味）",
+        "Sign_Breakfast（豆浆 / 油条）",
+        "Sign_RoastSweetPotato（烤红薯）"
+      ],
+      "libraryFileCount": 0,
+      "library": {
+        "name": "模型清单.json",
+        "rows": 0,
+        "status": "未验证"
+      },
+      "budget": {
+        "newModelFiles": 0,
+        "newSkeletons": 0,
+        "newUVSets": 0
+      },
+      "measured": {
+        "addCount": 28,
+        "materialSwapCount": 7,
+        "coordinateChangedSets": 0,
+        "scaleNoteSets": 0,
+        "hostChangedSets": 2
+      },
+      "declared": {
+        "newModelFiles": 0,
+        "newInstantiations": 28,
+        "materialSwaps": 7,
+        "translated": 0,
+        "scaled": 0,
+        "hostReassigned": 2,
+        "scope": "仅统计 v3 补丁指令。底图另含 ST17 和北岸两摊，合计 31 个实例、9 次材质替换。"
+      },
+      "declaredVsMeasured": [
+        {
+          "declaredKey": "newInstantiations",
+          "declared": 28,
+          "measuredKey": "addCount",
+          "measured": 28,
+          "status": "一致"
+        },
+        {
+          "declaredKey": "materialSwaps",
+          "declared": 7,
+          "measuredKey": "materialSwapCount",
+          "measured": 7,
+          "status": "一致"
+        },
+        {
+          "declaredKey": "translated",
+          "declared": 0,
+          "measuredKey": "coordinateChangedSets",
+          "measured": 0,
+          "status": "一致"
+        },
+        {
+          "declaredKey": "scaled",
+          "declared": 0,
+          "measuredKey": "scaleNoteSets",
+          "measured": 0,
+          "status": "一致"
+        },
+        {
+          "declaredKey": "hostReassigned",
+          "declared": 2,
+          "measuredKey": "hostChangedSets",
+          "measured": 2,
+          "status": "一致"
+        }
+      ],
+      "heightFieldsPresent": false
+    },
+    "stops": {
+      "rows": [
+        {
+          "coll": "stops",
+          "id": "ST0",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "term",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "stops",
+          "id": "ST1",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "stops",
+          "id": "ST2",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "stops",
+          "id": "ST3",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "stops",
+          "id": "ST4",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "stops",
+          "id": "ST5",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "stops",
+          "id": "ST6",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "stops",
+          "id": "ST7",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "stops",
+          "id": "ST8",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "crossSide",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "term",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "far.stops",
+          "id": "ST9",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "roadN",
+            "roadS",
+            "side",
+            "term",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "far.stops",
+          "id": "ST10",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "roadN",
+            "roadS",
+            "side",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "far.stops",
+          "id": "ST11",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "roadN",
+            "roadS",
+            "side",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "far.stops",
+          "id": "ST12",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "roadN",
+            "roadS",
+            "side",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "far.stops",
+          "id": "ST13",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "roadN",
+            "roadS",
+            "side",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "far.stops",
+          "id": "ST14",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "roadN",
+            "roadS",
+            "side",
+            "term",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "far.stops",
+          "id": "ST15",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "roadN",
+            "roadS",
+            "side",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "far.stops",
+          "id": "ST16",
+          "missing": [],
+          "fields": [
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "plat",
+            "ret",
+            "roadN",
+            "roadS",
+            "side",
+            "tier"
+          ],
+          "status": "字段完整"
+        },
+        {
+          "coll": "far.stops",
+          "id": "ST17",
+          "missing": [],
+          "fields": [
+            "asset",
+            "bay",
+            "cap",
+            "cross",
+            "cx",
+            "id",
+            "name",
+            "op",
+            "plat",
+            "ret",
+            "roadN",
+            "roadS",
+            "side",
+            "tier"
+          ],
+          "status": "字段完整"
+        }
+      ],
+      "requiredFields": {
+        "stops": [
+          "bay",
+          "cap",
+          "cross",
+          "cx",
+          "id",
+          "name",
+          "plat",
+          "ret",
+          "tier"
+        ],
+        "far.stops": [
+          "bay",
+          "cap",
+          "cross",
+          "cx",
+          "id",
+          "name",
+          "plat",
+          "ret",
+          "roadN",
+          "roadS",
+          "side",
+          "tier"
+        ]
+      }
+    },
+    "siteRelations": {
+      "rows": [
+        {
+          "building": "buildings/B07",
+          "site": "pier/M01",
+          "relation": "正面积相交",
+          "overlap": [
+            500,
+            350
+          ],
+          "containment": true,
+          "status": "包含（合理容纳候选）"
+        },
+        {
+          "building": "buildings/B08",
+          "site": "cable/M02",
+          "relation": "正面积相交",
+          "overlap": [
+            500,
+            350
+          ],
+          "containment": true,
+          "status": "包含（合理容纳候选）"
+        },
+        {
+          "building": "far.buildings/D01",
+          "site": "far.pier/M03",
+          "relation": "正面积相交",
+          "overlap": [
+            700,
+            500
+          ],
+          "containment": true,
+          "status": "包含（合理容纳候选）"
+        },
+        {
+          "building": "far.buildings/D02",
+          "site": "far.pier/M03",
+          "relation": "正面积相交",
+          "overlap": [
+            1000,
+            600
+          ],
+          "containment": true,
+          "status": "包含（合理容纳候选）"
+        },
+        {
+          "building": "far.buildings/D05",
+          "site": "far.green/G4",
+          "relation": "仅触边",
+          "overlap": [
+            0,
+            600
+          ],
+          "containment": false,
+          "status": "仅触边"
+        },
+        {
+          "building": "far.buildings/D07",
+          "site": "far.green/G1",
+          "relation": "仅触边",
+          "overlap": [
+            0,
+            300
+          ],
+          "containment": false,
+          "status": "仅触边"
+        },
+        {
+          "building": "far.buildings/D07",
+          "site": "far.plazas/Z6",
+          "relation": "正面积相交",
+          "overlap": [
+            250,
+            300
+          ],
+          "containment": true,
+          "status": "包含（合理容纳候选）"
+        },
+        {
+          "building": "far.buildings/D10",
+          "site": "far.green/G3",
+          "relation": "仅触边",
+          "overlap": [
+            0,
+            600
+          ],
+          "containment": false,
+          "status": "仅触边"
+        },
+        {
+          "building": "far.buildings/D10",
+          "site": "far.cableStation/M04",
+          "relation": "正面积相交",
+          "overlap": [
+            800,
+            600
+          ],
+          "containment": true,
+          "status": "包含（合理容纳候选）"
+        },
+        {
+          "building": "far.buildings/N01",
+          "site": "far.green/G9",
+          "relation": "仅触边",
+          "overlap": [
+            0,
+            600
+          ],
+          "containment": false,
+          "status": "仅触边"
+        },
+        {
+          "building": "far.buildings/N06",
+          "site": "far.green/G7",
+          "relation": "仅触边",
+          "overlap": [
+            0,
+            900
+          ],
+          "containment": false,
+          "status": "仅触边"
+        },
+        {
+          "building": "far.buildings/N09",
+          "site": "far.green/G10",
+          "relation": "仅触边",
+          "overlap": [
+            0,
+            600
+          ],
+          "containment": false,
+          "status": "仅触边"
+        },
+        {
+          "building": "far.buildings/N09",
+          "site": "far.green/G11",
+          "relation": "仅触边",
+          "overlap": [
+            0,
+            600
+          ],
+          "containment": false,
+          "status": "仅触边"
+        },
+        {
+          "building": "far.buildings/N09",
+          "site": "far.fishing.deck/-",
+          "relation": "仅触边",
+          "overlap": [
+            500,
+            0
+          ],
+          "containment": false,
+          "status": "仅触边"
+        }
+      ],
+      "missing": [],
+      "unassigned": [
+        "far.fishing.pier/-"
+      ]
+    },
+    "d7": {
+      "window": 2000,
+      "cap": 4,
+      "rule": "正面积相交；窗口位置取建筑边界临界坐标（含半整数），不扫固定网格、不用中心点、碰边不算重叠",
+      "pavilionRule": "按 v3 固定底图中的亭类设施编号排除，同时给出全计峰值",
+      "merged": {
+        "north": {
+          "pavilions": [
+            "B06"
+          ],
+          "all": {
+            "peak": 4,
+            "windows": [
+              {
+                "origin": [
+                  -3284.5,
+                  -2833.5
+                ],
+                "far": [
+                  -1284.5,
+                  -833.5
+                ],
+                "ids": [
+                  "B01",
+                  "B02",
+                  "B03",
+                  "B07"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -2159.5,
+                  -2199.5
+                ],
+                "far": [
+                  -159.5,
+                  -199.5
+                ],
+                "ids": [
+                  "B02",
+                  "B03",
+                  "B04",
+                  "H3"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -929.5,
+                  -2199.5
+                ],
+                "far": [
+                  1070.5,
+                  -199.5
+                ],
+                "ids": [
+                  "B03",
+                  "B04",
+                  "B05",
+                  "H3"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  420.5,
+                  2466.5
+                ],
+                "far": [
+                  2420.5,
+                  4466.5
+                ],
+                "ids": [
+                  "B13",
+                  "B14",
+                  "B15",
+                  "H4"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  1700.5,
+                  2466.5
+                ],
+                "far": [
+                  3700.5,
+                  4466.5
+                ],
+                "ids": [
+                  "B14",
+                  "B15",
+                  "B16",
+                  "H5"
+                ],
+                "count": 4
+              }
+            ]
+          },
+          "noPavilion": {
+            "peak": 4,
+            "windows": [
+              {
+                "origin": [
+                  -3284.5,
+                  -2833.5
+                ],
+                "far": [
+                  -1284.5,
+                  -833.5
+                ],
+                "ids": [
+                  "B01",
+                  "B02",
+                  "B03",
+                  "B07"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -2159.5,
+                  -2199.5
+                ],
+                "far": [
+                  -159.5,
+                  -199.5
+                ],
+                "ids": [
+                  "B02",
+                  "B03",
+                  "B04",
+                  "H3"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -929.5,
+                  -2199.5
+                ],
+                "far": [
+                  1070.5,
+                  -199.5
+                ],
+                "ids": [
+                  "B03",
+                  "B04",
+                  "B05",
+                  "H3"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  420.5,
+                  2466.5
+                ],
+                "far": [
+                  2420.5,
+                  4466.5
+                ],
+                "ids": [
+                  "B13",
+                  "B14",
+                  "B15",
+                  "H4"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  1700.5,
+                  2466.5
+                ],
+                "far": [
+                  3700.5,
+                  4466.5
+                ],
+                "ids": [
+                  "B14",
+                  "B15",
+                  "B16",
+                  "H5"
+                ],
+                "count": 4
+              }
+            ]
+          },
+          "table": {
+            "n": 4,
+            "at": [
+              -3271,
+              -2451
+            ],
+            "ids": [
+              "B01",
+              "B02",
+              "B03",
+              "B07"
+            ]
+          }
+        },
+        "far": {
+          "pavilions": [
+            "D07",
+            "D11",
+            "N09"
+          ],
+          "all": {
+            "peak": 4,
+            "windows": [
+              {
+                "origin": [
+                  -3399.5,
+                  -9699.5
+                ],
+                "far": [
+                  -1399.5,
+                  -7699.5
+                ],
+                "ids": [
+                  "D02",
+                  "D03",
+                  "D04",
+                  "D06"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -1999.5,
+                  -9699.5
+                ],
+                "far": [
+                  0.5,
+                  -7699.5
+                ],
+                "ids": [
+                  "D03",
+                  "D04",
+                  "D05",
+                  "D06"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -3499.5,
+                  -15899.5
+                ],
+                "far": [
+                  -1499.5,
+                  -13899.5
+                ],
+                "ids": [
+                  "D07",
+                  "D08",
+                  "EV1",
+                  "EV2"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -1099.5,
+                  -15899.5
+                ],
+                "far": [
+                  900.5,
+                  -13899.5
+                ],
+                "ids": [
+                  "D08",
+                  "D09",
+                  "EV2",
+                  "EV3"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  1400.5,
+                  -15599.5
+                ],
+                "far": [
+                  3400.5,
+                  -13599.5
+                ],
+                "ids": [
+                  "D10",
+                  "D11",
+                  "EV3",
+                  "EV4"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  3300.5,
+                  -15599.5
+                ],
+                "far": [
+                  5300.5,
+                  -13599.5
+                ],
+                "ids": [
+                  "D10",
+                  "EV4",
+                  "N04",
+                  "N07"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  5900.5,
+                  -9699.5
+                ],
+                "far": [
+                  7900.5,
+                  -7699.5
+                ],
+                "ids": [
+                  "N01",
+                  "N02",
+                  "N03",
+                  "N09"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  5200.5,
+                  -15899.5
+                ],
+                "far": [
+                  7200.5,
+                  -13899.5
+                ],
+                "ids": [
+                  "N04",
+                  "N05",
+                  "N07",
+                  "N08"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  5900.5,
+                  -15899.5
+                ],
+                "far": [
+                  7900.5,
+                  -13899.5
+                ],
+                "ids": [
+                  "N05",
+                  "N06",
+                  "N07",
+                  "N08"
+                ],
+                "count": 4
+              }
+            ]
+          },
+          "noPavilion": {
+            "peak": 4,
+            "windows": [
+              {
+                "origin": [
+                  -3399.5,
+                  -9699.5
+                ],
+                "far": [
+                  -1399.5,
+                  -7699.5
+                ],
+                "ids": [
+                  "D02",
+                  "D03",
+                  "D04",
+                  "D06"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -1999.5,
+                  -9699.5
+                ],
+                "far": [
+                  0.5,
+                  -7699.5
+                ],
+                "ids": [
+                  "D03",
+                  "D04",
+                  "D05",
+                  "D06"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -1099.5,
+                  -15899.5
+                ],
+                "far": [
+                  900.5,
+                  -13899.5
+                ],
+                "ids": [
+                  "D08",
+                  "D09",
+                  "EV2",
+                  "EV3"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  3300.5,
+                  -15599.5
+                ],
+                "far": [
+                  5300.5,
+                  -13599.5
+                ],
+                "ids": [
+                  "D10",
+                  "EV4",
+                  "N04",
+                  "N07"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  5200.5,
+                  -15899.5
+                ],
+                "far": [
+                  7200.5,
+                  -13899.5
+                ],
+                "ids": [
+                  "N04",
+                  "N05",
+                  "N07",
+                  "N08"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  5900.5,
+                  -15899.5
+                ],
+                "far": [
+                  7900.5,
+                  -13899.5
+                ],
+                "ids": [
+                  "N05",
+                  "N06",
+                  "N07",
+                  "N08"
+                ],
+                "count": 4
+              }
+            ]
+          },
+          "table": {
+            "n": 4,
+            "at": [
+              -3201,
+              -9001
+            ],
+            "ids": [
+              "D02",
+              "D06",
+              "D03",
+              "D04"
+            ]
+          }
+        }
+      },
+      "base": {
+        "north": {
+          "pavilions": [
+            "B06"
+          ],
+          "all": {
+            "peak": 4,
+            "windows": [
+              {
+                "origin": [
+                  -3284.5,
+                  -2833.5
+                ],
+                "far": [
+                  -1284.5,
+                  -833.5
+                ],
+                "ids": [
+                  "B01",
+                  "B02",
+                  "B03",
+                  "B07"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -2159.5,
+                  -2199.5
+                ],
+                "far": [
+                  -159.5,
+                  -199.5
+                ],
+                "ids": [
+                  "B02",
+                  "B03",
+                  "B04",
+                  "H3"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -929.5,
+                  -2199.5
+                ],
+                "far": [
+                  1070.5,
+                  -199.5
+                ],
+                "ids": [
+                  "B03",
+                  "B04",
+                  "B05",
+                  "H3"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  420.5,
+                  2466.5
+                ],
+                "far": [
+                  2420.5,
+                  4466.5
+                ],
+                "ids": [
+                  "B13",
+                  "B14",
+                  "B15",
+                  "H4"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  1700.5,
+                  2466.5
+                ],
+                "far": [
+                  3700.5,
+                  4466.5
+                ],
+                "ids": [
+                  "B14",
+                  "B15",
+                  "B16",
+                  "H5"
+                ],
+                "count": 4
+              }
+            ]
+          },
+          "noPavilion": {
+            "peak": 4,
+            "windows": [
+              {
+                "origin": [
+                  -3284.5,
+                  -2833.5
+                ],
+                "far": [
+                  -1284.5,
+                  -833.5
+                ],
+                "ids": [
+                  "B01",
+                  "B02",
+                  "B03",
+                  "B07"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -2159.5,
+                  -2199.5
+                ],
+                "far": [
+                  -159.5,
+                  -199.5
+                ],
+                "ids": [
+                  "B02",
+                  "B03",
+                  "B04",
+                  "H3"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -929.5,
+                  -2199.5
+                ],
+                "far": [
+                  1070.5,
+                  -199.5
+                ],
+                "ids": [
+                  "B03",
+                  "B04",
+                  "B05",
+                  "H3"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  420.5,
+                  2466.5
+                ],
+                "far": [
+                  2420.5,
+                  4466.5
+                ],
+                "ids": [
+                  "B13",
+                  "B14",
+                  "B15",
+                  "H4"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  1700.5,
+                  2466.5
+                ],
+                "far": [
+                  3700.5,
+                  4466.5
+                ],
+                "ids": [
+                  "B14",
+                  "B15",
+                  "B16",
+                  "H5"
+                ],
+                "count": 4
+              }
+            ]
+          }
+        },
+        "far": {
+          "pavilions": [
+            "D07",
+            "D11",
+            "N09"
+          ],
+          "all": {
+            "peak": 4,
+            "windows": [
+              {
+                "origin": [
+                  -3399.5,
+                  -9699.5
+                ],
+                "far": [
+                  -1399.5,
+                  -7699.5
+                ],
+                "ids": [
+                  "D02",
+                  "D03",
+                  "D04",
+                  "D06"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -1999.5,
+                  -9699.5
+                ],
+                "far": [
+                  0.5,
+                  -7699.5
+                ],
+                "ids": [
+                  "D03",
+                  "D04",
+                  "D05",
+                  "D06"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -3499.5,
+                  -15899.5
+                ],
+                "far": [
+                  -1499.5,
+                  -13899.5
+                ],
+                "ids": [
+                  "D07",
+                  "D08",
+                  "EV1",
+                  "EV2"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -1099.5,
+                  -15899.5
+                ],
+                "far": [
+                  900.5,
+                  -13899.5
+                ],
+                "ids": [
+                  "D08",
+                  "D09",
+                  "EV2",
+                  "EV3"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  1400.5,
+                  -15599.5
+                ],
+                "far": [
+                  3400.5,
+                  -13599.5
+                ],
+                "ids": [
+                  "D10",
+                  "D11",
+                  "EV3",
+                  "EV4"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  3300.5,
+                  -15599.5
+                ],
+                "far": [
+                  5300.5,
+                  -13599.5
+                ],
+                "ids": [
+                  "D10",
+                  "EV4",
+                  "N04",
+                  "N07"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  5900.5,
+                  -9699.5
+                ],
+                "far": [
+                  7900.5,
+                  -7699.5
+                ],
+                "ids": [
+                  "N01",
+                  "N02",
+                  "N03",
+                  "N09"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  5200.5,
+                  -15899.5
+                ],
+                "far": [
+                  7200.5,
+                  -13899.5
+                ],
+                "ids": [
+                  "N04",
+                  "N05",
+                  "N07",
+                  "N08"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  5900.5,
+                  -15899.5
+                ],
+                "far": [
+                  7900.5,
+                  -13899.5
+                ],
+                "ids": [
+                  "N05",
+                  "N06",
+                  "N07",
+                  "N08"
+                ],
+                "count": 4
+              }
+            ]
+          },
+          "noPavilion": {
+            "peak": 4,
+            "windows": [
+              {
+                "origin": [
+                  -3399.5,
+                  -9699.5
+                ],
+                "far": [
+                  -1399.5,
+                  -7699.5
+                ],
+                "ids": [
+                  "D02",
+                  "D03",
+                  "D04",
+                  "D06"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -1999.5,
+                  -9699.5
+                ],
+                "far": [
+                  0.5,
+                  -7699.5
+                ],
+                "ids": [
+                  "D03",
+                  "D04",
+                  "D05",
+                  "D06"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  -1099.5,
+                  -15899.5
+                ],
+                "far": [
+                  900.5,
+                  -13899.5
+                ],
+                "ids": [
+                  "D08",
+                  "D09",
+                  "EV2",
+                  "EV3"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  3300.5,
+                  -15599.5
+                ],
+                "far": [
+                  5300.5,
+                  -13599.5
+                ],
+                "ids": [
+                  "D10",
+                  "EV4",
+                  "N04",
+                  "N07"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  5200.5,
+                  -15899.5
+                ],
+                "far": [
+                  7200.5,
+                  -13899.5
+                ],
+                "ids": [
+                  "N04",
+                  "N05",
+                  "N07",
+                  "N08"
+                ],
+                "count": 4
+              },
+              {
+                "origin": [
+                  5900.5,
+                  -15899.5
+                ],
+                "far": [
+                  7900.5,
+                  -13899.5
+                ],
+                "ids": [
+                  "N05",
+                  "N06",
+                  "N07",
+                  "N08"
+                ],
+                "count": 4
+              }
+            ]
+          }
+        }
+      }
+    },
+    "evidence": {
+      "rows": [],
+      "roomDuplicates": {},
+      "roomPending": []
+    }
+  },
+  "mode": {
+    "checkOnly": false,
+    "strict": true
+  },
+  "inputs": {
+    "base": {
+      "name": "地图摆放数据.json",
+      "bytes": 91973,
+      "sha256": "4E536701BCB4302DD378C688332483B470E7731932747D9FCA814E14C90375DB"
+    },
+    "patch": {
+      "name": "地图摆放数据-布局修订补丁-20261226.json",
+      "bytes": 61771,
+      "sha256": "3EC6784B9A95380DCCAD33DFD4D582B4F37A0ECE355E86035D2E28E55B6251AE"
+    }
   }
 }
