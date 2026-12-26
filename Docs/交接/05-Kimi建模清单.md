@@ -154,7 +154,7 @@
 | 71 | room19 | 洗浴中心更衣室 | `40_interior_wing_a.jpg` | 木柜、瓷砖、蒸汽浴池 |
 | 72 | room20 | 酒吧 | `40_interior_wing_a.jpg` | 吧台、酒架、凳、小舞台 |
 | 73 | room21 | 棋牌室 | `40_interior_wing_a.jpg` | 方桌、麻将、茶具、花格窗 |
-| 74 | room22 | 餐厅 | `40_interior_wing_a.jpg` | 圆桌宴会厅、烤鸭窗、出菜口 |
+| 74 | room22 | 餐厅 | `40_interior_wing_a.jpg` | [双层平面与站位](../JiangAn-玩法与剧情扩展-20261226/14-室内空间设计.md) 第七节。一楼 4 桌 16 座，左后楼梯、右后取餐口，保留烤鸭窗和出菜口。二楼 3 间双人包间、酒席厅 2 张四人圆桌。按拉椅外框验通道 |
 | 75 | room23 | KTV 包厢 | `41_interior_wing_b.jpg` | 沙发、屏幕、话筒架、暖暗光 |
 | 76 | room24 | 网吧 | `41_interior_wing_b.jpg` | 成排桌、显示器、耳机 |
 | 77 | room25 | 酒店大堂 | `41_interior_wing_b.jpg` | 前台、行李、休息区、江景 |
