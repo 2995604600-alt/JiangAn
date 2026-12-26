@@ -1,0 +1,2414 @@
+{
+  "patch": {
+    "id": "JiangAn-layout-20261226",
+    "version": "v2",
+    "base": "地图摆放数据.json",
+    "unit": "cm",
+    "axes": "x 向东为正，y 向北（上山）为正，z 向上",
+    "date": "2026-12-26",
+    "source": "22-地图布局修订（零新增资产）.md + 25/28/29/30/31 系列设计",
+    "assetBudget": {
+      "newModelFiles": 0,
+      "newSkeletons": 0,
+      "newUVSets": 0,
+      "allowedOps": [
+        "translate（改 x/y/z）",
+        "rotate（改 yaw，±90°/180°）",
+        "uniformScale（≤ ±10%）",
+        "materialSwap（只换材质/贴图引用，模型不动）",
+        "instantiate（同一资产多摆一份）"
+      ],
+      "forbiddenOps": [
+        "新建 .gltf / .fbx",
+        "改顶点、UV、骨骼、碰撞体",
+        "重新蒙皮"
+      ],
+      "acceptance": "资产库文件数与修订前完全一致；摆放条目数可以增加"
+    }
+  },
+  "ops": {
+    "set": [
+      {
+        "coll": "buildings",
+        "id": "B12",
+        "reason": "P0-1 T1 东段 4540cm 空廊：把唯一东段建筑东移，使 T1 西/中/东各有一栋",
+        "fields": {
+          "x0": 1200,
+          "x1": 1860,
+          "door": [
+            1530,
+            1798
+          ]
+        },
+        "keep": [
+          "y0",
+          "y1",
+          "h",
+          "floors",
+          "face",
+          "host",
+          "fn",
+          "room"
+        ],
+        "check": "移位后与 B11（x1=-1020）净距 2220；与 H4 吊脚楼（y0=2500）y 向净距 114，与既有 T1 建筑一致"
+      },
+      {
+        "coll": "far.buildings",
+        "id": "D08",
+        "reason": "P1-7 S1 密度 34.30% 逼近上限：商场减进深，从背面收，保留临街立面",
+        "fields": {
+          "y0": -13810
+        },
+        "scaleNote": "进深 900 → 810，缩放 −10.0%，在 ±10% 安全区间内；从背面（y0）收，临街面 y1=-13000 与门点不动",
+        "check": "footprint 4,260,000 → 4,143,000（−117,000），密度 34.30% → 33.36%"
+      },
+      {
+        "coll": "far.buildings",
+        "id": "N05",
+        "reason": "P1-7 还回 v0.6 收窄的 100cm，恢复包厢工位",
+        "fields": {
+          "x0": 6500
+        },
+        "scaleNote": "恢复模型原始面宽 800（v0.6 曾缩放到 87.5%），本次回到 100%，不产生新的缩放",
+        "check": "与 N06（x0=7900）净距 600"
+      },
+      {
+        "coll": "far.buildings",
+        "id": "N06",
+        "reason": "P1-7 还回 v0.6 收窄的 100cm，恢复机位数量",
+        "fields": {
+          "x1": 8500
+        },
+        "scaleNote": "恢复模型原始面宽 600（v0.6 曾缩放到 83.3%），本次回到 100%，不产生新的缩放",
+        "check": "与 N05（x1=7300）净距 600；x1=8500 未越界（mapFar.x1=9000）"
+      },
+      {
+        "coll": "buildings",
+        "id": "B05",
+        "reason": "店主归属修正：原 JSON 写阿青，与 11 号档案（阿青=果蔬行）冲突",
+        "fields": {
+          "host": "尾巴",
+          "fn": "卖宠物（6 猫 6 狗）、喂零食摸金毛 4 元、心情 +10"
+        },
+        "note": "尾巴为本轮新增人物，复用现有 person 模型 + 换装，不新增模型"
+      },
+      {
+        "coll": "buildings",
+        "id": "B12",
+        "reason": "店主归属修正：原 JSON 写方嫂（早点铺），与车行业务不符",
+        "fields": {
+          "host": "老周",
+          "fn": "卖车（9 辆：低/中/高 × 轿车/SUV/跑车）+ 修车（配件 8 元、收入 16 元）"
+        },
+        "note": "老周的据点从「修车铺 / 南江船厂」改为「修车铺 / 轮渡车行」"
+      },
+      {
+        "coll": "far.buildings",
+        "id": "EV4",
+        "reason": "原 fn 写「长租结局目标（3000 元 + 交情）」，与 16 号文档的 8,000 元冲突，统一为 8,000 元购买",
+        "fields": {
+          "fn": "出售 8,000 元（二周目，需对岸声望 5）；购得后可整租 600 元/月",
+          "name": "别墅·丁（待售）"
+        },
+        "note": "名字从「待租」改为「待售」"
+      },
+      {
+        "coll": "buildings",
+        "id": "B16",
+        "reason": "民居·乙 改为可购买住宅，新增住宅室内 room27",
+        "fields": {
+          "name": "民居·乙（可购）",
+          "room": "room27 民居·乙（可购）",
+          "fn": "出售 2,500 元（首付），购得后可出租 120 元/月；室内含 6 个摆放位"
+        }
+      },
+      {
+        "coll": "buildings",
+        "id": "B15",
+        "reason": "民居·甲 改为可购买住宅「半山小院」，新增住宅室内 room28",
+        "fields": {
+          "name": "半山小院（可购）",
+          "room": "room28 半山小院（含小院）",
+          "fn": "出售 2,700 元（首付），带小院可种植 3 块地；室内含 6 个摆放位"
+        }
+      },
+      {
+        "coll": "buildings",
+        "id": "B13",
+        "reason": "云栖住宅 改为可购买住宅「云栖阁楼」，新增住宅室内 room29",
+        "fields": {
+          "name": "云栖阁楼（可购）",
+          "room": "room29 云栖阁楼（2 层 + 露台）",
+          "fn": "出售 3,000 元（首付），露台可种植 2 块地；室内含 12 个摆放位"
+        }
+      },
+      {
+        "coll": "buildings",
+        "id": "B11",
+        "reason": "索道书局二楼增设阅览区，作为图书馆",
+        "fields": {
+          "room": "室外互动 + room30 书局二楼阅览区",
+          "fn": "荐书 8 元、声望 +1；二楼阅览区可读书（精力 −10、精力上限 +2）"
+        }
+      }
+    ],
+    "add": [
+      {
+        "coll": "props",
+        "id": "PR-T1-01",
+        "asset": "seat",
+        "op": "instantiate",
+        "reason": "P0-1 半山观景位",
+        "x": 1850,
+        "y": 550,
+        "z": 400,
+        "yaw": 0,
+        "note": "复用滨江长椅，同一模型第 2 次实例化"
+      },
+      {
+        "coll": "props",
+        "id": "PR-T1-02",
+        "asset": "seat",
+        "op": "instantiate",
+        "x": 2050,
+        "y": 550,
+        "z": 400,
+        "yaw": 0
+      },
+      {
+        "coll": "props",
+        "id": "PR-T1-03",
+        "asset": "seat",
+        "op": "instantiate",
+        "x": 2250,
+        "y": 550,
+        "z": 400,
+        "yaw": 0
+      },
+      {
+        "coll": "props",
+        "id": "PR-T1-04",
+        "asset": "light",
+        "op": "instantiate",
+        "x": 1900,
+        "y": 680,
+        "z": 400,
+        "yaw": 0
+      },
+      {
+        "coll": "props",
+        "id": "PR-T1-05",
+        "asset": "light",
+        "op": "instantiate",
+        "x": 2300,
+        "y": 680,
+        "z": 400,
+        "yaw": 0
+      },
+      {
+        "coll": "props",
+        "id": "PR-T1-06",
+        "asset": "kiosk",
+        "op": "instantiate",
+        "reason": "P0-1 东段报刊亭，承接山顶居民下山吃早饭",
+        "x0": 2600,
+        "x1": 2960,
+        "y0": 400,
+        "y1": 700,
+        "z": 400,
+        "yaw": 0
+      },
+      {
+        "coll": "props",
+        "id": "PR-T1-07",
+        "asset": "EK",
+        "op": "instantiate + materialSwap",
+        "reason": "P0-1 早餐摊：复用夜市摊位结构，只换招牌贴图",
+        "x0": 3200,
+        "x1": 3400,
+        "y0": 400,
+        "y1": 580,
+        "z": 400,
+        "yaw": 0,
+        "material": "Sign_Breakfast（豆浆 / 油条）",
+        "note": "模型复用 EK1–EK10，新增材质引用 1 个，不新建模型"
+      },
+      {
+        "coll": "far.stalls",
+        "id": "EK11",
+        "asset": "EK",
+        "op": "instantiate + materialSwap",
+        "reason": "P1-5 北岸夜间聚集点：公园夜宵摊（卤味）",
+        "x0": 2250,
+        "x1": 2450,
+        "y0": -900,
+        "y1": -720,
+        "z": 0,
+        "yaw": 0,
+        "material": "Sign_Braised（卤味）",
+        "hours": "17:00–23:00",
+        "note": "模型复用对岸夜市摊位，仅换招牌贴图"
+      },
+      {
+        "coll": "far.stalls",
+        "id": "EK12",
+        "asset": "EK",
+        "op": "instantiate + materialSwap",
+        "reason": "P1-5 北岸夜间聚集点：公园夜宵摊（烤红薯）",
+        "x0": 3250,
+        "x1": 3450,
+        "y0": -900,
+        "y1": -720,
+        "z": 0,
+        "yaw": 0,
+        "material": "Sign_RoastSweetPotato（烤红薯）",
+        "hours": "17:00–23:00"
+      },
+      {
+        "coll": "props",
+        "id": "PR-P01-01",
+        "asset": "light",
+        "op": "instantiate + materialSwap",
+        "reason": "P1-5 公园灯串，换 MarketNight 贴图",
+        "x": 2150,
+        "y": -820,
+        "z": 0,
+        "yaw": 0,
+        "material": "MarketNight"
+      },
+      {
+        "coll": "props",
+        "id": "PR-P01-02",
+        "asset": "light",
+        "op": "instantiate + materialSwap",
+        "x": 2450,
+        "y": -820,
+        "z": 0,
+        "yaw": 0,
+        "material": "MarketNight"
+      },
+      {
+        "coll": "props",
+        "id": "PR-P01-03",
+        "asset": "light",
+        "op": "instantiate + materialSwap",
+        "x": 2750,
+        "y": -820,
+        "z": 0,
+        "yaw": 0,
+        "material": "MarketNight"
+      },
+      {
+        "coll": "props",
+        "id": "PR-P01-04",
+        "asset": "light",
+        "op": "instantiate + materialSwap",
+        "x": 3050,
+        "y": -820,
+        "z": 0,
+        "yaw": 0,
+        "material": "MarketNight"
+      },
+      {
+        "coll": "props",
+        "id": "PR-P01-05",
+        "asset": "light",
+        "op": "instantiate + materialSwap",
+        "x": 3350,
+        "y": -820,
+        "z": 0,
+        "yaw": 0,
+        "material": "MarketNight"
+      },
+      {
+        "coll": "props",
+        "id": "PR-P01-06",
+        "asset": "light",
+        "op": "instantiate + materialSwap",
+        "x": 3650,
+        "y": -820,
+        "z": 0,
+        "yaw": 0,
+        "material": "MarketNight"
+      },
+      {
+        "coll": "far.stops",
+        "id": "ST17",
+        "asset": "busStop",
+        "op": "instantiate",
+        "reason": "P1-4 东翼与西段之间 S0 层 86 米无站（ST10 x=-1800 到 ST15 x=6800）",
+        "tier": 0,
+        "cx": 2500,
+        "side": "S",
+        "geometry": "按 ST10 同规格复制，仅平移 4300cm",
+        "note": "复用现有公交站模型，不新建"
+      },
+      {
+        "coll": "showroom",
+        "id": "SHOW-CAR-01",
+        "asset": "vehicles_cars_low_sedan",
+        "op": "instantiate",
+        "reason": "B12 轮渡车行展厅：低档代表车，按日轮换",
+        "x0": 1200,
+        "x1": 1390,
+        "y0": 1300,
+        "y1": 1600,
+        "z": 400,
+        "yaw": 0,
+        "rotationRule": "day%3==0 显示低档，==1 中档，==2 高档"
+      },
+      {
+        "coll": "showroom",
+        "id": "SHOW-CAR-02",
+        "asset": "vehicles_cars_mid_suv",
+        "op": "instantiate",
+        "x0": 1420,
+        "x1": 1610,
+        "y0": 1300,
+        "y1": 1600,
+        "z": 400,
+        "yaw": 0
+      },
+      {
+        "coll": "showroom",
+        "id": "SHOW-CAR-03",
+        "asset": "vehicles_cars_high_sports",
+        "op": "instantiate",
+        "x0": 1640,
+        "x1": 1830,
+        "y0": 1300,
+        "y1": 1600,
+        "z": 400,
+        "yaw": 0
+      },
+      {
+        "coll": "props",
+        "id": "PR-PET-01",
+        "asset": "pets_dog_brown",
+        "op": "instantiate",
+        "reason": "B05 尾巴宠物店庭院展示位",
+        "x": 1100,
+        "y": -790,
+        "z": 0,
+        "yaw": 90
+      },
+      {
+        "coll": "props",
+        "id": "PR-PET-02",
+        "asset": "pets_dog_corgi",
+        "op": "instantiate",
+        "reason": "B05 尾巴宠物店庭院展示位",
+        "x": 1170,
+        "y": -790,
+        "z": 0,
+        "yaw": 90
+      },
+      {
+        "coll": "props",
+        "id": "PR-PET-03",
+        "asset": "pets_dog_shiba",
+        "op": "instantiate",
+        "reason": "B05 尾巴宠物店庭院展示位",
+        "x": 1240,
+        "y": -790,
+        "z": 0,
+        "yaw": 90
+      },
+      {
+        "coll": "props",
+        "id": "PR-PET-04",
+        "asset": "pets_dog_golden",
+        "op": "instantiate",
+        "reason": "B05 尾巴宠物店庭院展示位",
+        "x": 1310,
+        "y": -790,
+        "z": 0,
+        "yaw": 90
+      },
+      {
+        "coll": "props",
+        "id": "PR-PET-05",
+        "asset": "pets_dog_border",
+        "op": "instantiate",
+        "reason": "B05 尾巴宠物店庭院展示位",
+        "x": 1380,
+        "y": -790,
+        "z": 0,
+        "yaw": 90
+      },
+      {
+        "coll": "props",
+        "id": "PR-PET-06",
+        "asset": "pets_dog_poodle",
+        "op": "instantiate",
+        "reason": "B05 尾巴宠物店庭院展示位",
+        "x": 1450,
+        "y": -790,
+        "z": 0,
+        "yaw": 90
+      },
+      {
+        "coll": "props",
+        "id": "PR-PET-07",
+        "asset": "pets_cat_tabby",
+        "op": "instantiate",
+        "reason": "B05 尾巴宠物店庭院展示位",
+        "x": 1100,
+        "y": -690,
+        "z": 0,
+        "yaw": 270
+      },
+      {
+        "coll": "props",
+        "id": "PR-PET-08",
+        "asset": "pets_cat_orange",
+        "op": "instantiate",
+        "reason": "B05 尾巴宠物店庭院展示位",
+        "x": 1170,
+        "y": -690,
+        "z": 0,
+        "yaw": 270
+      },
+      {
+        "coll": "props",
+        "id": "PR-PET-09",
+        "asset": "pets_cat_calico",
+        "op": "instantiate",
+        "reason": "B05 尾巴宠物店庭院展示位",
+        "x": 1240,
+        "y": -690,
+        "z": 0,
+        "yaw": 270
+      },
+      {
+        "coll": "props",
+        "id": "PR-PET-10",
+        "asset": "pets_cat_cow",
+        "op": "instantiate",
+        "reason": "B05 尾巴宠物店庭院展示位",
+        "x": 1310,
+        "y": -690,
+        "z": 0,
+        "yaw": 270
+      },
+      {
+        "coll": "props",
+        "id": "PR-PET-11",
+        "asset": "pets_cat_siamese",
+        "op": "instantiate",
+        "reason": "B05 尾巴宠物店庭院展示位",
+        "x": 1380,
+        "y": -690,
+        "z": 0,
+        "yaw": 270
+      },
+      {
+        "coll": "props",
+        "id": "PR-PET-12",
+        "asset": "pets_cat_ragdoll",
+        "op": "instantiate",
+        "reason": "B05 尾巴宠物店庭院展示位",
+        "x": 1450,
+        "y": -690,
+        "z": 0,
+        "yaw": 270
+      }
+    ],
+    "del": []
+  },
+  "newCollections": {
+    "props": {
+      "desc": "零散摆放物（长椅、路灯、报刊亭等）。此前散落在各处，本次统一收进一个集合，便于核对复用率。",
+      "schema": {
+        "id": "string，PR-<区域>-<序号>",
+        "asset": "string，资产库中的文件名",
+        "op": "instantiate | instantiate + materialSwap",
+        "x": "number，cm（点状物）",
+        "y": "number，cm",
+        "z": "number，cm，所在台地标高",
+        "yaw": "number，度",
+        "x0/x1/y0/y1": "number，cm（带包络的物）",
+        "material": "string，可选，换皮时填写",
+        "hours": "string，可选，营业时段",
+        "note": "string，可选"
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "R-P0-2",
+      "topic": "人物复用",
+      "problem": "对岸 33 个岗位只有 9 个人物模型",
+      "rule": "9 位模型 × 4 套服装（换皮）× 时段排班，覆盖全部岗位；同一时段同一模型只出现在一个岗位",
+      "schedule": [
+        {
+          "model": "person0",
+          "slots": [
+            "06–11 北岸面馆",
+            "11–17 对岸茶坊",
+            "17–23 对岸夜市"
+          ]
+        },
+        {
+          "model": "person1",
+          "slots": [
+            "06–11 北岸旅社",
+            "11–17 对岸商场",
+            "17–23 对岸酒吧"
+          ]
+        },
+        {
+          "model": "person2",
+          "slots": [
+            "06–11 北岸修车铺",
+            "11–17 对岸船厂",
+            "17–23 对岸大排档"
+          ]
+        },
+        {
+          "model": "person3",
+          "slots": [
+            "06–11 北岸快递站",
+            "11–17 对岸货栈",
+            "17–23 对岸摊位"
+          ]
+        },
+        {
+          "model": "person4",
+          "slots": [
+            "06–11 北岸早点铺",
+            "11–17 对岸餐厅",
+            "17–23 对岸 KTV"
+          ]
+        },
+        {
+          "model": "person5",
+          "slots": [
+            "06–11 北岸书局",
+            "11–17 对岸咖啡店",
+            "17–23 对岸网吧"
+          ]
+        },
+        {
+          "model": "person6",
+          "slots": [
+            "06–11 北岸公交站",
+            "11–17 对岸酒店",
+            "17–23 对岸棋牌室"
+          ]
+        },
+        {
+          "model": "person7",
+          "slots": [
+            "06–11 北岸劳务市场",
+            "11–17 对岸洗浴",
+            "17–23 对岸电玩城"
+          ]
+        },
+        {
+          "model": "person8",
+          "slots": [
+            "06–11 北岸候船楼",
+            "11–17 对岸别墅区",
+            "17–23 对岸钓场"
+          ]
+        }
+      ],
+      "newAssets": 0,
+      "note": "低频岗位（钓场老板、棋牌室老板娘）非营业时段显示「店内无人、只有菜单牌」，这是正式设定"
+    },
+    {
+      "id": "R-P0-3",
+      "topic": "索道存在理由",
+      "problem": "索道 4 元缺乏非坐不可的理由",
+      "decision": "不做布局改动。索道站位保持现状（北岸 x 4200 / 对岸 x 3200），用规则解决",
+      "rule": "汛期与大雾天渡船停航、跨江公交间隔拉长到 40 分钟时，索道照开且不涨价。索道成为恶劣天气下唯一准点的过江方式",
+      "why": "索道北站 B08（x 3950…4450）与南站 D10（x 2800…3600）已成型，移动会破坏既有缆索几何；且东站本身已服务东翼，位置合理",
+      "newAssets": 0
+    },
+    {
+      "id": "R-P1-6",
+      "topic": "回城点",
+      "problem": "在对岸东翼存档，重进回到北岸劳务市场，直线 107 米",
+      "decision": "纯数据改动，不动摆放",
+      "saveSchema": {
+        "file": "Saved/FarBank.dat",
+        "addField": {
+          "name": "LastRoom",
+          "type": "uint8",
+          "range": "0–26"
+        },
+        "logic": "读档时优先恢复到 LastRoom 的门点；无记录时回退到 B02 劳务市场门点"
+      },
+      "newAssets": 0
+    },
+    {
+      "id": "R-P1-8",
+      "topic": "挑运委托",
+      "problem": "山城高差没有转化为玩法",
+      "rule": "T0 码头 → T1 修车铺、T1 → T2 旅社，按高差计价：每 400cm 高差加工钱 40%；体力消耗按坡度放大",
+      "assets": {
+        "reuse": [
+          "现有箱子模型",
+          "现有搬运动画"
+        ],
+        "new": [],
+        "rejected": [
+          "扁担（需新模型，已否决）"
+        ]
+      },
+      "newAssets": 0
+    },
+    {
+      "id": "R-P1-5-menu",
+      "topic": "面馆夜宵",
+      "problem": "北岸夜间没有落脚点",
+      "rule": "22:00 后兰姨面馆菜单切换为夜宵三样：一碗面 6 元、一碟卤味 4 元、一瓶汽水 3 元",
+      "newAssets": 0
+    },
+    {
+      "id": "R-CAR",
+      "topic": "玩家载具",
+      "problem": "主角需要自有载具用于移动",
+      "rule": "9 辆乘用车 = 低/中/高 × 轿车/SUV/跑车，价格 900–8,800；速度 +30%~+80%；载货 轿车0/跑车0/SUV+2、+4、+6 箱；维护 2–20 元/日",
+      "driving": "只能走车行道、桥面、回转场地；不能上梯坎、崖带步道、室内",
+      "parking": [
+        "PK1 北桥头",
+        "PK2 南桥头",
+        "EV4 门前道路（购房后解锁）"
+      ],
+      "assets": {
+        "source": "58–60_vehicles_cars_{low,mid,high}.jpg",
+        "newModels": 0
+      },
+      "newAssets": 0
+    },
+    {
+      "id": "R-PET",
+      "topic": "玩家宠物",
+      "problem": "主角需要互动、陪伴、跟随",
+      "rule": "12 只 = 6 猫 + 6 狗，价格 80–450；口粮 3–7 元/日；心情 +2~+6；跟随身后 60–120 cm，主角速度 −5%（柯基 −7%），雨天不跟",
+      "bond": {
+        "摸头": "+2 亲密，3 次/日",
+        "喂食": "+30 饥饿",
+        "玩耍": "+3 心情，30 分钟"
+      },
+      "penalty": "连续 7 天不喂，宠物跑掉，钱不退",
+      "assets": {
+        "source": "61_pets_cats.jpg / 62_pets_dogs.jpg",
+        "newModels": 0
+      },
+      "newAssets": 0
+    },
+    {
+      "id": "R-RAMP",
+      "topic": "坡道通行",
+      "decision": "R1/R2 保持双向通行，坡道限速 ×0.5，不设错车点、不改布局",
+      "calc": "坡道断面 600 cm = 双车道各 300 cm；车宽 180 cm，每侧余量 120 cm",
+      "speedFactor": 0.5,
+      "newAssets": 0
+    },
+    {
+      "id": "R-PARK",
+      "topic": "停车规则",
+      "decision": "三处正式车位 + 车行道边临时停放",
+      "formal": [
+        "PK1 北桥头 x1900…2500 y-2000…-1700",
+        "PK2 南桥头 x1900…2500 y-8800…-8500",
+        "EV4 门前道路（购房后解锁）"
+      ],
+      "temp": "任意车行道边，不扣钱，读档保留",
+      "capacity": "玩家最多 1 辆车，三个正式位够用",
+      "newAssets": 0
+    },
+    {
+      "id": "R-COMPOUND",
+      "topic": "复利经济",
+      "problem": "原方案收入只有手艺与声望两个线性乘数，90 天只涨 32%，后期没钱可花",
+      "rule": "摊位四级升级，收入乘数 1.00/1.35/1.75/2.30，每级回本 ≤ 3 周",
+      "result": "日净 73 → 508（约 7 倍），第 90 天现金 9,652，第 85 天可买 EV4",
+      "doc": "25-房产与资产复利.md",
+      "newAssets": 0
+    },
+    {
+      "id": "R-ITEM",
+      "topic": "商品分类",
+      "rule": "四类：即用（不进背包）/ 携带（进背包，需明确使用时机）/ 装备（占装备栏）/ 凭证（不占格）",
+      "keyRule": "携带型商品的使用时机必须是玩家能感觉到的状态；放久了会失效的东西不该进背包",
+      "doc": "27-商品与背包.md",
+      "newAssets": 0
+    }
+  ],
+  "verify": {
+    "density": {
+      "S1-build": {
+        "before": 34.3,
+        "after": 34.81,
+        "cap": 35,
+        "calc": "footprint 4,260,000 − 1300×90（D08 减进深）+ 100×900（N05 还宽）+ 100×900（N06 还宽）= 4,323,000；÷ 12,420,000 = 34.81%"
+      }
+    },
+    "clearance": [
+      {
+        "pair": "B11 ↔ B12",
+        "gap": 2220,
+        "ok": true
+      },
+      {
+        "pair": "B12 ↔ H4",
+        "gap": 114,
+        "ok": true,
+        "note": "与既有 T1 建筑（y1=2386 对崖带 y0=2500）一致"
+      },
+      {
+        "pair": "N05 ↔ N06",
+        "gap": 600,
+        "ok": true
+      },
+      {
+        "pair": "D08 ↔ D09",
+        "gap": 500,
+        "ok": true
+      }
+    ],
+    "sightlines": "T1 观景人行道（y 400…700）新增 4 组摆放物，均为低矮件（长椅 45cm / 路灯 320cm / 报刊亭 240cm），不遮挡 D10 要求的 ≥2000cm 大缺口",
+    "verticalBenchmarks": {
+      "waterZ": -120,
+      "bridgeClearance": 320,
+      "tierRise": 400,
+      "stairAngle": 33.7,
+      "rampSlope": 14.8,
+      "changed": false
+    },
+    "assetInventory": {
+      "newModelFiles": 0,
+      "newInstantiations": 16,
+      "materialSwaps": 9,
+      "translated": 4,
+      "scaled": 3,
+      "hostReassigned": 2
+    }
+  },
+  "catalog": {
+    "desc": "载具与宠物目录。价格单位元；速度为相对步行的加成；载货为在基础 2 箱之上的增量。",
+    "cars": [
+      {
+        "id": "CAR-L1",
+        "asset": "vehicles_cars_low_sedan",
+        "tier": "低",
+        "name": "经济型轿车",
+        "price": 450,
+        "speedBonus": 0.35,
+        "cargoBonus": 0,
+        "maintPerDay": 1
+      },
+      {
+        "id": "CAR-L2",
+        "asset": "vehicles_cars_low_suv",
+        "tier": "低",
+        "name": "紧凑型 SUV",
+        "price": 550,
+        "speedBonus": 0.3,
+        "cargoBonus": 2,
+        "maintPerDay": 2
+      },
+      {
+        "id": "CAR-L3",
+        "asset": "vehicles_cars_low_sports",
+        "tier": "低",
+        "name": "双门跑车",
+        "price": 700,
+        "speedBonus": 0.45,
+        "cargoBonus": 0,
+        "maintPerDay": 3
+      },
+      {
+        "id": "CAR-M1",
+        "asset": "vehicles_cars_mid_sedan",
+        "tier": "中",
+        "name": "中型轿车",
+        "price": 1000,
+        "speedBonus": 0.5,
+        "cargoBonus": 0,
+        "maintPerDay": 3
+      },
+      {
+        "id": "CAR-M2",
+        "asset": "vehicles_cars_mid_suv",
+        "tier": "中",
+        "name": "中型 SUV",
+        "price": 1200,
+        "speedBonus": 0.45,
+        "cargoBonus": 4,
+        "maintPerDay": 4
+      },
+      {
+        "id": "CAR-M3",
+        "asset": "vehicles_cars_mid_sports",
+        "tier": "中",
+        "name": "运动跑车",
+        "price": 1500,
+        "speedBonus": 0.6,
+        "cargoBonus": 0,
+        "maintPerDay": 6
+      },
+      {
+        "id": "CAR-H1",
+        "asset": "vehicles_cars_high_sedan",
+        "tier": "高",
+        "name": "行政轿车",
+        "price": 1700,
+        "speedBonus": 0.65,
+        "cargoBonus": 0,
+        "maintPerDay": 8
+      },
+      {
+        "id": "CAR-H2",
+        "asset": "vehicles_cars_high_suv",
+        "tier": "高",
+        "name": "全尺寸 SUV",
+        "price": 2000,
+        "speedBonus": 0.55,
+        "cargoBonus": 6,
+        "maintPerDay": 10
+      },
+      {
+        "id": "CAR-H3",
+        "asset": "vehicles_cars_high_sports",
+        "tier": "高",
+        "name": "超级跑车",
+        "price": 2400,
+        "speedBonus": 0.8,
+        "cargoBonus": 0,
+        "maintPerDay": 14
+      }
+    ],
+    "pets": [
+      {
+        "id": "PET-D1",
+        "asset": "pets_dog_brown",
+        "species": "狗",
+        "name": "中华田园犬",
+        "price": 80,
+        "foodPerDay": 4,
+        "moodBonus": 3,
+        "special": "每天叼来 1–5 元"
+      },
+      {
+        "id": "PET-D2",
+        "asset": "pets_dog_corgi",
+        "species": "狗",
+        "name": "柯基",
+        "price": 180,
+        "foodPerDay": 5,
+        "moodBonus": 4,
+        "special": "腿短，跟随时速度 −2%"
+      },
+      {
+        "id": "PET-D3",
+        "asset": "pets_dog_shiba",
+        "species": "狗",
+        "name": "柴犬",
+        "price": 220,
+        "foodPerDay": 5,
+        "moodBonus": 4,
+        "special": "自己认家，不会走丢"
+      },
+      {
+        "id": "PET-D4",
+        "asset": "pets_dog_golden",
+        "species": "狗",
+        "name": "金毛寻回犬",
+        "price": 320,
+        "foodPerDay": 6,
+        "moodBonus": 5,
+        "special": "NPC 好感 +1/日"
+      },
+      {
+        "id": "PET-D5",
+        "asset": "pets_dog_border",
+        "species": "狗",
+        "name": "边境牧羊犬",
+        "price": 380,
+        "foodPerDay": 6,
+        "moodBonus": 5,
+        "special": "委托耗时 −10%"
+      },
+      {
+        "id": "PET-D6",
+        "asset": "pets_dog_poodle",
+        "species": "狗",
+        "name": "贵宾犬",
+        "price": 300,
+        "foodPerDay": 7,
+        "moodBonus": 6,
+        "special": "声望 +1/日"
+      },
+      {
+        "id": "PET-C1",
+        "asset": "pets_cat_tabby",
+        "species": "猫",
+        "name": "狸花猫",
+        "price": 90,
+        "foodPerDay": 3,
+        "moodBonus": 2,
+        "special": "仓库损耗 −2%"
+      },
+      {
+        "id": "PET-C2",
+        "asset": "pets_cat_orange",
+        "species": "猫",
+        "name": "橘猫",
+        "price": 100,
+        "foodPerDay": 4,
+        "moodBonus": 3,
+        "special": "口粮 +1，心情额外 +1"
+      },
+      {
+        "id": "PET-C3",
+        "asset": "pets_cat_calico",
+        "species": "猫",
+        "name": "三花猫",
+        "price": 160,
+        "foodPerDay": 4,
+        "moodBonus": 3,
+        "special": "摆摊收入 +2%"
+      },
+      {
+        "id": "PET-C4",
+        "asset": "pets_cat_cow",
+        "species": "猫",
+        "name": "黑白奶牛猫",
+        "price": 150,
+        "foodPerDay": 3,
+        "moodBonus": 2,
+        "special": "夜间心情 +2"
+      },
+      {
+        "id": "PET-C5",
+        "asset": "pets_cat_siamese",
+        "species": "猫",
+        "name": "暹罗猫",
+        "price": 350,
+        "foodPerDay": 5,
+        "moodBonus": 5,
+        "special": "触发特殊对话"
+      },
+      {
+        "id": "PET-C6",
+        "asset": "pets_cat_ragdoll",
+        "species": "猫",
+        "name": "布偶猫",
+        "price": 450,
+        "foodPerDay": 6,
+        "moodBonus": 6,
+        "special": "约会时对方好感 +2"
+      }
+    ],
+    "houses": [
+      {
+        "id": "H1",
+        "name": "民居·乙",
+        "building": "B16",
+        "tier": 2,
+        "x0": 3620,
+        "x1": 4180,
+        "downpay": 2500,
+        "full": 3400,
+        "monthly": 360,
+        "months": 3,
+        "rent": 120,
+        "room": "room27"
+      },
+      {
+        "id": "H2",
+        "name": "半山小院",
+        "building": "B15",
+        "tier": 2,
+        "x0": 2420,
+        "x1": 2980,
+        "downpay": 2700,
+        "full": 3600,
+        "monthly": 380,
+        "months": 3,
+        "rent": 140,
+        "room": "room28"
+      },
+      {
+        "id": "H3",
+        "name": "云栖阁楼",
+        "building": "B13",
+        "tier": 2,
+        "x0": 50,
+        "x1": 550,
+        "downpay": 3000,
+        "full": 4000,
+        "monthly": 400,
+        "months": 3,
+        "rent": 160,
+        "room": "room29"
+      },
+      {
+        "id": "H4",
+        "name": "东岸别墅",
+        "building": "EV4",
+        "tier": 1,
+        "x0": 3400,
+        "x1": 4100,
+        "downpay": 8000,
+        "full": 8000,
+        "monthly": 0,
+        "months": 0,
+        "rent": 600,
+        "room": null,
+        "note": "二周目，需对岸声望 5"
+      }
+    ],
+    "stall": [
+      {
+        "level": 1,
+        "name": "铁架摊",
+        "cost": 840,
+        "mult": 1.0,
+        "upkeep": 15
+      },
+      {
+        "level": 2,
+        "name": "帆布棚",
+        "cost": 1000,
+        "mult": 1.35,
+        "upkeep": 22
+      },
+      {
+        "level": 3,
+        "name": "玻璃柜",
+        "cost": 1800,
+        "mult": 1.75,
+        "upkeep": 32
+      },
+      {
+        "level": 4,
+        "name": "双摊位",
+        "cost": 3000,
+        "mult": 2.3,
+        "upkeep": 55
+      }
+    ],
+    "items": {
+      "total": 100,
+      "note": "五类：即用/携带/装备/凭证/材料。携带型必须有使用时机；材料型不能直接用，要加工。",
+      "instant": [
+        {
+          "id": "I01",
+          "name": "一碗面",
+          "price": 12,
+          "effect": "饱腹+30",
+          "shop": "B01"
+        },
+        {
+          "id": "I02",
+          "name": "一份饭",
+          "price": 16,
+          "effect": "饱腹+40",
+          "shop": "B01"
+        },
+        {
+          "id": "I03",
+          "name": "加个蛋",
+          "price": 4,
+          "effect": "饱腹+8",
+          "shop": "B01"
+        },
+        {
+          "id": "I04",
+          "name": "一顿好饭",
+          "price": 24,
+          "effect": "饱腹+55、心情+3",
+          "shop": "S22"
+        },
+        {
+          "id": "I05",
+          "name": "小面",
+          "price": 8,
+          "effect": "饱腹+22",
+          "shop": "B01"
+        },
+        {
+          "id": "I06",
+          "name": "抄手",
+          "price": 10,
+          "effect": "饱腹+28",
+          "shop": "B01"
+        },
+        {
+          "id": "I07",
+          "name": "豆浆",
+          "price": 3,
+          "effect": "饱腹+8、精力+5",
+          "shop": "B01"
+        },
+        {
+          "id": "I08",
+          "name": "油条",
+          "price": 2,
+          "effect": "饱腹+6",
+          "shop": "B01"
+        },
+        {
+          "id": "I09",
+          "name": "粽子",
+          "price": 6,
+          "effect": "饱腹+18",
+          "shop": "B01"
+        },
+        {
+          "id": "I10",
+          "name": "烤红薯",
+          "price": 5,
+          "effect": "饱腹+15、心情+2",
+          "shop": "B07"
+        },
+        {
+          "id": "I11",
+          "name": "咖啡",
+          "price": 10,
+          "effect": "精力+15",
+          "shop": "S26"
+        },
+        {
+          "id": "I12",
+          "name": "甜点",
+          "price": 8,
+          "effect": "心情+5",
+          "shop": "S26"
+        },
+        {
+          "id": "I13",
+          "name": "茶",
+          "price": 5,
+          "effect": "心情+3",
+          "shop": "S21"
+        },
+        {
+          "id": "I14",
+          "name": "酒",
+          "price": 8,
+          "effect": "心情+10、次日体力-8",
+          "shop": "S20"
+        },
+        {
+          "id": "I15",
+          "name": "汽水",
+          "price": 3,
+          "effect": "心情+2、精力+3",
+          "shop": "B11"
+        },
+        {
+          "id": "I16",
+          "name": "泡澡",
+          "price": 12,
+          "effect": "体力+20、心情+12",
+          "shop": "S19"
+        },
+        {
+          "id": "I17",
+          "name": "桑拿",
+          "price": 15,
+          "effect": "体力+10、心情+8",
+          "shop": "S19"
+        },
+        {
+          "id": "I18",
+          "name": "搓背",
+          "price": 18,
+          "effect": "心情+18",
+          "shop": "S19"
+        },
+        {
+          "id": "I19",
+          "name": "洗浴过夜",
+          "price": 24,
+          "effect": "体力+32、心情+8",
+          "shop": "S19"
+        },
+        {
+          "id": "I20",
+          "name": "酒店客房",
+          "price": 80,
+          "effect": "体力+35、饱腹+20",
+          "shop": "S25"
+        },
+        {
+          "id": "I21",
+          "name": "街机",
+          "price": 1,
+          "effect": "心情+2",
+          "shop": "S18"
+        },
+        {
+          "id": "I22",
+          "name": "抓娃娃",
+          "price": 2,
+          "effect": "20%抓到，心情+15",
+          "shop": "S18"
+        },
+        {
+          "id": "I23",
+          "name": "电影票",
+          "price": 15,
+          "effect": "心情+18、票根进图鉴",
+          "shop": "S17"
+        },
+        {
+          "id": "I24",
+          "name": "KTV",
+          "price": 30,
+          "effect": "心情+20、交情+1",
+          "shop": "S23"
+        },
+        {
+          "id": "I25",
+          "name": "网吧",
+          "price": 2,
+          "effect": "心情+3、可查行情",
+          "shop": "S24"
+        }
+      ],
+      "carried": [
+        {
+          "id": "C01",
+          "name": "医药包",
+          "price": 15,
+          "useWhen": "体力<20 或生病",
+          "effect": "状态重置、体力+20",
+          "shop": "S19"
+        },
+        {
+          "id": "C02",
+          "name": "感冒药",
+          "price": 8,
+          "useWhen": "感冒状态",
+          "effect": "解除感冒",
+          "shop": "S19"
+        },
+        {
+          "id": "C03",
+          "name": "跌打酒",
+          "price": 12,
+          "useWhen": "搬货后肌肉酸痛",
+          "effect": "体力+10、次日体力不降",
+          "shop": "S19"
+        },
+        {
+          "id": "C04",
+          "name": "创可贴",
+          "price": 3,
+          "useWhen": "小伤",
+          "effect": "止血，避免感染",
+          "shop": "S19"
+        },
+        {
+          "id": "C05",
+          "name": "晕车药",
+          "price": 5,
+          "useWhen": "坐三轮/渡船前",
+          "effect": "免疫晕车（心情-5）",
+          "shop": "S19"
+        },
+        {
+          "id": "C06",
+          "name": "干粮",
+          "price": 8,
+          "useWhen": "饱腹<30 且在户外",
+          "effect": "饱腹+15",
+          "shop": "B01"
+        },
+        {
+          "id": "C07",
+          "name": "面包",
+          "price": 5,
+          "useWhen": "饱腹<40",
+          "effect": "饱腹+12",
+          "shop": "B01"
+        },
+        {
+          "id": "C08",
+          "name": "牛奶",
+          "price": 4,
+          "useWhen": "任何",
+          "effect": "饱腹+6、精力+8",
+          "shop": "B01"
+        },
+        {
+          "id": "C09",
+          "name": "巧克力",
+          "price": 6,
+          "useWhen": "精力<30",
+          "effect": "精力+12、心情+3",
+          "shop": "B11"
+        },
+        {
+          "id": "C10",
+          "name": "压缩饼干",
+          "price": 10,
+          "useWhen": "长途出行",
+          "effect": "饱腹+25",
+          "shop": "B01"
+        },
+        {
+          "id": "C11",
+          "name": "烟",
+          "price": 20,
+          "useWhen": "抽烟的人",
+          "effect": "好感+1",
+          "shop": "B11"
+        },
+        {
+          "id": "C12",
+          "name": "酒",
+          "price": 45,
+          "useWhen": "喝酒的人",
+          "effect": "好感+2",
+          "shop": "B11"
+        },
+        {
+          "id": "C13",
+          "name": "茶叶",
+          "price": 35,
+          "useWhen": "喝茶的人",
+          "effect": "好感+2",
+          "shop": "B11"
+        },
+        {
+          "id": "C14",
+          "name": "书",
+          "price": 8,
+          "useWhen": "读书的人",
+          "effect": "好感+1，可借出",
+          "shop": "B11"
+        },
+        {
+          "id": "C15",
+          "name": "花",
+          "price": 15,
+          "useWhen": "任何人",
+          "effect": "好感+1、心情+3",
+          "shop": "B11"
+        },
+        {
+          "id": "C16",
+          "name": "水果",
+          "price": 18,
+          "useWhen": "任何人",
+          "effect": "好感+1",
+          "shop": "B01"
+        },
+        {
+          "id": "C17",
+          "name": "糕点",
+          "price": 12,
+          "useWhen": "任何人",
+          "effect": "好感+1",
+          "shop": "S26"
+        },
+        {
+          "id": "C18",
+          "name": "丝巾",
+          "price": 60,
+          "useWhen": "女性",
+          "effect": "好感+3",
+          "shop": "B04"
+        },
+        {
+          "id": "C19",
+          "name": "打火机",
+          "price": 10,
+          "useWhen": "抽烟的人",
+          "effect": "好感+2",
+          "shop": "B11"
+        },
+        {
+          "id": "C20",
+          "name": "钢笔",
+          "price": 25,
+          "useWhen": "读书/写字的人",
+          "effect": "好感+2",
+          "shop": "B11"
+        },
+        {
+          "id": "C21",
+          "name": "手套",
+          "price": 20,
+          "useWhen": "干活的人",
+          "effect": "好感+2",
+          "shop": "B04"
+        },
+        {
+          "id": "C22",
+          "name": "围巾",
+          "price": 40,
+          "useWhen": "任何人",
+          "effect": "好感+2、心情+2",
+          "shop": "B04"
+        },
+        {
+          "id": "C23",
+          "name": "扳手",
+          "price": 30,
+          "useWhen": "修车委托",
+          "effect": "收入+16",
+          "shop": "B12"
+        },
+        {
+          "id": "C24",
+          "name": "螺丝刀",
+          "price": 15,
+          "useWhen": "修家电委托",
+          "effect": "收入+10",
+          "shop": "B12"
+        },
+        {
+          "id": "C25",
+          "name": "锤子",
+          "price": 25,
+          "useWhen": "修屋顶委托",
+          "effect": "收入+12",
+          "shop": "B12"
+        },
+        {
+          "id": "C26",
+          "name": "钳子",
+          "price": 20,
+          "useWhen": "修电路委托",
+          "effect": "收入+10",
+          "shop": "B12"
+        },
+        {
+          "id": "C27",
+          "name": "卷尺",
+          "price": 10,
+          "useWhen": "搬家委托",
+          "effect": "收入+8",
+          "shop": "B12"
+        },
+        {
+          "id": "C28",
+          "name": "手电筒",
+          "price": 18,
+          "useWhen": "夜间/室内委托",
+          "effect": "收入+8，心情+2",
+          "shop": "B12"
+        },
+        {
+          "id": "C29",
+          "name": "绳子",
+          "price": 8,
+          "useWhen": "挑运委托",
+          "effect": "载重+1 箱",
+          "shop": "B12"
+        },
+        {
+          "id": "C30",
+          "name": "胶带",
+          "price": 5,
+          "useWhen": "修补委托",
+          "effect": "收入+6",
+          "shop": "B12"
+        }
+      ],
+      "equipped": [
+        {
+          "id": "E01",
+          "name": "工作服",
+          "price": 40,
+          "effect": "搬货效率+10%",
+          "slot": "衣",
+          "shop": "B04"
+        },
+        {
+          "id": "E02",
+          "name": "雨衣",
+          "price": 35,
+          "effect": "雨天照常出摊",
+          "slot": "衣",
+          "shop": "B04"
+        },
+        {
+          "id": "E03",
+          "name": "棉袄",
+          "price": 55,
+          "effect": "冬季不扣心情",
+          "slot": "衣",
+          "shop": "B04"
+        },
+        {
+          "id": "E04",
+          "name": "围裙",
+          "price": 20,
+          "effect": "摆摊时心情+2/日",
+          "slot": "衣",
+          "shop": "B04"
+        },
+        {
+          "id": "E05",
+          "name": "反光背心",
+          "price": 30,
+          "effect": "夜间委托收入+10%",
+          "slot": "衣",
+          "shop": "B04"
+        },
+        {
+          "id": "E06",
+          "name": "好鞋",
+          "price": 60,
+          "effect": "走路速度+5%",
+          "slot": "鞋",
+          "shop": "B04"
+        },
+        {
+          "id": "E07",
+          "name": "雨靴",
+          "price": 45,
+          "effect": "雨天不减速",
+          "slot": "鞋",
+          "shop": "B04"
+        },
+        {
+          "id": "E08",
+          "name": "布鞋",
+          "price": 15,
+          "effect": "走路速度+2%",
+          "slot": "鞋",
+          "shop": "B04"
+        },
+        {
+          "id": "E09",
+          "name": "手套",
+          "price": 25,
+          "effect": "搬重物不扣体力",
+          "slot": "手",
+          "shop": "B04"
+        },
+        {
+          "id": "E10",
+          "name": "防滑手套",
+          "price": 35,
+          "effect": "搬重物不扣体力、雨天不滑",
+          "slot": "手",
+          "shop": "B04"
+        },
+        {
+          "id": "E11",
+          "name": "劳保手套",
+          "price": 12,
+          "effect": "搬重物体力消耗-50%",
+          "slot": "手",
+          "shop": "B04"
+        },
+        {
+          "id": "E12",
+          "name": "腰包",
+          "price": 25,
+          "effect": "背包+2 格",
+          "slot": "随身",
+          "shop": "B04"
+        },
+        {
+          "id": "E13",
+          "name": "水壶",
+          "price": 20,
+          "effect": "户外体力消耗-10%",
+          "slot": "随身",
+          "shop": "B04"
+        },
+        {
+          "id": "E14",
+          "name": "头灯",
+          "price": 40,
+          "effect": "夜间视野+，委托收入+8",
+          "slot": "随身",
+          "shop": "B04"
+        },
+        {
+          "id": "E15",
+          "name": "护膝",
+          "price": 30,
+          "effect": "爬坎体力消耗-30%",
+          "slot": "随身",
+          "shop": "B04"
+        }
+      ],
+      "voucher": [
+        {
+          "id": "V01",
+          "name": "长租钥匙",
+          "price": 600,
+          "effect": "进出住处",
+          "consumable": false
+        },
+        {
+          "id": "V02",
+          "name": "摊位许可证",
+          "price": 840,
+          "effect": "合法摆摊",
+          "consumable": false
+        },
+        {
+          "id": "V03",
+          "name": "房产证",
+          "price": 2500,
+          "effect": "结局A条件",
+          "consumable": false
+        },
+        {
+          "id": "V04",
+          "name": "车钥匙",
+          "price": 450,
+          "effect": "开车停车",
+          "consumable": false
+        },
+        {
+          "id": "V05",
+          "name": "船票",
+          "price": 2,
+          "effect": "跨江一次",
+          "consumable": true
+        },
+        {
+          "id": "V06",
+          "name": "图书借阅证",
+          "price": 50,
+          "effect": "借书不花钱",
+          "consumable": false
+        },
+        {
+          "id": "V07",
+          "name": "钓鱼证",
+          "price": 30,
+          "effect": "江边钓鱼",
+          "consumable": false
+        },
+        {
+          "id": "V08",
+          "name": "采集证",
+          "price": 80,
+          "effect": "后山采药",
+          "consumable": false
+        },
+        {
+          "id": "V09",
+          "name": "摊位升级证",
+          "price": 100,
+          "effect": "摊位升到 L4",
+          "consumable": false
+        },
+        {
+          "id": "V10",
+          "name": "商场会员卡",
+          "price": 100,
+          "effect": "商场消费九折",
+          "consumable": false
+        }
+      ],
+      "material": [
+        {
+          "id": "M01",
+          "name": "面粉",
+          "price": 5,
+          "use": "做面食"
+        },
+        {
+          "id": "M02",
+          "name": "鸡蛋",
+          "price": 8,
+          "use": "做菜"
+        },
+        {
+          "id": "M03",
+          "name": "猪肉",
+          "price": 15,
+          "use": "做荤菜"
+        },
+        {
+          "id": "M04",
+          "name": "青菜",
+          "price": 3,
+          "use": "做菜"
+        },
+        {
+          "id": "M05",
+          "name": "豆腐",
+          "price": 4,
+          "use": "做菜"
+        },
+        {
+          "id": "M06",
+          "name": "辣椒",
+          "price": 2,
+          "use": "调味"
+        },
+        {
+          "id": "M07",
+          "name": "花椒",
+          "price": 3,
+          "use": "调味"
+        },
+        {
+          "id": "M08",
+          "name": "酱油",
+          "price": 6,
+          "use": "调味"
+        },
+        {
+          "id": "M09",
+          "name": "醋",
+          "price": 5,
+          "use": "调味"
+        },
+        {
+          "id": "M10",
+          "name": "盐",
+          "price": 2,
+          "use": "调味"
+        },
+        {
+          "id": "M11",
+          "name": "艾草",
+          "price": 4,
+          "use": "做药包"
+        },
+        {
+          "id": "M12",
+          "name": "薄荷",
+          "price": 3,
+          "use": "做清凉油"
+        },
+        {
+          "id": "M13",
+          "name": "陈皮",
+          "price": 6,
+          "use": "泡水"
+        },
+        {
+          "id": "M14",
+          "name": "枸杞",
+          "price": 8,
+          "use": "泡水"
+        },
+        {
+          "id": "M15",
+          "name": "当归",
+          "price": 12,
+          "use": "做药酒"
+        },
+        {
+          "id": "M16",
+          "name": "机油",
+          "price": 25,
+          "use": "车辆保养"
+        },
+        {
+          "id": "M17",
+          "name": "轮胎",
+          "price": 120,
+          "use": "车辆维修"
+        },
+        {
+          "id": "M18",
+          "name": "灯泡",
+          "price": 5,
+          "use": "家居照明"
+        },
+        {
+          "id": "M19",
+          "name": "电线",
+          "price": 8,
+          "use": "修电路"
+        },
+        {
+          "id": "M20",
+          "name": "螺丝",
+          "price": 3,
+          "use": "修家电"
+        }
+      ],
+      "inventory": {
+        "bagSlots": 8,
+        "bagMax": 12,
+        "expandCost": 80,
+        "stack": 9,
+        "equipSlots": 3,
+        "voucherSlots": "unlimited",
+        "homeStorage": 30,
+        "stallCrate": 20
+      }
+    },
+    "gameplay": [
+      {
+        "id": "G-COOK",
+        "name": "烹饪",
+        "unlock": "长租后（有厨房）",
+        "loop": "买食材→做菜→吃",
+        "save": "450 元/90 天",
+        "recipes": 8
+      },
+      {
+        "id": "G-FARM",
+        "name": "种植",
+        "unlock": "半山小院或云栖阁楼",
+        "loop": "买种子→浇水 7 天→收",
+        "save": "360 元/90 天",
+        "plots": 3
+      },
+      {
+        "id": "G-FISH",
+        "name": "钓鱼",
+        "unlock": "钓鱼证 30",
+        "loop": "买饵→钓→鱼",
+        "save": "540 元/90 天",
+        "fish": 4
+      },
+      {
+        "id": "G-GATHER",
+        "name": "采集",
+        "unlock": "采集证 80",
+        "loop": "上山→采药→做药",
+        "save": "315 元/90 天",
+        "herbs": 5
+      },
+      {
+        "id": "G-FIX",
+        "name": "修理",
+        "unlock": "手艺 3",
+        "loop": "接委托→用工具→修",
+        "save": "480 元/90 天",
+        "tools": 8
+      }
+    ],
+    "furniture": [
+      {
+        "id": "F01",
+        "name": "床",
+        "price": 200,
+        "effect": "体力恢复+5",
+        "group": "必需"
+      },
+      {
+        "id": "F02",
+        "name": "桌",
+        "price": 80,
+        "effect": "在家吃饭心情+2",
+        "group": "必需"
+      },
+      {
+        "id": "F03",
+        "name": "椅子×2",
+        "price": 60,
+        "effect": "—",
+        "group": "必需"
+      },
+      {
+        "id": "F04",
+        "name": "灶台",
+        "price": 150,
+        "effect": "解锁烹饪",
+        "group": "必需"
+      },
+      {
+        "id": "F05",
+        "name": "衣柜",
+        "price": 120,
+        "effect": "储物+10格",
+        "group": "必需"
+      },
+      {
+        "id": "F06",
+        "name": "书架",
+        "price": 180,
+        "effect": "书可摆放，心情+2",
+        "group": "功能"
+      },
+      {
+        "id": "F07",
+        "name": "冰箱",
+        "price": 300,
+        "effect": "食材保质期×2",
+        "group": "功能"
+      },
+      {
+        "id": "F08",
+        "name": "洗衣机",
+        "price": 250,
+        "effect": "心情+2",
+        "group": "功能"
+      },
+      {
+        "id": "F09",
+        "name": "鞋柜",
+        "price": 60,
+        "effect": "进门心情+1",
+        "group": "功能"
+      },
+      {
+        "id": "F10",
+        "name": "灯",
+        "price": 50,
+        "effect": "夜间在家不扣心情",
+        "group": "功能"
+      },
+      {
+        "id": "F11",
+        "name": "沙发",
+        "price": 220,
+        "effect": "休息心情+3",
+        "group": "装饰"
+      },
+      {
+        "id": "F12",
+        "name": "茶几",
+        "price": 90,
+        "effect": "—",
+        "group": "装饰"
+      },
+      {
+        "id": "F13",
+        "name": "窗帘",
+        "price": 70,
+        "effect": "睡眠+3",
+        "group": "装饰"
+      },
+      {
+        "id": "F14",
+        "name": "地毯",
+        "price": 110,
+        "effect": "心情+2",
+        "group": "装饰"
+      },
+      {
+        "id": "F15",
+        "name": "画",
+        "price": 100,
+        "effect": "心情+3",
+        "group": "装饰"
+      },
+      {
+        "id": "F16",
+        "name": "收藏架",
+        "price": 200,
+        "effect": "解锁陈列",
+        "group": "陈列"
+      },
+      {
+        "id": "F17",
+        "name": "花瓶",
+        "price": 40,
+        "effect": "可插花，心情+2",
+        "group": "陈列"
+      },
+      {
+        "id": "F18",
+        "name": "鱼缸",
+        "price": 160,
+        "effect": "可养鱼，心情+4",
+        "group": "陈列"
+      },
+      {
+        "id": "F19",
+        "name": "相框",
+        "price": 50,
+        "effect": "可放照片，心情+3",
+        "group": "陈列"
+      },
+      {
+        "id": "F20",
+        "name": "挂钟",
+        "price": 80,
+        "effect": "显示时间",
+        "group": "陈列"
+      }
+    ],
+    "renovation": [
+      {
+        "level": "毛坯",
+        "cumCost": 0,
+        "mood": 0,
+        "unlock": "能住"
+      },
+      {
+        "level": "简装",
+        "cumCost": 800,
+        "mood": 3,
+        "unlock": "储物柜30格"
+      },
+      {
+        "level": "精装",
+        "cumCost": 2000,
+        "mood": 6,
+        "unlock": "收藏架、厨房"
+      },
+      {
+        "level": "定制",
+        "cumCost": 4000,
+        "mood": 10,
+        "unlock": "客人来访、四种风格"
+      }
+    ],
+    "display": {
+      "unlock": "收藏架 200 元",
+      "slotsPerRoom": 6,
+      "items": [
+        {
+          "name": "娃娃",
+          "from": "抓娃娃",
+          "needs": "收藏架",
+          "mood": 3
+        },
+        {
+          "name": "电影票根",
+          "from": "电影院",
+          "needs": "相框",
+          "mood": 2
+        },
+        {
+          "name": "鱼",
+          "from": "钓鱼",
+          "needs": "鱼缸",
+          "mood": 4
+        },
+        {
+          "name": "照片",
+          "from": "拍照",
+          "needs": "相框",
+          "mood": 3
+        },
+        {
+          "name": "书",
+          "from": "书局",
+          "needs": "书架",
+          "mood": 2
+        },
+        {
+          "name": "纪念品",
+          "from": "隐藏支线",
+          "needs": "收藏架",
+          "mood": 5
+        },
+        {
+          "name": "花",
+          "from": "买/种",
+          "needs": "花瓶",
+          "mood": 2
+        }
+      ]
+    },
+    "visitor": {
+      "unlock": "定制档 + 交情4",
+      "lines": [
+        {
+          "text": "挺干净的",
+          "cond": "简装以上",
+          "effect": "交情+1"
+        },
+        {
+          "text": "你这书架不错",
+          "cond": "精装+书架",
+          "effect": "交情+2"
+        },
+        {
+          "text": "这画是你画的？",
+          "cond": "定制+画",
+          "effect": "交情+3"
+        },
+        {
+          "text": "这条鱼真大",
+          "cond": "鱼缸+鱼",
+          "effect": "交情+2，钓鱼支线"
+        },
+        {
+          "text": "你过得挺好",
+          "cond": "收藏≥8件",
+          "effect": "交情+3，解锁结局选项"
+        }
+      ]
+    },
+    "caps": {
+      "note": "体力/精力/心情有上限成长；饱腹是消耗计量，不成长。",
+      "stamina": {
+        "base": 100,
+        "max": 150,
+        "weeklyGain": 6,
+        "sources": [
+          {
+            "what": "健身",
+            "where": "B10",
+            "cost": "体力-6、心情+3",
+            "gain": 2,
+            "perWeek": 3
+          },
+          {
+            "what": "晨练",
+            "where": "P01",
+            "cost": "体力-4",
+            "gain": 1,
+            "perWeek": 3
+          }
+        ],
+        "unlocks": [
+          {
+            "at": 120,
+            "what": "重体力委托",
+            "effect": "收入+30%"
+          },
+          {
+            "at": 150,
+            "what": "挑战委托",
+            "effect": "收入+60%"
+          }
+        ],
+        "maxAt": "第60天"
+      },
+      "focus": {
+        "base": 100,
+        "max": 150,
+        "weeklyGain": 4,
+        "sources": [
+          {
+            "what": "读书",
+            "where": "S27 图书馆",
+            "cost": "精力-10",
+            "gain": 2,
+            "perWeek": 2
+          },
+          {
+            "what": "读完一本书",
+            "where": "任意",
+            "cost": "精力-15",
+            "gain": 3,
+            "perWeek": 99
+          }
+        ],
+        "unlocks": [
+          {
+            "at": 120,
+            "what": "精细委托",
+            "effect": "收入+25%"
+          },
+          {
+            "at": 150,
+            "what": "夜班",
+            "effect": "收入+40%"
+          }
+        ],
+        "maxAt": "第85天"
+      },
+      "mood": {
+        "base": 100,
+        "max": 150,
+        "weeklyGain": 0,
+        "sources": [
+          {
+            "what": "收藏摆放",
+            "gain": 1,
+            "cap": 20
+          },
+          {
+            "what": "特殊场景",
+            "gain": 2,
+            "cap": 10
+          },
+          {
+            "what": "定制装修",
+            "gain": 5,
+            "cap": 1
+          },
+          {
+            "what": "交情达到5",
+            "gain": 5,
+            "cap": 1
+          },
+          {
+            "what": "隐藏支线",
+            "gain": 5,
+            "cap": 3
+          }
+        ],
+        "unlocks": [
+          {
+            "at": 120,
+            "what": "隐藏对话"
+          },
+          {
+            "at": 150,
+            "what": "真结局选项"
+          }
+        ],
+        "maxAt": "第90天",
+        "hidden": "上限越高，坏事件掉的心情越少（−10 → −7）"
+      },
+      "hunger": {
+        "base": 100,
+        "max": 100,
+        "grows": false
+      }
+    },
+    "library": {
+      "id": "room30",
+      "building": "B11",
+      "name": "书局二楼阅览区",
+      "newInterior": 1,
+      "reason": "现在没有图书馆；复用书局加阅览区，只新增 1 个室内",
+      "alias": "S27",
+      "note": "编号统一为 room30，与室内表一致；S27 为早期设计稿编号。"
+    },
+    "interiors": {
+      "note": "room27–30 为本轮新增室内；room1–26 沿用原设计。",
+      "residential": [
+        {
+          "id": "room27",
+          "name": "民居·乙",
+          "building": "B16",
+          "size": "400×400",
+          "displaySlots": 6,
+          "garden": 0
+        },
+        {
+          "id": "room28",
+          "name": "半山小院",
+          "building": "B15",
+          "size": "450×450",
+          "displaySlots": 6,
+          "garden": 3
+        },
+        {
+          "id": "room29",
+          "name": "云栖阁楼",
+          "building": "B13",
+          "size": "500×450",
+          "displaySlots": 12,
+          "garden": 2
+        }
+      ],
+      "public": [
+        {
+          "id": "room30",
+          "name": "书局二楼阅览区",
+          "building": "B11",
+          "size": "350×300",
+          "func": "读书（精力上限成长）"
+        }
+      ]
+    },
+    "gameplaySpots": [
+      {
+        "id": "GP-FARM-1",
+        "name": "半山小院菜地",
+        "building": "B15",
+        "plots": 3,
+        "unlock": "购买半山小院"
+      },
+      {
+        "id": "GP-FARM-2",
+        "name": "云栖阁楼露台",
+        "building": "B13",
+        "plots": 2,
+        "unlock": "购买云栖阁楼"
+      },
+      {
+        "id": "GP-FISH-1",
+        "name": "北岸江边钓位",
+        "pos": "T1 滨江步道东段",
+        "fish": [
+          "鲫鱼",
+          "鲤鱼"
+        ],
+        "unlock": "钓鱼证 30"
+      },
+      {
+        "id": "GP-FISH-2",
+        "name": "东翼钓场",
+        "pos": "对岸 N09 渔具亭旁",
+        "fish": [
+          "草鱼",
+          "鲶鱼"
+        ],
+        "unlock": "钓鱼证 30"
+      },
+      {
+        "id": "GP-GATHER-1",
+        "name": "后山步道采药点",
+        "pos": "T3 崖带步道",
+        "herbs": [
+          "艾草",
+          "薄荷",
+          "陈皮",
+          "枸杞",
+          "当归"
+        ],
+        "unlock": "采集证 80"
+      },
+      {
+        "id": "GP-EXERCISE-1",
+        "name": "滨江公园晨练点",
+        "pos": "P01 公园 (2850,-900)",
+        "effect": "体力上限 +1",
+        "unlock": "无"
+      },
+      {
+        "id": "GP-EXERCISE-2",
+        "name": "半坡健身房",
+        "building": "B10",
+        "effect": "体力上限 +2",
+        "unlock": "无"
+      },
+      {
+        "id": "GP-READ-1",
+        "name": "书局二楼阅览区",
+        "building": "B11",
+        "effect": "精力上限 +2",
+        "unlock": "无"
+      }
+    ]
+  },
+  "showroomRule": "展场同时摆 3 辆（每档一辆），按游戏日轮换；9 辆全部可在对话菜单里购买",
+  "mapAssessment": {
+    "question": "有了车这个移动方式，地图要不要改布局",
+    "answer": "不需要改布局",
+    "evidence": [
+      "三层车行道已成型：T0 滨江路 y -1700…-1100、T1 半山路 y 700…1300、T2 山顶路 y 3600…4200，各 600cm 深",
+      "两条坡道已成型：R1（T0→T1，x 900…3600，14.8%）、R2（T1→T2，x -3900…-1200，14.8%）",
+      "四条连接道已成型：C1（滨江路→R1 下端）、C2（R1 上端→半山路）、C3（半山路→R2 下端）、C4（R2 上端→山顶路）",
+      "回转场地已成型：Z0（T0 西端 x -4800…-4000）、Z2（T2 东端 x 4000…4800）",
+      "玩家车位已成型：PK1 北桥头、PK2 南桥头、EV4 门前",
+      " drivableLoop：T0 滨江路 → C1 → R1 → C2 → T1 半山路 → C3 → R2 → C4 → T2 山顶路，构成完整闭环"
+    ],
+    "onlyFix": {
+      "problem": "T1 半山路东段（x > 1050）是死路",
+      "fix": "x 1200 处用现有隔离墩封闭为步行道",
+      "newAssets": 0
+    },
+    "risks": [
+      {
+        "item": "R1/R2 双向通行",
+        "detail": "已确认：600 cm 断面每向 300 cm，余量 120 cm，够用；坡道限速 ×0.5",
+        "resolved": true
+      },
+      {
+        "item": "桥头 PK1 与人行道冲突",
+        "detail": "PK1 在港湾带，不在人行道上，无冲突",
+        "resolved": true
+      },
+      {
+        "item": "车进不了门",
+        "detail": "车停路上，到店门口仍需步行 200–400 cm，符合预期",
+        "resolved": true
+      }
+    ],
+    "newContent": {
+      "interiors": 4,
+      "furniture": 20,
+      "items": 100,
+      "gameplayLines": 5,
+      "note": "本轮新增 4 个室内（3 住宅 + 1 图书馆），其余复用现有建筑，不新增地图建筑。"
+    }
+  }
+}
