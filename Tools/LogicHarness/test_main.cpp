@@ -2,7 +2,9 @@
 #include "Life.h"
 #include <cstdio>
 
-int main()
+bool TestCore(const char* DataDir);
+
+int main(int argc, char** argv)
 {
     printf("=== FLife 逻辑测试 ===\n");
     bool SaveOK = FLife::Test();
@@ -10,6 +12,8 @@ int main()
     printf("Test():        %s\n", SaveOK ? "PASS" : "FAIL");
     bool RecoveryOK = FLife::RecoveryTest();
     printf("RecoveryTest():%s\n", RecoveryOK ? "PASS" : "FAIL");
-    printf("\n=== %s ===\n", (SaveOK && RecoveryOK) ? "ALL PASS" : "FAILED");
-    return (SaveOK && RecoveryOK) ? 0 : 1;
+    bool CoreOK = argc == 2 && TestCore(argv[1]);
+    const bool Passed = SaveOK && RecoveryOK && CoreOK;
+    printf("\n=== %s ===\n", Passed ? "ALL PASS" : "FAILED");
+    return Passed ? 0 : 1;
 }

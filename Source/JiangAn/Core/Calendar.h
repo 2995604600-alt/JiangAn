@@ -1,0 +1,31 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+namespace JiangAn
+{
+class FEventBus;
+
+enum class ESeason { Spring, Summer, Autumn, Winter };
+
+class FCalendar
+{
+public:
+    static constexpr int32 FirstHour = 7;
+    static constexpr int32 LastHour = 23;
+    static constexpr int32 LastDay = 1000000;
+
+    int32 Day() const { return CurrentDay; }
+    int32 Hour() const { return CurrentHour; }
+    // 季长由调用方传入，未配置时不推断天数。
+    TOptional<ESeason> Season(int32 DaysPerSeason) const;
+    static bool IsValid(int32 Day, int32 Hour);
+    bool Restore(int32 Day, int32 Hour);
+    bool Tick(FEventBus& Events);
+    bool NextDay(FEventBus& Events);
+
+private:
+    int32 CurrentDay = 1;
+    int32 CurrentHour = FirstHour;
+};
+}
