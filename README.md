@@ -1,7 +1,7 @@
 # 江岸谋生记（JiangAn）
 
 > **AI 协作者请先读 [`AI-START-HERE.md`](AI-START-HERE.md)。**
-> 那里写明了每个角色该读什么、负责什么、不能做什么。**不要自行扩展任务范围。**
+> 当前角色、交付方式和排期见 [分工与交接](Docs/JiangAn-玩法与剧情扩展-20261226/34-分工与交接.md)。
 
 
 UE 5.9 的 C++ 生活模拟游戏：在江岸小镇靠打工谋生，管理体力、饱腹、心情与现金，推进旧渡口剧情与两岸社区。
@@ -29,16 +29,16 @@ UE 5.9 的 C++ 生活模拟游戏：在江岸小镇靠打工谋生，管理体�
 
 | 项目 | 状态 |
 |---|---|
-| `Source/JiangAn/` | **待重写**（按 `Docs/.../33-设计架构.md`），目前只有 `JiangAn.Build.cs` |
-| `Legacy/Prototype/Source/JiangAn/` | 旧实现，约 8200 行，**只读参考** |
+| `Source/JiangAn/` | R1 核心层已合入，R2 暂停。后续按 `33-设计架构.md` 分批实施 |
+| `Legacy/Prototype/Source/JiangAn/` | 旧实现归档，**只读参考** |
 | `Content/` 资源目录 | **不在仓库中**（`.uasset` / `.jam` / `.glb` 均未纳入） |
-| 编译 | **无法编译**：缺 `TownStage`、`Chongqing`、`Studio`、`PhotoStage`、`TravelerSkin` 五组 `.h/.cpp` |
+| 编译 | R1 的 `JiangAnEditor Win64 Development` 构建和入口加载已通过，尚未完成完整试玩 |
 | 逻辑层验证 | **可用**：`cd Tools/LogicHarness && ./build.sh` |
 | 人物模型 | 旧模型已于 2026-12-26 清空，新模型待接入 |
 
-### 补齐编译所需文件
+### 旧版表现层缺件
 
-`River.h` 与 `NeighborPose.cpp` 直接引用以下头文件，缺失会导致构建失败：
+下列文件由归档原型引用。它们不阻塞 R1 编译，后续按表现层任务处理。
 
 - `TownStage.h` / `TownStage.cpp` —— 三维舞台、场景加载、人物调度
 - `Chongqing.h` / `Chongqing.cpp` —— 山城社区（room16）
@@ -46,7 +46,7 @@ UE 5.9 的 C++ 生活模拟游戏：在江岸小镇靠打工谋生，管理体�
 - `PhotoStage.h` / `PhotoStage.cpp` —— 摄影布景与机位
 - `TravelerSkin.h` / `TravelerSkin.cpp` —— 主角 CPU 蒙皮
 
-### 运行时美术接入契约
+### 原型运行时美术接入契约
 
 | 路径 | 内容 |
 |---|---|
@@ -58,7 +58,7 @@ UE 5.9 的 C++ 生活模拟游戏：在江岸小镇靠打工谋生，管理体�
 ## 目录
 
 ```
-Source/JiangAn/     游戏源码（待重写）
+Source/JiangAn/     游戏源码（R1 已交付）
 Legacy/Prototype/   旧实现（只读参考）
 Config/             UE 工程配置
 Data/               12 张数据表 + schema + 校验脚本

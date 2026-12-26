@@ -565,3 +565,9 @@ python ReleaseWindows.py Wharfside --skip-cook 返回 0。脚本内依次通过�
 - 读取 JA1–JA6，校验后迁移到 JA7 的七个命名分块。旧档字段数沿用旧版读写代码和基准样例（JA3 含版本标记共 27 项，JA4 起按小票数变长）。写入经过 `.writing` 回读校验、`.tmp` 和正式档替换，保留有效备份和无法识别的主档副本。
 - `cd Tools/LogicHarness && ./build.sh` 返回 0，旧版两组回归、R1 数据表与坏表、事件与日历、六版存档往返、五态恢复和写入失败保护全部通过。`python -X utf8 Data/validate_tables.py` 返回 0。UE 5.9 的 `JiangAnEditor Win64 Development` 构建成功，无界面启动日志确认 `JiangAn loaded 12 data tables`。
 - 本批止于 R1。未改动旧原型、数据表和设计文档，未开始 R2，未进行完整游戏试玩。
+
+### 2026-12-26 · 项目分工与交接更新
+
+以 `5d2f2ee` 的 220 个文件为基线，更新入口、README、`34-分工与交接.md` 及 GPT、GLM、MiniMax 任务书。GPT 负责主程序与集成验收，MiniMax 接手独立核验和 Z2、Z6、Z7 工具。GLM 只读资料并向用户输出文档，由用户指定 GPT、Kimi 或 MiniMax 其中一位代提交。Kimi 两份任务文件及 169 个建模序号保持不变。
+
+核对仓库文件、角色引用和任务编号。首轮分配为 P1、D1、M6 及用户原定的 Kimi 区间。已列出初值、开摊费用、声望系数和存档等复核项，未裁定数值。只调整协作文档，未执行上述任务、未启动 R2，未重跑逻辑或 UE 测试。
