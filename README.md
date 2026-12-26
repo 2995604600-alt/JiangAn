@@ -31,7 +31,7 @@ UE 5.9 的 C++ 生活模拟游戏：在江岸小镇靠打工谋生，管理体�
 |---|---|
 | `Source/JiangAn/` | R1 核心层与 [R2 状态和经济](Tools/QA/R2-验收.md)已完成。R3 等待用户放行 |
 | `Legacy/Prototype/Source/JiangAn/` | 旧实现归档，**只读参考** |
-| `Content/` 资源目录 | **不在仓库中**（`.uasset` / `.jam` / `.glb` 均未纳入） |
+| 引擎本地的 `Content` 资源目录 | **不在仓库中**（`.uasset` / `.jam` / `.glb` 均未纳入） |
 | 编译 | R1 的 `JiangAnEditor Win64 Development` 构建和入口加载已通过，尚未完成完整试玩 |
 | 逻辑层验证 | **可用**：`cd Tools/LogicHarness && ./build.sh` |
 | 人物模型 | 旧模型已于 2026-12-26 清空，新模型待接入 |

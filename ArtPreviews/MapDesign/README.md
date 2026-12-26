@@ -15,7 +15,7 @@ UE 5.9 的 C++ 生活模拟游戏：在江岸小镇靠打工谋生，管理体�
 | 项目 | 状态 |
 |---|---|
 | `Source/JiangAn/` | 71 个文件，约 8200 行 |
-| `Content/` 资源目录 | **不在仓库中**（`.uasset` / `.jam` / `.glb` 均未纳入） |
+| 引擎本地的 `Content` 资源目录 | **不在仓库中**（`.uasset` / `.jam` / `.glb` 均未纳入） |
 | `ArtSource/` 美术管线 | **不在仓库中**（`*.py` 生成与校验脚本未纳入） |
 | 编译 | **无法编译**：缺 `TownStage`、`Chongqing`、`Studio`、`PhotoStage`、`TravelerSkin` 五组 `.h/.cpp` |
 | 人物模型 | 旧模型已于 2026-12-26 清空，新模型待接入 |

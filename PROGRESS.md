@@ -4,7 +4,7 @@
 
 > 本节由 2026-12-26 的仓库核对生成，只描述现状，不改变下方历史记录。
 
-**仓库性质**：本仓库是源码与设计文档快照，不含 `Content/` 资源目录、`ArtSource/` 美术管线，也不含任何 `.uasset`、`.jam`、`.glb`。下方日志中出现的 `Content/Street/*`、`ArtSource/*.py`、`../../work/*.log`、`outputs/Win64-*` 均不在本仓库内。
+**仓库性质**：本仓库是源码与设计文档快照，不含引擎本地的 `Content` 资源目录、`ArtSource/` 美术管线，也不含任何 `.uasset`、`.jam`、`.glb`。下方日志中出现的 `Content/Street/*`、`ArtSource/*.py`、`../../work/*.log`、`outputs/Win64-*` 均不在本仓库内。
 
 **当前无法编译**：`River.h` 与 `NeighborPose.cpp` 直接引用的 `TownStage.h`、`Chongqing.h` 及其 `.cpp` 不在仓库中；另缺 `Studio`、`PhotoStage`、`TravelerSkin` 三组文件。补齐这些文件前无法构建 `JiangAnEditor`。
 
@@ -17,7 +17,7 @@
 
 **仍可验证**：`FLife` 经济与生存规则、各打工小游戏的结算逻辑、存档读写与 JA1–JA6 兼容、`FUnload` 等纯逻辑自测（16 个 `Test()`）。
 
-**下一步**：等待新一批 3D 模型产出 → 按 `Content/Street/` 契约（`*.png`、`Canal.jam`、`Portrait.jmf`）接入 → 重写 `TownStage` / `Chongqing` 加载层。`Portrait.jmf` 的硬约束见 `NeighborPose.cpp`：魔数 `0x31464d4a`、必须正好 2 张脸、每张脸 3–1000000 顶点、每组 ≥200 顶点且索引严格递增、偏移量 <3。
+**当时的接入计划**（历史目录 Content/Street/ 未入库）：等待新一批 3D 模型产出 → 按当时的街区资源契约（`*.png`、`Canal.jam`、`Portrait.jmf`）接入 → 重写 `TownStage` / `Chongqing` 加载层。`Portrait.jmf` 的硬约束见 `NeighborPose.cpp`：魔数 `0x31464d4a`、必须正好 2 张脸、每张脸 3–1000000 顶点、每组 ≥200 顶点且索引严格递增、偏移量 <3。
 
 **阅读提示**：以下为 2026-12-22 起的开发日志，按时间正序追加，**最新在最底部**。12-24 及之前的条目描述的是资产清理前的状态。
 
@@ -463,7 +463,7 @@ python ReleaseWindows.py Wharfside --skip-cook 返回 0。脚本内依次通过�
 - `PreviewCommunity.py` 改为仅依赖 NumPy/Pillow 的深度缓冲预览器；`ModelPreview.py` 将 Numba 改为可选加速，人物导入不再因缺少 Numba 中断。最终生成根目录 `Community-Models.png`、`Architecture-Preview.png`，以及两岸、分岸、桥、老街、W03/W11/W12、四张全建筑审计图、车辆和宠物图。已实际查看总览、代表建筑、四张审计图及桥梯细节；对岸分岸图保留北向立面，桥八段连续，B13/H1 楼梯接平台可见。
 - 完整重建执行 ModelWorkshop → ImportResidents → ExportGlb，九位街坊按源 GLB 重新导入。`CanalModels.glb` 为 493791740 字节、281 网格、4432830 三角面；本次地图网格为 695394 三角面，北岸/对岸/江面桥梁预算分别为 333440/344040/17914。`ArtSource/SourceAssetHashes.json` 中主角和九位街坊十份源 GLB 的 SHA256 全部复核不变，服装仍由 Tailor.py 生成独立蒙皮模型。
 
-验证：`python ArtSource/VerifyCommunityArt.py` 通过，报告为 `ArtPreviews/Community-Art-Validation.json`；`python VerifyModels.py` 通过，主角 135663 三角面、全景 4432830 三角面；`python VerifyRig.py` 通过，Traveler 与 CanalModels 的六段动画均为 33 帧闭环。`ArtSource/README.md` 已更新地图来源、生成顺序、预览和校验说明。
+验证：`python ArtSource/VerifyCommunityArt.py` 通过，当时报告为 ArtPreviews/Community-Art-Validation.json（未入库，现无法从仓库核查原始结果）；`python VerifyModels.py` 通过，主角 135663 三角面、全景 4432830 三角面；`python VerifyRig.py` 通过，Traveler 与 CanalModels 的六段动画均为 33 帧闭环。`ArtSource/README.md` 已更新地图来源、生成顺序、预览和校验说明。
 
 验证范围：项目 JAM/GLB 数据检查与实际 NumPy 离屏渲染。未运行 UE 打包或玩法回归；本机未发现 Blender，未生成 `.blend`，也未完成 Blender 重导入验证。
 
@@ -542,7 +542,7 @@ python ReleaseWindows.py Wharfside --skip-cook 返回 0。脚本内依次通过�
 - `CommunityCast.py` 新增 16 位职业人物和 `37_crowd.jpg` 的 12 类、实际 13 位群演，共 29 人。每位使用独立 `refnpc_...`／`refcrowd_...` 节点名和唯一中文姓名，通过高精度身体模板、服装配色、缩放、职业配件和携带物区分；主角及 `person0.glb` 至 `person8.glb` 未覆盖。
 - 人物写入美术旁路 `ReferenceCast.jam` 与 `ReferenceCast.json`。`ExportGlb.py` 在内存中合并主 JAM 和人物旁路，把新增人物放到独立 GLB 画廊区，不改写运行时 `Content/Street/Canal.jam`，运行时仍加载 283 个模型，新增人物不会堆在出生点。
 - 多轮实际近景检查后，去除遮脸围裙、悬空领口带和重复斗笠；围裙改为沿用源衣褶的贴体着色，仅保留腰带与口袋。厨师帽改为圆润分瓣，书包改为圆角体积。托盘、书本、相机、货箱、包裹、咖啡壶、菜篮、钥匙、钓竿和雨伞按自然手部位置布置，不再扭曲源手臂或腿部。
-- `PreviewCast.py` 输出根目录 `Reference-Cast.png`、`Reference-Occupations.png`、`Reference-Crowd.png` 和 `ArtPreviews/ReferenceCast/` 的 29 张单人近景。已实际查看两张分类总览、完整压缩审阅图及多张返修近景，最终 29 人无缺员、唯一姓名标签正确，未混入旧版变形图。
+- `PreviewCast.py` 输出根目录 `Reference-Cast.png`、`Reference-Occupations.png`、`Reference-Crowd.png` 和历史输出目录 ArtPreviews/ReferenceCast/ 的 29 张单人近景（未入库，预览人数不代表当前角色总数）。已实际查看两张分类总览、完整压缩审阅图及多张返修近景，最终 29 人无缺员、唯一姓名标签正确，未混入旧版变形图。
 - `VerifyCast.py` 检查 29 个唯一角色、16＋13 分类、实际顶点、三角面、接地、GLB 元数据、运行时隔离及十份人物源 SHA256。源脚底最大约 -0.0032 厘米的浮点偏差使用 0.01 厘米容差，不是可见悬空。`VerifyModels.py` 同步把美术旁路加入 GLB 期望网格，不改运行时模型清单。
 
 最终 `CanalModels.glb` 为 1,256,132,160 字节、313 网格、13,507,939 三角面，其中新增 29 人为 8,340,801 三角面；地图仍为 1,429,702 三角面，北岸／对岸／江面桥梁分别为 515,934／870,168／43,600。面数只统计，不设硬性上限。`VerifyCommunityArt.py`、`VerifyCast.py`、`VerifyModels.py`、`VerifyRig.py` 全部通过；主角六段动画均为 33 帧闭环，源人物哈希未变。
@@ -560,7 +560,7 @@ python ReleaseWindows.py Wharfside --skip-cook 返回 0。脚本内依次通过�
 
 ### 2026-12-26 · R1 核心层
 
-- 在 `Source/JiangAn/Core/` 实现了数据表、事件总线、日历和存档。`Data/Rows.h` 定义行类型，`JiangAn.cpp` 在 UE 模块启动时加载一次，`JiangAn.Build.cs` 将表和 schema 列入运行时依赖。12 张表共 178 条，逐表符合 `Data/schema.json` 的 `expectedCount`。
+- 在 `Source/JiangAn/Core/` 实现了数据表、事件总线、日历和存档。`Source/JiangAn/Data/Rows.h` 定义行类型，`JiangAn.cpp` 在 UE 模块启动时加载一次，`JiangAn.Build.cs` 将表和 schema 列入运行时依赖。12 张表共 178 条，逐表符合 `Data/schema.json` 的 `expectedCount`。
 - 日历从第 1 天 7 点开始，按小时推进，换日回到 7 点。当前仓库没有给出季长，查询季节时由调用方传入每季天数。
 - 读取 JA1–JA6，校验后迁移到 JA7 的七个命名分块。旧档字段数沿用旧版读写代码和基准样例（JA3 含版本标记共 27 项，JA4 起按小票数变长）。写入经过 `.writing` 回读校验、`.tmp` 和正式档替换，保留有效备份和无法识别的主档副本。
 - `cd Tools/LogicHarness && ./build.sh` 返回 0，旧版两组回归、R1 数据表与坏表、事件与日历、六版存档往返、五态恢复和写入失败保护全部通过。`python -X utf8 Data/validate_tables.py` 返回 0。UE 5.9 的 `JiangAnEditor Win64 Development` 构建成功，无界面启动日志确认 `JiangAn loaded 12 data tables`。
@@ -599,3 +599,9 @@ python ReleaseWindows.py Wharfside --skip-cook 返回 0。脚本内依次通过�
 基线 `fd719ed`。`python scripts/check_docs.py` 在真实仓库返回 1：扫描 57 个 Markdown 文件，检查 361 处引用、105 个用例编号、35 条目录条目、51 处统计数，发现 29 处问题。`python Data/validate_tables.py` 返回 0。在仓库外的隔离副本注入重复编号、中间缺号、尾部缺号、无效引用、缺必填字段和价格越界共 6 处，两个工具都返回 1 并全部检出。
 
 问题清单见 [M7 核验报告](Tools/QA/M7-文档数据校验.md)：引用指向不存在的目标 23 处、总目录与实际文件名不一致 4 处、统计数冲突 2 处（结局数 4 与 6、设计文档数 32 与 37）。数值冲突只列双方位置，未裁定，未改动任何原始输入。`Data/validate_tables.py` 的三处差距只记录，未修改。隔离副本删除被本机策略拒绝，仍在系统临时目录。
+
+### 2026-12-26 · M7 复核裁定与文档修订
+
+按 [M7 复核与裁定](Tools/QA/M7-复核与裁定.md) 处理原报告第三节的 29 项，补全目录，修正路径，标明历史材料、未入库工具与计划产出。常规结局 A–F 可同时解锁，G「离开」另列。当前设计目录共 37 份，含总目录，人物共 25 位。保留旧验收范围。
+
+工作区与仅含 Git 跟踪文件的副本均通过文档和数据校验。逻辑回归通过 66 个编号，覆盖矩阵核对通过。仅修改文档。M8 由 MiniMax 另行负责，未启动 R3。
