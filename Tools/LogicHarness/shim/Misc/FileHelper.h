@@ -10,14 +10,7 @@ struct FFileHelper
         size_t Pos = P.rfind('/');
         if (Pos != std::string::npos)
         {
-            std::string Dir = P.substr(0, Pos);
-            std::string Cur;
-            for (size_t I = 0; I < Dir.size(); ++I)
-            {
-                Cur += Dir[I];
-                if (Dir[I] == '/') mkdir(Cur.c_str(), 0755);
-            }
-            mkdir(Dir.c_str(), 0755);
+            if (!IFileManager::Get().MakeDirectory(P.substr(0, Pos).c_str(), true)) return false;
         }
         std::ofstream F(P, std::ios::binary | (Append ? std::ios::app : std::ios::trunc));
         if (!F) return false;

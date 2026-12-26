@@ -1,0 +1,78 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Calendar.h"
+#include <array>
+#include <filesystem>
+#include <map>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace JiangAn
+{
+enum class EResume { Fresh, Current, Pending, Backup, Damaged };
+
+struct FSaveMeta
+{
+    int32 Day = 1, Hour = FCalendar::FirstHour, PlaySeconds = 0;
+};
+
+struct FSaveVitals
+{
+    int32 Energy = 90, Food = 75, Mood = 70;
+    // 旧档没有精力值。未初始化的精力留给状态系统，核心层不推断初始值。
+    TOptional<int32> Focus;
+    int32 EnergyCap = 100, FoodCap = 100, MoodCap = 100, FocusCap = 100;
+};
+
+struct FSaveReceipt
+{
+    int32 Day, Hour, Kind, Customer, Quantity, Amount;
+};
+
+struct FSaveFreight
+{
+    int32 Trips = 0, Total = 0, Day = 0, Hour = 0, Type = 0, Stars = 0, Paid = 0;
+};
+
+struct FSaveEconomy
+{
+    int32 Cash = 60, Skill = 0, Stall = 0, Stock = 6, Tools = 0, Price = 1;
+    int32 Sales = 0, Profit = 0, PartsPaid = 0;
+    std::vector<FSaveReceipt> Receipts;
+    FSaveFreight Freight;
+};
+
+struct FSaveRelations
+{
+    // 仅保留 JA2 起的旧档槽位，不能用作新人物的索引。
+    std::array<int32, 6> Bond{}, Visit{};
+};
+
+struct FSaveStory
+{
+    int32 Story = 0, BookStep = 0, BookHelp = 0, BookDay = 0, Recommended = 0, GroupDay = 0;
+};
+
+struct FSaveGame
+{
+    static constexpr int32 Version = 7;
+    FSaveMeta Meta;
+    FSaveVitals Vitals;
+    FSaveEconomy Economy;
+    std::map<std::string, int32> Assets, Inventory;
+    FSaveRelations Relations;
+    FSaveStory Story;
+};
+
+class FSaveSystem
+{
+public:
+    using FPath = std::filesystem::path;
+    static bool Deserialize(std::string_view Data, FSaveGame& Out);
+    static bool Load(const FPath& Path, FSaveGame& Out);
+    static bool Save(const FPath& Path, const FSaveGame& State);
+    static EResume Resume(const FPath& Path, FSaveGame& Out);
+};
+}

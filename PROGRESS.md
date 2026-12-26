@@ -557,3 +557,11 @@ python ReleaseWindows.py Wharfside --skip-cook 返回 0。脚本内依次通过�
 `Original-Source-Packs.zip` 已重建为仅含 Legacy NPC 的 13 个文件并通过 CRC 校验。环境、建筑、宠物、车辆、街道陈设及原始设计原画保留。本轮是资产清理，未运行游戏或 UE 玩法回归；依赖已删除人物资产的运行时与人物画廊需要后续重新接入模型后才能使用。
 
 > 注：部分内容可能由AI生成
+
+### 2026-12-26 · R1 核心层
+
+- 在 `Source/JiangAn/Core/` 实现了数据表、事件总线、日历和存档。`Data/Rows.h` 定义行类型，`JiangAn.cpp` 在 UE 模块启动时加载一次，`JiangAn.Build.cs` 将表和 schema 列入运行时依赖。12 张表共 178 条，逐表符合 `Data/schema.json` 的 `expectedCount`。
+- 日历从第 1 天 7 点开始，按小时推进，换日回到 7 点。当前仓库没有给出季长，查询季节时由调用方传入每季天数。
+- 读取 JA1–JA6，校验后迁移到 JA7 的七个命名分块。旧档字段数沿用旧版读写代码和基准样例（JA3 含版本标记共 27 项，JA4 起按小票数变长）。写入经过 `.writing` 回读校验、`.tmp` 和正式档替换，保留有效备份和无法识别的主档副本。
+- `cd Tools/LogicHarness && ./build.sh` 返回 0，旧版两组回归、R1 数据表与坏表、事件与日历、六版存档往返、五态恢复和写入失败保护全部通过。`python -X utf8 Data/validate_tables.py` 返回 0。UE 5.9 的 `JiangAnEditor Win64 Development` 构建成功，无界面启动日志确认 `JiangAn loaded 12 data tables`。
+- 本批止于 R1。未改动旧原型、数据表和设计文档，未开始 R2，未进行完整游戏试玩。

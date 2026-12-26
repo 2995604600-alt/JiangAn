@@ -1,0 +1,270 @@
+#include "DataTable.h"
+#include "Misc/FileHelper.h"
+#include <rapidjson/document.h>
+#include <cstring>
+
+namespace JiangAn
+{
+namespace
+{
+using FJson = rapidjson::Value;
+
+const FJson& Field(const FJson& Object, const char* Key)
+{
+    static const FJson Missing;
+    if (!Object.IsObject()) return Missing;
+    auto It = Object.FindMember(Key);
+    return It == Object.MemberEnd() ? Missing : It->value;
+}
+
+bool ReadJson(const FString& Path, rapidjson::Document& Doc, FString& Error)
+{
+    FString Content;
+    if (!FFileHelper::LoadFileToString(Content, *Path))
+    {
+        Error = TEXT("Cannot read ") + Path;
+        return false;
+    }
+    Doc.Parse<rapidjson::kParseValidateEncodingFlag>(TCHAR_TO_UTF8(*Content));
+    if (Doc.HasParseError() || !Doc.IsObject())
+    {
+        Error = TEXT("Invalid JSON object: ") + Path;
+        return false;
+    }
+    return true;
+}
+
+// schema 负责必填与范围。解码器另外验证 C++ 目标类型，避免缺失的可选字段触发 JSON 断言。
+struct FReader
+{
+    const FJson& Object;
+    bool Valid = true;
+
+    FString Str(const char* Key)
+    {
+        const auto& V = Field(Object, Key);
+        if (V.IsString() && std::strlen(V.GetString()) == V.GetStringLength())
+            return UTF8_TO_TCHAR(V.GetString());
+        if (Object.HasMember(Key)) Valid = false;
+        return {};
+    }
+
+    FName Id(const char* Key = "id")
+    {
+        const FString Value = Str(Key);
+        if (Value.IsEmpty() || Value.Len() >= NAME_SIZE)
+        {
+            Valid = false;
+            return {};
+        }
+        return FName(*Value);
+    }
+
+    int32 Int(const char* Key)
+    {
+        const auto& V = Field(Object, Key);
+        if (V.IsInt()) return V.GetInt();
+        if (Object.HasMember(Key)) Valid = false;
+        return 0;
+    }
+
+    double Number(const char* Key)
+    {
+        const auto& V = Field(Object, Key);
+        if (V.IsNumber()) return V.GetDouble();
+        if (Object.HasMember(Key)) Valid = false;
+        return 0;
+    }
+
+    TOptional<bool> Bool(const char* Key)
+    {
+        const auto& V = Field(Object, Key);
+        if (V.IsBool()) return V.GetBool();
+        if (Object.HasMember(Key)) Valid = false;
+        return {};
+    }
+};
+
+FName Decode(FReader& R, FItemRow& V)
+{
+    V = {R.Id(), R.Str("name"), R.Int("price"), R.Str("effect"), R.Str("shop"),
+         R.Str("kind"), R.Str("kindName"), R.Str("useWhen"), R.Str("slot"), R.Str("use"), R.Bool("consumable")};
+    return V.Id;
+}
+
+FName Decode(FReader& R, FFurnitureRow& V)
+{
+    V = {R.Id(), R.Str("name"), R.Int("price"), R.Str("effect"), R.Str("group")};
+    return V.Id;
+}
+
+FName Decode(FReader& R, FHouseRow& V)
+{
+    V = {R.Id(), R.Str("name"), R.Str("building"), R.Int("tier"), R.Int("x0"), R.Int("x1"),
+         R.Int("downpay"), R.Int("full"), R.Int("monthly"), R.Int("months"), R.Int("rent"), {}, R.Str("note")};
+    if (!Field(R.Object, "room").IsNull()) V.Room = R.Str("room");
+    return V.Id;
+}
+
+int32 Decode(FReader& R, FStallRow& V)
+{
+    V = {R.Int("level"), R.Str("name"), R.Int("cost"), R.Number("mult"), R.Int("upkeep")};
+    return V.Level;
+}
+
+FName Decode(FReader& R, FCarRow& V)
+{
+    V = {R.Id(), R.Str("asset"), R.Str("tier"), R.Str("name"), R.Int("price"),
+         R.Number("speedBonus"), R.Int("cargoBonus"), R.Int("maintPerDay")};
+    return V.Id;
+}
+
+FName Decode(FReader& R, FPetRow& V)
+{
+    V = {R.Id(), R.Str("asset"), R.Str("species"), R.Str("name"), R.Int("price"),
+         R.Int("foodPerDay"), R.Int("moodBonus"), R.Str("special")};
+    return V.Id;
+}
+
+FString Decode(FReader& R, FRenovationRow& V)
+{
+    V = {R.Str("level"), R.Int("cumCost"), R.Int("mood"), R.Str("unlock")};
+    return V.Level;
+}
+
+FString Decode(FReader& R, FDisplayRow& V)
+{
+    V = {R.Str("name"), R.Str("from"), R.Str("needs"), R.Int("mood")};
+    return V.Name;
+}
+
+FString Decode(FReader& R, FVisitorRow& V)
+{
+    V = {R.Str("text"), R.Str("cond"), R.Str("effect")};
+    return V.Text;
+}
+
+FName Decode(FReader& R, FCapRow& V)
+{
+    V = {R.Id("key"), R.Int("base"), R.Int("max"), R.Int("weeklyGain"), {}, {},
+         R.Str("maxAt"), R.Str("hidden"), R.Bool("grows")};
+    for (const char* Key : {"sources", "unlocks"})
+    {
+        if (!R.Object.HasMember(Key)) continue;
+        const auto& List = R.Object[Key];
+        if (!List.IsArray()) { R.Valid = false; break; }
+        for (const auto& Entry : List.GetArray())
+        {
+            if (!Entry.IsObject()) { R.Valid = false; break; }
+            FReader Part{Entry};
+            if (std::strcmp(Key, "sources") == 0)
+            {
+                V.Sources.Add(FCapSource{Part.Str("what"), Part.Str("where"), Part.Str("cost"),
+                                         Part.Int("gain"), Part.Int("perWeek"), Part.Int("cap")});
+            }
+            else V.Unlocks.Add(FCapUnlock{Part.Int("at"), Part.Str("what"), Part.Str("effect")});
+            if (!Part.Valid) R.Valid = false;
+        }
+    }
+    return V.Key;
+}
+
+FName Decode(FReader& R, FGameplayRow& V)
+{
+    V = {R.Id(), R.Str("name"), R.Str("unlock"), R.Str("loop"), R.Str("save"),
+         R.Int("recipes"), R.Int("plots"), R.Int("fish"), R.Int("herbs"), R.Int("tools")};
+    return V.Id;
+}
+
+FName Decode(FReader& R, FInteriorRow& V)
+{
+    V = {R.Id(), R.Str("name"), R.Str("building"), R.Str("size"), R.Int("displaySlots"),
+         R.Int("garden"), R.Str("type"), R.Str("func")};
+    return V.Id;
+}
+
+bool MatchesSchema(const FJson& Row, const FJson& Spec)
+{
+    if (!Row.IsObject()) return false;
+    for (const auto& Key : Spec["required"].GetArray())
+        if (!Key.IsString() || !Row.HasMember(Key)) return false;
+
+    const auto& PK = Field(Row, Spec["primaryKey"].GetString());
+    if (!PK.IsInt() && !(PK.IsString() && PK.GetStringLength())) return false;
+    for (const auto& Range : Spec["range"].GetObject())
+    {
+        const auto& Bounds = Range.value;
+        if (!Bounds.IsArray() || Bounds.Size() != 2 || !Bounds[0].IsNumber() || !Bounds[1].IsNumber())
+            return false;
+        if (!Row.HasMember(Range.name)) continue;
+        const auto& V = Row[Range.name];
+        if (!V.IsNumber() || V.GetDouble() < Bounds[0].GetDouble() || V.GetDouble() > Bounds[1].GetDouble())
+            return false;
+    }
+    return true;
+}
+
+template<class Key, class Row>
+bool LoadTable(const FString& Directory, const FJson& Schema, const char* Name,
+               TMap<Key, Row>& Out, TMap<FString, int32>& Counts, FString& Error)
+{
+    const FString TableName = UTF8_TO_TCHAR(Name);
+    rapidjson::Document Doc;
+    if (!ReadJson(Directory / (TableName + TEXT(".json")), Doc, Error)) return false;
+    const auto& Spec = Field(Schema, Name);
+    const auto& Rows = Field(Doc, "rows");
+    const auto& Expected = Field(Spec, "expectedCount");
+    if (!Expected.IsUint() || !Field(Spec, "primaryKey").IsString() || !Field(Spec, "required").IsArray() ||
+        !Field(Spec, "range").IsObject() || Field(Doc, "table") != Name || !Rows.IsArray() ||
+        Rows.Size() != Expected.GetUint() || Field(Doc, "count") != Expected)
+    {
+        Error = TableName + TEXT(": invalid schema, table name or row count");
+        return false;
+    }
+
+    for (const auto& Object : Rows.GetArray())
+    {
+        if (!MatchesSchema(Object, Spec))
+        {
+            Error = FString::Printf(TEXT("%s[%d]: schema violation"), *TableName, Out.Num());
+            return false;
+        }
+        FReader Reader{Object};
+        Row Value{};
+        const auto Id = Decode(Reader, Value);
+        if (!Reader.Valid || Out.Contains(Id))
+        {
+            Error = FString::Printf(TEXT("%s[%d]: invalid field type or duplicate key"), *TableName, Out.Num());
+            return false;
+        }
+        Out.Add(Id, MoveTemp(Value));
+    }
+    Counts.Add(TableName, Out.Num());
+    Error.Empty();
+    return true;
+}
+}
+
+TUniquePtr<const FDataTable> FDataTable::Load(const FString& Directory, FString& Error)
+{
+    rapidjson::Document Doc;
+    if (!ReadJson(Directory / TEXT("schema.json"), Doc, Error)) return nullptr;
+    const auto& Schema = Field(Doc, "tables");
+    TUniquePtr<FDataTable> Result(new FDataTable);
+    auto Read = [&](const char* Name, auto& Rows) {
+        return LoadTable(Directory, Schema, Name, Rows, Result->RowCounts, Error);
+    };
+    if (!Read("items", Result->Items) || !Read("furniture", Result->Furniture) ||
+        !Read("houses", Result->Houses) || !Read("stall", Result->Stalls) ||
+        !Read("cars", Result->Cars) || !Read("pets", Result->Pets) ||
+        !Read("renovation", Result->Renovations) || !Read("display", Result->Displays) ||
+        !Read("visitor", Result->Visitors) || !Read("caps", Result->Caps) ||
+        !Read("gameplay", Result->Gameplay) || !Read("interiors", Result->Interiors)) return nullptr;
+    if (Schema.MemberCount() != static_cast<unsigned>(Result->RowCounts.Num()))
+    {
+        Error = TEXT("Unexpected schema table");
+        return nullptr;
+    }
+    return Result;
+}
+}

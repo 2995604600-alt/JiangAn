@@ -10,7 +10,14 @@
 #include <algorithm>
 #include <fstream>
 #include <sys/stat.h>
-#include <unistd.h>
+#include <filesystem>
+#include <map>
+#include <memory>
+#include <optional>
+#ifdef _MSC_VER
+#define S_ISREG(mode) (((mode) & _S_IFMT) == _S_IFREG)
+#define S_ISDIR(mode) (((mode) & _S_IFMT) == _S_IFDIR)
+#endif
 
 template <typename T> struct TArray;
 
@@ -19,15 +26,44 @@ using int64 = long long;
 using uint8 = uint8_t;
 using int32 = int32_t;
 using uint32 = uint32_t;
+using uint64 = uint64_t;
 
 #define TEXT(x) x
+#define TCHAR_TO_UTF8(x) (x)
+#define UTF8_TO_TCHAR(x) (x)
+#define MoveTemp(x) std::move(x)
+constexpr int NAME_SIZE = 1024;
+template<class T> using TUniquePtr = std::unique_ptr<T>;
+
+template<class T>
+struct TOptional : std::optional<T>
+{
+    using std::optional<T>::optional;
+    bool IsSet() const { return this->has_value(); }
+    const T& GetValue() const { return this->value(); }
+    T Get(T Default) const { return this->value_or(Default); }
+};
+
+template<class K, class V>
+struct TMap
+{
+    std::map<K, V> Data;
+    int32 Num() const { return static_cast<int32>(Data.size()); }
+    bool Contains(const K& Key) const { return Data.count(Key) != 0; }
+    void Add(const K& Key, V Value) { Data.emplace(Key, std::move(Value)); }
+    const V* Find(const K& Key) const
+    {
+        const auto It = Data.find(Key);
+        return It == Data.end() ? nullptr : &It->second;
+    }
+};
 
 // ---------- FVector2D ----------
 struct FVector2D
 {
-    float X = 0.f, Y = 0.f;
+    double X = 0., Y = 0.;
     FVector2D() = default;
-    FVector2D(float InX, float InY) : X(InX), Y(InY) {}
+    FVector2D(double InX, double InY) : X(InX), Y(InY) {}
     FVector2D operator+(const FVector2D& R) const { return {X + R.X, Y + R.Y}; }
     FVector2D operator-(const FVector2D& R) const { return {X - R.X, Y - R.Y}; }
     FVector2D operator*(float S) const { return {X * S, Y * S}; }
@@ -127,6 +163,8 @@ struct FString
     static FString Printf(const char* Fmt, ...);
 };
 
+using FName = FString;
+
 inline FString FString::Printf(const char* Fmt, ...)
 {
     std::string Out;
@@ -214,14 +252,9 @@ struct IFileManager
     bool MakeDirectory(const char* P, bool /*Tree*/)
     {
         if (!P || !*P) return false;
-        std::string Cur;
-        for (const char* C = P; *C; ++C)
-        {
-            Cur += *C;
-            if (*C == '/') ::mkdir(Cur.c_str(), 0755);
-        }
-        ::mkdir(P, 0755);
-        return FileExists(P) || IsDirectory(P);
+        std::error_code Error;
+        std::filesystem::create_directories(P, Error);
+        return !Error && IsDirectory(P);
     }
 
     bool IsDirectory(const char* P) { struct stat St; return P && ::stat(P, &St) == 0 && S_ISDIR(St.st_mode); }
