@@ -26,6 +26,8 @@ def build(log):
     check = (DESIGN / "36-验收清单.md").read_text(encoding="utf-8")
     r1 = re.findall(r"^\| R1-(\d+) \|", check, re.M)
     require(sorted(map(int, r1)) == list(range(1, 42)), "36 的 R1 编号不完整")
+    r2 = re.findall(r"^\| R2-(\d+) \|", check, re.M)
+    require(sorted(map(int, r2)) == list(range(1, 23)), "36 的 R2 编号不完整")
     evidence = {}
     for source in sorted((ROOT / "Tools/LogicHarness").glob("test_*.cpp")):
         for line, code in enumerate(source.read_text(encoding="utf-8").splitlines(), 1):
@@ -43,6 +45,8 @@ def build(log):
     legacy = {key for key, refs in evidence.items() if all(f == "test_legacy.cpp" for f, _ in refs)}
     core = actual - legacy
     require({f"T-SAV-{n:03}" for n in range(1, 16)} <= core, "缺少存档验收")
+    require({f"T-VIT-{n:03}" for n in range(1, 10)} <= core, "缺少状态验收")
+    require({case for case in ids if PHASE[case.split("-")[1]] == "R2"} <= actual, "缺少 R2 回归")
     lines = [
         "# 用例覆盖矩阵",
         "",
@@ -51,8 +55,8 @@ def build(log):
         f"共 {len(ids)} 条。新代码通过 {len(core)} 条，仅旧原型通过 {len(legacy)} 条，"
         f"未完整覆盖 {len(ids - actual)} 条。未执行项不计入通过。",
         "",
-        "原型用例由 GPT 在对应重写批次补新断言。未完整覆盖项由 GPT 随所属系统实现，MiniMax 独立复核。"
-        "T-VIT-009 还需表现层。T-ACT-002、004 及 T-REL-004 缺明细配置，需先核定数据来源。",
+        "原型用例按 37 第一至五节单列。正式经济交易见 [R2 验收](R2-验收.md)。"
+        "T-VIT-009 已验证警戒标记，HUD 实际变色留待表现层。T-ACT-002、004 及 T-REL-004 需先核定数据来源。",
         "",
         "| 编号 | 批次 | 核对目标 | 原型 | 新代码 | 断言位置 |",
         "|---|---|---|---|---|---|",
@@ -62,8 +66,6 @@ def build(log):
         old = "通过" if any(f == "test_legacy.cpp" for f, _ in refs) else "—"
         new = "通过" if case in core else "未覆盖"
         locations = "、".join(f"[{f}:{n}](../LogicHarness/{f}#L{n})" for f, n in refs)
-        if case == "T-VIT-002" and case not in core:
-            new = "仅验初值，未验成长接口"
         phase = PHASE[case.split("-")[1]]
         lines.append(f"| {case} | {phase} | {name} | {old} | {new} | {locations or '—'} |")
     return "\n".join(lines) + "\n"

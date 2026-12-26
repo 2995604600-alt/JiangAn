@@ -13,7 +13,7 @@ enum class EGameEvent
     ItemPurchased, ItemUsed,
     HousePurchased, FurniturePlaced,
     JobFinished, StallUpgraded,
-    RelationshipChanged, StoryFlagSet
+    RelationshipChanged, StoryFlagSet, CapChanged, TrainingElapsed
 };
 
 struct FEventPayload

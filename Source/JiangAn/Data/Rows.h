@@ -13,6 +13,21 @@ struct FGameRules
     int32 LowEnergyThreshold;
     double LowEnergyMultiplier;
     int32 DailyCommission, StallFee, StarterTools, StarterParts;
+    int32 LowFocusThreshold, LowMoodThreshold;
+    double WarningRatio;
+    int32 HungerThreshold;
+    double HungryRecovery, LowMoodCommission;
+    int32 PhysicalThreshold, SickAfterDays, SickDays;
+    double SickMultiplier;
+    int32 WorkHoursBase, WorkHoursTrained, WorkHoursMax, OverworkEnergy, OverworkMood;
+    double OverworkMultiplier;
+    int32 ReputationCap, DecayDays, CommissionReputation;
+    int32 OpenSkill, CanopySkill, CabinetSkill, DoubleStallSkill;
+    double SupplyRate;
+    int32 BasicMeal, RegularMeal, PremiumMeal;
+    int32 InnPrice, MonthlyRent, Utilities, RentDays;
+    int32 ContractSkill, ContractPay, ContractFine;
+    int32 InvestmentSkill, InvestmentCost, Dividend;
 };
 
 // JSON 字段原样保留。效果和条件为策划文本，核心层不解析玩法。

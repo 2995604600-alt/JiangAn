@@ -71,6 +71,13 @@ bool TestTables(const char* Directory)
     std::ofstream(Config, std::ios::binary) << BadRules;
     REQUIRE(!FDataTable::Load("Invalid", Error) && Error.Contains("rules.json"));
     std::ofstream(Config, std::ios::binary) << GoodRules;
+    const fs::path Caps = "Invalid/caps.json";
+    auto BrokenCaps = Read(Caps);
+    const auto GoodCaps = BrokenCaps;
+    BrokenCaps.replace(BrokenCaps.find("晨练"), std::string("晨练").size(), "健身");
+    std::ofstream(Caps, std::ios::binary) << BrokenCaps;
+    REQUIRE(!FDataTable::Load("Invalid", Error) && Error.Contains("caps.json"));
+    std::ofstream(Caps, std::ios::binary) << GoodCaps;
     const fs::path Items = "Invalid/items.json";
     const auto Original = Read(Items);
     auto Duplicate = Original;
@@ -154,7 +161,7 @@ bool TestMigration()
         REQUIRE(State.Story.BookHelp == Reference.BookHelp && State.Economy.Freight.Total == Reference.Freight.Total);
         REQUIRE(FSaveSystem::Save("migrated.dat", State));
         const auto Bytes = Read("migrated.dat");
-        REQUIRE(Bytes.find("JA8,Meta,") == 0);
+        REQUIRE(Bytes.find("JA9,Meta,") == 0);
         FSaveGame Check;
         REQUIRE(FSaveSystem::Load("migrated.dat", Check) && FSaveSystem::Save("again.dat", Check));
         CASE("T-SAV-013", Read("again.dat") == Bytes);
@@ -219,7 +226,14 @@ bool TestSaveVersions()
     REQUIRE(FSaveSystem::Save("new.dat", S) && FSaveSystem::Load("new.dat", Check));
     REQUIRE(Check.Meta.Playthrough == 2 && Check.Economy.Skill == 10 && Check.Economy.Stall == 4);
     const auto Bytes = Read("new.dat");
-    REQUIRE(Bytes.find("JA8,Meta,1,7,123,2,") == 0);
+    REQUIRE(Bytes.find("JA9,Meta,1,7,123,2,") == 0);
+    auto Previous = Bytes.substr(0, Bytes.find(",Progress,"));
+    REQUIRE(!FSaveSystem::Deserialize(Previous, Check));
+    Previous[2] = '8';
+    REQUIRE(FSaveSystem::Deserialize(Previous, Check) && Check.Meta.Playthrough == 2 &&
+            Check.Economy.Skill == 10 && Check.Economy.Stall == 4 && !Check.Progress.SettledDay);
+    REQUIRE(FSaveSystem::Save("migrated8.dat", Check) && Read("migrated8.dat") == Bytes);
+    REQUIRE(!FSaveSystem::Deserialize(Bytes.substr(0, Bytes.size() - 2), Check) && Check.Economy.Skill == 10);
     for (const auto& Bad : {"11,4", "10,5", "10,-1"})
     {
         auto Broken = Bytes;
@@ -295,7 +309,7 @@ bool TestCore(const char* DataDir)
     std::puts("EventBus/Calendar: PASS");
     REQUIRE(TestMigration());
     REQUIRE(TestSaveVersions());
-    std::puts("JA1-JA7 -> JA8: PASS");
+    std::puts("JA1-JA8 -> JA9: PASS");
     REQUIRE(TestRecovery());
     std::puts("Save recovery: PASS");
     return true;

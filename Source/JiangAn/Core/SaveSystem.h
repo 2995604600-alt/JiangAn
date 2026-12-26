@@ -56,9 +56,20 @@ struct FSaveStory
     int32 Story = 0, BookStep = 0, BookHelp = 0, BookDay = 0, Recommended = 0, GroupDay = 0;
 };
 
+// JA9。训练按自然周清零，心情来源按整个周目计数。
+struct FSaveProgress
+{
+    int32 EnergyGain = 0, FocusGain = 0, HalfHour = 0;
+    std::array<int32, 4> Training{}; // 健身、晨练、读书、读完
+    std::array<int32, 5> MoodAwards{}; // 摆放、场景、装修、交情、支线
+    int32 TiredDays = 0, SickDays = 0, WorkHours = 0, Overworked = 0;
+    std::array<int32, 2> Reputation{}, LastContact{}; // 北岸、对岸
+    int32 SettledDay = 0, StallFunds = 0, ContractWeek = 0, Invested = 0, RentUntil = 0;
+};
+
 struct FSaveGame
 {
-    static constexpr int32 Version = 8;
+    static constexpr int32 Version = 9;
     FSaveGame();
     FSaveMeta Meta;
     FSaveVitals Vitals;
@@ -66,6 +77,7 @@ struct FSaveGame
     std::map<std::string, int32> Assets, Inventory;
     FSaveRelations Relations;
     FSaveStory Story;
+    FSaveProgress Progress;
 };
 
 class FSaveSystem

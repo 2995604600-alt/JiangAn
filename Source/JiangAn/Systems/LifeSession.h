@@ -1,0 +1,29 @@
+#pragma once
+
+#include "EconomySystem.h"
+#include "VitalsSystem.h"
+
+namespace JiangAn
+{
+// 一局共用一份已校验的存档。日历事件先更新日期和状态，再更新经济。
+// 事件总线与订阅者同生命周期，重载时从读出的完整存档构造新会话。
+class FLifeSession
+{
+public:
+    explicit FLifeSession(FSaveGame Save = {});
+    FLifeSession(const FLifeSession&) = delete;
+    FLifeSession& operator=(const FLifeSession&) = delete;
+    bool NextDay();
+    bool Tick();
+    const FSaveGame& Snapshot() const { return State; }
+
+private:
+    FSaveGame State;
+    FCalendar Clock;
+
+public:
+    FEventBus Events;
+    FVitalsSystem Vitals;
+    FEconomySystem Economy;
+};
+}

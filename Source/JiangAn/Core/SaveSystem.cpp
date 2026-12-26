@@ -109,6 +109,16 @@ bool ReadLegacy(FSaveReader& Input, int32 Version, FSaveGame& S)
     return V.Energy <= 100 && V.Mood <= 100;
 }
 
+bool ReadProgress(FSaveReader& Input, FSaveProgress& P)
+{
+    if (Input.Take() != "Progress" || !Input.Fields(P.EnergyGain, P.FocusGain, P.HalfHour)) return false;
+    for (auto& Count : P.Training) if (!Input.Read(Count)) return false;
+    for (auto& Count : P.MoodAwards) if (!Input.Read(Count)) return false;
+    return Input.Fields(P.TiredDays, P.SickDays, P.WorkHours, P.Overworked,
+        P.Reputation[0], P.LastContact[0], P.Reputation[1], P.LastContact[1],
+        P.SettledDay, P.StallFunds, P.ContractWeek, P.Invested, P.RentUntil);
+}
+
 bool ReadBlocks(FSaveReader& Input, int32 Version, FSaveGame& S)
 {
     auto& E = S.Economy;
@@ -127,7 +137,8 @@ bool ReadBlocks(FSaveReader& Input, int32 Version, FSaveGame& S)
         Input.Take() == "Inventory" && Input.Entries(S.Inventory) &&
         Input.Take() == "Relations" && ReadRelations(Input, S.Relations) &&
         Input.Take() == "Story" &&
-        Input.Fields(B.Story, B.BookStep, B.BookHelp, B.BookDay, B.Recommended, B.GroupDay);
+        Input.Fields(B.Story, B.BookStep, B.BookHelp, B.BookDay, B.Recommended, B.GroupDay) &&
+        (Version < 9 || ReadProgress(Input, S.Progress));
 }
 
 std::string Serialize(const FSaveGame& S)
@@ -163,6 +174,14 @@ std::string Serialize(const FSaveGame& S)
     for (size_t I = 0; I < S.Relations.Bond.size(); ++I) Fields(S.Relations.Bond[I], S.Relations.Visit[I]);
     Data += ",Story";
     Fields(B.Story, B.BookStep, B.BookHelp, B.BookDay, B.Recommended, B.GroupDay);
+    const auto& P = S.Progress;
+    Data += ",Progress";
+    Fields(P.EnergyGain, P.FocusGain, P.HalfHour);
+    for (auto Count : P.Training) Fields(Count);
+    for (auto Count : P.MoodAwards) Fields(Count);
+    Fields(P.TiredDays, P.SickDays, P.WorkHours, P.Overworked,
+           P.Reputation[0], P.LastContact[0], P.Reputation[1], P.LastContact[1],
+           P.SettledDay, P.StallFunds, P.ContractWeek, P.Invested, P.RentUntil);
     return Data;
 }
 
@@ -222,6 +241,32 @@ bool ValidEntries(const FEntries& Values)
     return true;
 }
 
+bool ValidProgress(const FSaveGame& S)
+{
+    const auto& P = S.Progress;
+    const auto& Tables = FDataTable::Get();
+    const auto& R = Tables.Rules();
+    const auto& Energy = *Tables.FindCap(TEXT("stamina"));
+    const auto& Focus = *Tables.FindCap(TEXT("focus"));
+    const auto& Mood = *Tables.FindCap(TEXT("mood"));
+    if (!InRange(P.HalfHour, 0, 1) || (S.Meta.Hour == FCalendar::LastHour && P.HalfHour) ||
+        !InRange(P.EnergyGain, 0, Energy.WeeklyGain) || !InRange(P.FocusGain, 0, Focus.WeeklyGain) ||
+        P.EnergyGain > S.Vitals.EnergyCap - Energy.Base || P.FocusGain > S.Vitals.FocusCap - Focus.Base)
+        return false;
+    for (int32 I = 0; I < 4; ++I)
+        if (!InRange(P.Training[I], 0, (I < 2 ? Energy : Focus).Sources[I % 2].PerWeek)) return false;
+    for (int32 I = 0; I < 5; ++I)
+        if (!InRange(P.MoodAwards[I], 0, Mood.Sources[I].Cap)) return false;
+    for (int32 I = 0; I < 2; ++I)
+        if (!InRange(P.Reputation[I], 0, R.ReputationCap) || !InRange(P.LastContact[I], 0, S.Meta.Day))
+            return false;
+    return InRange(P.TiredDays, 0, R.SickAfterDays - 1) && InRange(P.SickDays, 0, R.SickDays) &&
+           InRange(P.WorkHours, 0, FCalendar::LastHour - FCalendar::FirstHour) && InRange(P.Overworked, 0, 1) &&
+           InRange(P.SettledDay, 0, S.Meta.Day) && InRange(P.StallFunds, 0, S.Economy.Stall ? S.Economy.Cash : 0) &&
+           InRange(P.ContractWeek, 0, FCalendar::Week(S.Meta.Day)) && InRange(P.Invested, 0, 1) &&
+           (!P.Invested || S.Meta.Playthrough == 2) && InRange(P.RentUntil, 0, S.Meta.Day + R.RentDays - 1);
+}
+
 bool Validate(const FSaveGame& S)
 {
     const auto& V = S.Vitals;
@@ -250,7 +295,7 @@ bool Validate(const FSaveGame& S)
         !InRange(B.Recommended, 0, 63) || (B.BookHelp >> ((B.BookStep + 1) / 3)) ||
         (B.BookStep < 9 && (B.BookDay || B.GroupDay)) || (!B.BookDay && B.Recommended) ||
         (!E.Stall && (E.PartsPaid || B.GroupDay))) return false;
-    return ValidReceipts(S) && ValidFreight(S) && ValidEntries(S.Assets) && ValidEntries(S.Inventory);
+    return ValidProgress(S) && ValidReceipts(S) && ValidFreight(S) && ValidEntries(S.Assets) && ValidEntries(S.Inventory);
 }
 
 // 所有中间文件与主档同目录。rename 替换目标前绝不删除旧档。

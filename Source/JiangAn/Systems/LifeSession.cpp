@@ -1,0 +1,37 @@
+#include "LifeSession.h"
+
+namespace JiangAn
+{
+FLifeSession::FLifeSession(FSaveGame Save) : State(std::move(Save)), Vitals(State, Events), Economy(State, Events)
+{
+    Clock.Restore(State.Meta.Day, State.Meta.Hour);
+    Events.Subscribe(EGameEvent::DayChanged, [this](const FEventPayload& Event) {
+        Vitals.OnDay(Event.Day);
+        Economy.OnDay(Event.Day);
+    });
+    Events.Subscribe(EGameEvent::HourChanged, [this](const FEventPayload& Event) {
+        Vitals.OnHour(Event.Hour);
+    });
+    Events.Subscribe(EGameEvent::TrainingElapsed, [this](const FEventPayload& Event) {
+        const int32 HalfHours = State.Progress.HalfHour + Event.Value;
+        State.Progress.HalfHour = HalfHours % 2;
+        for (int32 I = 0; I < HalfHours / 2; ++I) Tick();
+    });
+}
+
+bool FLifeSession::NextDay()
+{
+    if (Clock.Day() == FCalendar::LastDay) return false;
+    // 休息日也要结算维护费和分红。现金不足时保留当天，允许补交工单。
+    if (State.Progress.SettledDay != Clock.Day() && (State.Economy.Stall || State.Progress.Invested) &&
+        !Economy.Settle({})) return false;
+    return Clock.NextDay(Events);
+}
+
+bool FLifeSession::Tick()
+{
+    if (Clock.Hour() == FCalendar::LastHour) return NextDay();
+    if (Clock.Hour() + 1 == FCalendar::LastHour && State.Progress.HalfHour) return false;
+    return Clock.Tick(Events);
+}
+}

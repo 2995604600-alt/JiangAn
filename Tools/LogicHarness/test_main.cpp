@@ -5,6 +5,7 @@
 
 bool TestCore(const char* DataDir);
 bool TestLegacyCases();
+bool TestR2(const char* Report);
 
 int main(int argc, char** argv)
 {
@@ -14,8 +15,8 @@ int main(int argc, char** argv)
     printf("Test():        %s\n", SaveOK ? "PASS" : "FAIL");
     bool RecoveryOK = FLife::RecoveryTest();
     printf("RecoveryTest():%s\n", RecoveryOK ? "PASS" : "FAIL");
-    bool CoreOK = argc == 2 && TestCore(argv[1]);
-    const bool Passed = SaveOK && RecoveryOK && CoreOK && TestLegacyCases();
+    bool CoreOK = argc == 3 && TestCore(argv[1]);
+    const bool Passed = SaveOK && RecoveryOK && CoreOK && TestLegacyCases() && TestR2(argv[2]);
     if (Passed)
     {
         for (const auto& Id : PassedCases) printf("PASS %s\n", Id.c_str());

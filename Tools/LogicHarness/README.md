@@ -1,6 +1,6 @@
 # 逻辑层验证替身
 
-同一次构建运行旧版 `FLife` 回归和 R1 核心层测试。测试在独立临时目录读写存档，不使用项目的 `Saved/`。
+同一次构建运行旧版 `FLife` 回归、R1 核心层、R2 状态与经济测试及 90 天模拟。存档在独立临时目录读写。指定 `R2_REPORT` 绝对路径可保留每日流水。
 
 ## 原理
 
@@ -32,8 +32,10 @@ RecoveryTest():PASS
  ...各表条数...
 DataTable:     PASS
 EventBus/Calendar: PASS
-JA1-JA7 -> JA8: PASS
+JA1-JA8 -> JA9: PASS
 Save recovery: PASS
+R2 growth, recovery, transactions, migration: PASS
+...各路线实测摘要...
 PASS T-ECO-001
 ...其余已执行的编号...
 
@@ -50,6 +52,8 @@ PASS T-ECO-001
 | `FLife::RecoveryTest()` | 存档写入流程、五态恢复 |
 | `test_core.cpp` | 12 张表的读取、错误输入、事件订阅与取消、换日与季节、各版存档往返、坏档与写入失败 |
 | `test_legacy.cpp` | 单独标识旧原型的 41 条行为断言 |
+| `test_r2.cpp` | 周成长、警戒、恢复、开摊、结算、升级、过劳、合同、分红与存档续玩 |
+| `test_simulation.cpp` | 保守、标准、扩张及两个对照情景，详见 [R2 验收](../QA/R2-验收.md) |
 
 **不覆盖**：渲染、输入、3D 场景、音频。那些要等补齐缺失文件后在 UE 里验。
 
@@ -60,8 +64,8 @@ PASS T-ECO-001
 ```bash
 set -eo pipefail
 mkdir -p Saved
-(cd Tools/LogicHarness && ./build.sh) | tee Saved/P1-harness.log
-python -X utf8 Tools/QA/check_coverage.py Saved/P1-harness.log
+(cd Tools/LogicHarness && R2_REPORT="$PWD/../../Saved/R2-daily.csv" ./build.sh) | tee Saved/R2-harness.log
+python -X utf8 Tools/QA/check_coverage.py Saved/R2-harness.log
 ```
 
 新增用例或断言位置改变时，核实差异后给最后一条命令加 `--write` 更新报告。脚本会拒绝重复编号、缺失的执行结果和未成功结束的日志。

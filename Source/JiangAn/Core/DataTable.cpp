@@ -2,6 +2,7 @@
 #include "Misc/FileHelper.h"
 #include <rapidjson/document.h>
 #include <cstring>
+#include <initializer_list>
 
 namespace JiangAn
 {
@@ -94,11 +95,36 @@ bool DecodeRules(const FJson& Object, const FStallRow* First, FGameRules& Rules)
              R.Int("initialMood"), R.Int("initialFood"), R.Int("daysPerSeason"),
              R.Int("skillCap"), R.Int("secondSkillCap"), R.Number("skillRate"),
              R.Number("reputationRate"), R.Int("lowEnergyThreshold"), R.Number("lowEnergyMultiplier"),
-             R.Int("dailyCommission"), R.Int("stallFee"), R.Int("starterTools"), R.Int("starterParts")};
+             R.Int("dailyCommission"), R.Int("stallFee"), R.Int("starterTools"), R.Int("starterParts"),
+             R.Int("lowFocusThreshold"), R.Int("lowMoodThreshold"), R.Number("warningRatio"),
+             R.Int("hungerThreshold"), R.Number("hungryRecovery"), R.Number("lowMoodCommission"),
+             R.Int("physicalThreshold"), R.Int("sickAfterDays"), R.Int("sickDays"), R.Number("sickMultiplier"),
+             R.Int("workHoursBase"), R.Int("workHoursTrained"), R.Int("workHoursMax"),
+             R.Int("overworkEnergy"), R.Int("overworkMood"), R.Number("overworkMultiplier"),
+             R.Int("reputationCap"), R.Int("decayDays"), R.Int("commissionReputation"),
+             R.Int("openSkill"), R.Int("canopySkill"), R.Int("cabinetSkill"), R.Int("doubleStallSkill"),
+             R.Number("supplyRate"),
+             R.Int("basicMeal"), R.Int("regularMeal"), R.Int("premiumMeal"),
+             R.Int("innPrice"), R.Int("monthlyRent"), R.Int("utilities"), R.Int("rentDays"),
+             R.Int("contractSkill"), R.Int("contractPay"), R.Int("contractFine"),
+             R.Int("investmentSkill"), R.Int("investmentCost"), R.Int("dividend")};
+    for (double Rate : {Rules.WarningRatio, Rules.HungryRecovery, Rules.LowMoodCommission, Rules.SupplyRate,
+                        Rules.SickMultiplier, Rules.OverworkMultiplier})
+        if (!(Rate > 0 && Rate <= 1)) return false;
+    for (int32 Value : {Rules.SickAfterDays, Rules.SickDays, Rules.WorkHoursBase, Rules.WorkHoursTrained,
+                        Rules.WorkHoursMax, Rules.OverworkEnergy,
+                        Rules.OverworkMood, Rules.ReputationCap, Rules.DecayDays, Rules.CommissionReputation,
+                        Rules.OpenSkill, Rules.CanopySkill, Rules.CabinetSkill, Rules.DoubleStallSkill,
+                        Rules.BasicMeal, Rules.RegularMeal, Rules.PremiumMeal, Rules.InnPrice, Rules.MonthlyRent,
+                        Rules.Utilities, Rules.RentDays, Rules.ContractSkill, Rules.ContractPay, Rules.ContractFine,
+                        Rules.InvestmentSkill, Rules.InvestmentCost, Rules.Dividend})
+        if (Value <= 0 || Value > 1000000) return false;
     for (int32 Value : {Rules.InitialEnergy, Rules.InitialFocus, Rules.InitialMood, Rules.InitialFood,
-                        Rules.LowEnergyThreshold})
+                        Rules.LowEnergyThreshold, Rules.LowFocusThreshold, Rules.LowMoodThreshold,
+                        Rules.HungerThreshold, Rules.PhysicalThreshold})
         if (Value < 0 || Value > 100) return false;
-    return R.Valid && Rules.InitialCash >= 0 && Rules.InitialCash <= 1000000000 &&
+    return R.Valid && Rules.WorkHoursBase <= Rules.WorkHoursTrained && Rules.WorkHoursTrained <= Rules.WorkHoursMax &&
+           Rules.InitialCash >= 0 && Rules.InitialCash <= 1000000000 &&
            Rules.DaysPerSeason > 0 && Rules.SkillCap >= 5 && Rules.SecondSkillCap >= Rules.SkillCap &&
            Rules.SkillRate > 0 && Rules.ReputationRate > 0 &&
            Rules.LowEnergyMultiplier > 0 && Rules.LowEnergyMultiplier <= 1 && Rules.DailyCommission >= 0 &&
@@ -289,11 +315,46 @@ TUniquePtr<const FDataTable> FDataTable::Load(const FString& Directory, FString&
     rapidjson::Document Rules;
     if (!ReadJson(Directory / TEXT("rules.json"), Rules, Error)) return nullptr;
     for (int32 Level = 1; Level <= Result->Stalls.Num(); ++Level)
-        if (!Result->FindStall(Level))
+    {
+        const auto* Row = Result->FindStall(Level);
+        if (!Row || Row->Cost <= 0 || Row->Multiplier <= 0 || Row->Upkeep < 0)
         {
-            Error = TEXT("stall.json: expected consecutive levels starting at 1");
+            Error = TEXT("stall.json: invalid price, multiplier, upkeep or level");
             return nullptr;
         }
+    }
+    for (const auto* Key : {TEXT("stamina"), TEXT("focus"), TEXT("mood"), TEXT("hunger")})
+    {
+        const auto* Cap = Result->FindCap(Key);
+        if (!Cap || Cap->Base != 100 || Cap->Max < Cap->Base || Cap->Max > 150 || Cap->WeeklyGain < 0)
+        {
+            Error = TEXT("caps.json: invalid stat or growth limits");
+            return nullptr;
+        }
+    }
+    // JA9 按固定槽位保存来源次数。顺序变化时拒绝加载，以免串用额度。
+    const auto CheckSources = [&](FName Key, std::initializer_list<FString> Names, int32 Max, int32 Weekly) {
+        const auto& Cap = *Result->FindCap(Key);
+        if (Cap.Max != Max || Cap.WeeklyGain != Weekly || Cap.Sources.Num() != static_cast<int32>(Names.size()))
+            return false;
+        int32 Index = 0;
+        for (const auto& Name : Names)
+        {
+            const auto& Source = Cap.Sources[Index++];
+            if (!(Source.What == Name) || Source.Gain <= 0 || (Weekly ? Source.PerWeek : Source.Cap) <= 0)
+                return false;
+        }
+        return true;
+    };
+    if (!CheckSources(TEXT("stamina"), {TEXT("健身"), TEXT("晨练")}, 150, 6) ||
+        !CheckSources(TEXT("focus"), {TEXT("读书"), TEXT("读完一本书")}, 150, 4) ||
+        !CheckSources(TEXT("mood"), {TEXT("收藏摆放"), TEXT("特殊场景"), TEXT("定制装修"),
+                                     TEXT("交情达到5"), TEXT("隐藏支线")}, 150, 0) ||
+        !CheckSources(TEXT("hunger"), {}, 100, 0) || Result->FindCap(TEXT("hunger"))->Grows.Get(true))
+    {
+        Error = TEXT("caps.json: invalid growth sources or limits");
+        return nullptr;
+    }
     if (!DecodeRules(Rules, Result->FindStall(1), Result->GameRules))
     {
         Error = TEXT("rules.json: invalid settings or opening costs do not match stall level 1");
