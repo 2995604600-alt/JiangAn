@@ -13,10 +13,18 @@ FLifeSession::FLifeSession(FSaveGame Save) : State(std::move(Save)), Vitals(Stat
         Vitals.OnHour(Event.Hour);
     });
     Events.Subscribe(EGameEvent::TrainingElapsed, [this](const FEventPayload& Event) {
-        const int32 HalfHours = State.Progress.HalfHour + Event.Value;
-        State.Progress.HalfHour = HalfHours % 2;
-        for (int32 I = 0; I < HalfHours / 2; ++I) Tick();
+        AdvanceHalfHours(Event.Value);
     });
+}
+
+bool FLifeSession::AdvanceHalfHours(int32 Count)
+{
+    const int32 Remaining = (FCalendar::LastHour - Clock.Hour()) * 2 - State.Progress.HalfHour;
+    if (Count <= 0 || Count > Remaining) return false;
+    const int32 HalfHours = State.Progress.HalfHour + Count;
+    State.Progress.HalfHour = HalfHours % 2;
+    for (int32 I = 0; I < HalfHours / 2; ++I) Tick();
+    return true;
 }
 
 bool FLifeSession::NextDay()

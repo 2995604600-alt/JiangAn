@@ -20,21 +20,16 @@ UE 5.9 的 C++ 生活模拟游戏：在江岸小镇靠打工谋生，管理体�
 ## 技术栈
 
 - Unreal Engine 5.9.0，纯 C++ 单模块 `JiangAn`，无蓝图
-- 全程序化生成：地图用 `/Engine/Maps/Entry`，GameMode 为 `/Script/JiangAn.RiverMode`，场景由 `ProceduralMeshComponent` 在运行时构建，UI 为 `AHUD::DrawHUD` 手绘 Canvas
+- 全程序化生成：地图用 `/Engine/Maps/Entry`，GameMode 为 `/Script/JiangAn.RiverMode`，街区通过引擎内置网格在运行时搭建，UI 为 `AHUD::DrawHUD` 手绘 Canvas
 - 插件：`ProceduralMeshComponent`
 
-## 当前状态（2026-12-26）
+## 当前状态 · 滨江步道试玩
 
-本仓库是**源码与设计文档快照**，不是可运行的完整工程：
+首个可玩目标使用引擎自带几何体和临时角色。沿街有货栈、陈伯、兰姨面馆、滨江公园和江湾旅社。运行方法见下文与[试玩说明](试玩说明.md)。完整两岸地图、正式角色、房产和家居尚未接入，R3 暂停。
 
-| 项目 | 状态 |
-|---|---|
-| `Source/JiangAn/` | R1 核心层与 [R2 状态和经济](Tools/QA/R2-验收.md)已完成。R3 等待用户放行 |
-| `Legacy/Prototype/Source/JiangAn/` | 旧实现归档，**只读参考** |
-| 引擎本地的 `Content` 资源目录 | **不在仓库中**（`.uasset` / `.jam` / `.glb` 均未纳入） |
-| 编译 | R1 的 `JiangAnEditor Win64 Development` 构建和入口加载已通过，尚未完成完整试玩 |
-| 逻辑层验证 | **可用**：`cd Tools/LogicHarness && ./build.sh` |
-| 人物模型 | 旧模型已于 2026-12-26 清空，新模型待接入 |
+- 工作、状态、时间和结算接入 [R2](Tools/QA/R2-验收.md)。角色为初到江岸的新客。当前仅接一份码头班和陈伯的基本好感，未实现完整多轴关系。
+- `Legacy/Prototype/` 保留只读。下列旧资源契约仅用于追溯，当前街区没有使用旧地图，也不要求导入外置模型。
+- 逻辑回归在 `Tools/LogicHarness` 执行 `./build.sh`。开发包加 `-JiangAnSmoke` 会使用独立测试档自动走查并退出，日志应有 `QUAY SMOKE PASS`。该走查不覆盖真实键鼠操作。
 
 ### 旧版表现层缺件
 
@@ -58,7 +53,7 @@ UE 5.9 的 C++ 生活模拟游戏：在江岸小镇靠打工谋生，管理体�
 ## 目录
 
 ```
-Source/JiangAn/     游戏源码（R1 已交付）
+Source/JiangAn/     游戏源码与街区入口
 Legacy/Prototype/   旧实现（只读参考）
 Config/             UE 工程配置
 Data/               12 张数据表 + schema + 校验脚本
@@ -75,16 +70,21 @@ Play.cmd            用本机 UE 5.9 编辑器启动游戏
 | 文档 | 用途 |
 |---|---|
 | `PROGRESS.md` | 开发日志，正文按时间正序、最新在最底部 |
-| `试玩说明.md` | 完整玩法手册 |
+| `试玩说明.md` | 当前控制与旧版手册 |
 | `ArtPreviews/MapDesign/地图需求设计文档初版.md` | 地图布局、摆放表、交通、分期 |
 | `ArtPreviews/MapDesign/原画清单.md` | 50 张原画逐张说明与建模要点 |
 
 ## 运行
 
-需要本机安装 UE 5.9（`Play.cmd` 中写死 `D:\ue\UE_5.9`，按实际路径修改）：
+Win64 试玩包解压后双击 Windows 目录中的 JiangAn.exe，保留同级目录。开发环境可设置 UE_ROOT 指向 UE 5.9 安装根目录，默认使用 D 盘安装。用 JiangAnEditor Win64 Development 编译后运行 `Play.cmd`。首次进入可能需要编译着色器。
 
-```
-Play.cmd
-```
+街区使用各版本自身的 `Saved/SaveGames/Quay.ja9`，F5 保存，F9 读取，确认过夜后自动保存。开始新游戏不会自动读档，继续游玩请先按 F9。
 
-首次进入需要等待编译着色器。游戏进度保存在 `Saved/JiangAn.dat`，社区状态在 `Saved/Chongqing.dat`。
+在项目根目录用 PowerShell 重建本地试玩包。先设置 `UE_ROOT` 为引擎安装目录，保留引擎编辑器资源的烘焙依赖，避免 Landmass 的资源缺失。重新打包会覆盖暂存区，试玩请使用解压出的独立目录。
+
+```powershell
+$project = (Resolve-Path JiangAn.uproject).Path
+& "$env:UE_ROOT/Engine/Build/BatchFiles/Build.bat" JiangAnEditor Win64 Development "-Project=$project" -WaitMutex -NoHotReloadFromIDE
+if ($LASTEXITCODE -ne 0) { throw "编辑器构建失败" }
+& "$env:UE_ROOT/Engine/Build/BatchFiles/RunUAT.bat" BuildCookRun "-project=$project" -nop4 -unattended -nocompileeditor -platform=Win64 -clientconfig=Development -build -cook -stage -pak -package -map=/Engine/Maps/Entry
+```

@@ -15,6 +15,7 @@ public:
     FLifeSession& operator=(const FLifeSession&) = delete;
     bool NextDay();
     bool Tick();
+    bool AdvanceHalfHours(int32 Count);
     const FSaveGame& Snapshot() const { return State; }
 
 private:
