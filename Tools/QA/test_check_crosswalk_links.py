@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -195,7 +196,7 @@ NORTH_TIERS = {
 FAR_TIERS = {
     0: {"plat": (-5000, -4880), "bay": (-4880, -4700), "ret": (-4100, -3900),
         "road": (-4700, -4100), "side": "S"},
-    1: {"plat": (-6020, -5900), "bay": (-6200, -6020), "ret": (-7000, -6800),
+    1: {"plat": (-6020, -5900), "bay": (-6200, -6020), "ret": (-7100, -6800),
         "road": (-6800, -6200), "side": "N"},
 }
 
@@ -318,7 +319,7 @@ def fixture():
 
     f_stops = []
     f_rows = []
-    st9_cross = rect(-3300, -3000, -4700, -4100)
+    st9_cross = rect(-3190, -2890, -4700, -4100)
     for sid, name, cx, tier, term, ov in (
         ("ST9", "码头站", -3400, 0, True, st9_cross),
         ("ST10", "茶坊站", -1400, 0, False, None),
@@ -334,8 +335,8 @@ def fixture():
         f_stops.append(rec)
         f_rows.append(row)
     far["stops"] = f_stops
-    far["crossings"] = [{"id": "X3", "name": "步行街口斑马线",
-                         "x0": -2600, "x1": -2300, "y0": -4700, "y1": -4100}]
+    far["crossings"] = []
+    far["crossingAliases"] = {"X3": "ST9.cross"}
     far["street"] = {
         "id": "W01", "name": "阶梯步行街",
         "x0": -2600, "x1": -1800, "y0": -5600, "y1": -5200,
@@ -349,7 +350,7 @@ def fixture():
     }
     far["buildings"] = [{"id": "D01", "name": "楼", "x0": 400, "x1": 800,
                          "y0": -5600, "y1": -5200}]
-    far["trikeBays"] = [{"id": "W1", "name": "三轮车位", "x0": 1300, "x1": 1500,
+    far["trikeBays"] = [{"id": "W1", "name": "三轮车位", "x0": 1550, "x1": 1750,
                          "y0": -4100, "y1": -3900}]
     far["vanBays"] = []
     far["stopOrder"] = ["ST9", "ST10", "ST17", "ST15", "ST11", "ST12",
@@ -385,6 +386,21 @@ def fixture():
         "southApproach": {"y0": -7500, "y1": -6000},
     }
     d["crossLine"] = {"stops": ["ST4", "ST10", "ST9"]}
+    d["trees"], far["trees"] = [], []
+    d["pedestrianAccess"] = {
+        "minWidth": 200, "curbWidth": 20, "flushCrossings": True,
+        "stationLinks": {st["id"]: [st["cross"]["x0"] + 50, st["cross"]["x1"] - 50]
+                         for st in n_stops + f_stops},
+        "streetLink": {"id": "W01", "via": "X3", "side": "S", "entryX": [-2600, -2400]},
+    }
+    return d
+
+
+def legacy_pair():
+    # 仅在反例恢复旧双实体。即使偏移后不再重叠，也必须拒绝独立 X3。
+    d = fixture()
+    set_station(d, "ST9", "cross", rect(-3300, -3000, -4700, -4100))
+    d["far"]["crossings"] = [dict(rect(-2600, -2300, -4700, -4100), id="X3")]
     return d
 
 
@@ -457,31 +473,25 @@ def s_official():
         check(printed == 0, "打印退出码 0，实际 %s" % printed)
         check(counts is not None and counts["error"] == 0,
               "正式输入 ERROR 0，实际 %s" % (counts and counts["error"]))
-        check(counts is not None and counts["warn"] == 20,
-              "正式输入 WARN 20，实际 %s" % (counts and counts["warn"]))
-        check(counts is not None and counts["unverified"] == 12,
-              "正式输入未验证项 12 条，实际 %s" % (counts and counts["unverified"]))
-        check(has(diags, "WARN", "斑马线重叠", "ST9.cross × X3"),
-              "正式输入报出 ST9.cross × X3 重叠")
-        check(has(diags, "WARN", "斑马线重叠", "ST9.cross × X3", text="140×600"),
-              "重叠尺寸 140×600")
-        check(has(diags, "WARN", "道路重复覆盖", "F-road-tier0"),
-              "对岸路重复覆盖")
-        check(has(diags, "WARN", "斑马线端头正对车行矩形", "ST0 候车侧"),
-              "ST0 候车侧端头正对车行矩形")
-        check(has(diags, "WARN", "与初版不一致", "ST11", "far.stops.ret"),
-              "ST11 返程下车点尺寸与初版不一致")
-        check(not has(diags, "ERROR", None), "正式输入无 ERROR")
-        check("23 条" in out, "斑马线合计 23 条")
-        check("北岸 11 条、对岸 10 条、桥头 2 条" in out, "三组条数分别为 11、10、2")
-        check(count_class(diags, "直接相接") == 2,
-              "直接相接两份合计 2，实际 %s" % count_class(diags, "直接相接"))
-        check(count_class(diags, "端头受车位影响") == 6,
-              "端头受车位影响两份合计 6，实际 %s" % count_class(diags, "端头受车位影响"))
-        check(count_class(diags, "需沿步行带绕行") == 28,
-              "需沿步行带绕行两份合计 28，实际 %s" % count_class(diags, "需沿步行带绕行"))
-        check(count_class(diags, "缺证") == 36,
-              "缺证两份合计 36，实际 %s" % count_class(diags, "缺证"))
+        check(counts["warn"] == 0 and counts["unverified"] == 6, "静态无警告，保留 UE 待验项")
+        check("北岸 11 条、对岸 9 条、桥头 2 条，合计 22 条" in out, "实体条数")
+        check("ST9.cross × X3" not in out and "X3 共享 ST9.cross" in out, "无第二个实体")
+        check(count_class(diags, "经指定连接区") == 72, "两图各 36 个连接端")
+        check(not has(diags, "WARN", "道路重复覆盖"), "各路无重复覆盖")
+        check(out.count("跨路 ") == 394, "每份 231 对中含 197 对跨路矩形")
+        for rel in (REL_A, REL_B):
+            with open(os.path.join(p.root, rel), encoding="utf8") as f:
+                data = json.load(f)
+            far = data["far"]
+            st9 = next(s for s in far["stops"] if s["id"] == "ST9")
+            check(st9["cross"] == rect(-3260, -2960, -8500, -7900), "共享横道坐标")
+            for bank, key, x in ((data, "V1", -3940), (far, "W3", 3760)):
+                bay = next(b for b in bank["trikeBays"] if b["id"] == key)
+                check([bay["x0"], bay["x1"]] == [x, x + 240], key + " 挪位")
+            for st in data["stops"] + far["stops"]:
+                r = st["ret"]
+                depth = 300 if st["id"] in ("ST11", "ST12", "ST13", "ST14", "ST16") else 200
+                check((r["x1"] - r["x0"], r["y1"] - r["y0"]) == (400, depth), st["id"] + " 返程尺寸")
 
 
 def s_fixture():
@@ -491,23 +501,10 @@ def s_fixture():
         check(code == 0, "夹具退出码 0，实际 %s；%s" % (code, err[:200]))
         check(counts is not None and counts["error"] == 0,
               "夹具 ERROR 0，实际 %s" % (counts and counts["error"]))
-        check(counts is not None and counts["warn"] == 4,
-              "夹具 WARN 4，实际 %s" % (counts and counts["warn"]))
-        check(not has(diags, "WARN", "斑马线重叠"), "夹具无斑马线重叠")
-        check(not has(diags, "WARN", "道路重复覆盖"), "夹具无道路重复覆盖")
-        check(not has(diags, "WARN", "与初版不一致"), "夹具尺寸全部合口径")
-        check(not has(diags, "WARN", "伸出道路带"), "夹具斑马线不伸出道路带")
-        check(count_class(diags, "直接相接") == 2,
-              "夹具直接相接两份合计 2，实际 %s" % count_class(diags, "直接相接"))
-        check(count_class(diags, "端头受车位影响") == 4,
-              "夹具端头受车位影响两份合计 4，实际 %s" % count_class(diags, "端头受车位影响"))
-        check(count_class(diags, "需沿步行带绕行") == 28,
-              "夹具需沿步行带绕行两份合计 28，实际 %s" % count_class(diags, "需沿步行带绕行"))
-        check(count_class(diags, "缺证") == 38,
-              "夹具缺证两份合计 38，实际 %s" % count_class(diags, "缺证"))
-        check("步行街口 | x -2600…-2200" in out, "夹具推导步行街口 x -2600…-2200")
-        check("走廊占用 | 步行街口与对岸路之间没有建筑或车位占用" in out,
-              "夹具走廊无占用")
+        check(counts["warn"] == 0, "夹具无警告")
+        check(count_class(diags, "经指定连接区") == 72, "不同坐标的两岸各站通行复算")
+        check("步行街口 | x -2600…-2200" in out, "夹具推导步行街口")
+        check(has(diags, "说明", "步行街连接"), "夹具 W01 横接无占用")
         check("（未变）" in out, "夹具输入运行前后摘要未变")
 
 
@@ -536,11 +533,12 @@ def s_shuffle():
 
 def s_adjacent_no_cross():
     scenario("相邻无交")
-    a = fixture()
+    a = legacy_pair()
     set_crossing(a, "X3", rect(-2999, -2699, -4700, -4100))
     with Probe() as p:
         code, out, err, diags, counts, printed = run_pair(p, a)
-        check(code == 0, "相邻无交退出码 0，实际 %s" % code)
+        check(code == 1, "旧实体被拒，相邻无交退出码 1，实际 %s" % code)
+        check(has(diags, "ERROR", "编号集合不一致", "对岸另加斑马线"), "独立 X3 违规")
         check(not has(diags, "WARN", "斑马线重叠"), "相邻无交不报重叠")
         check(not has(diags, "WARN", "道路重复覆盖"), "相邻无交不报道路重复覆盖")
         check("ST9.cross × X3 | 分离" in out, "相邻无交判为分离")
@@ -548,11 +546,11 @@ def s_adjacent_no_cross():
 
 def s_partial_overlap():
     scenario("部分重叠")
-    a = fixture()
+    a = legacy_pair()
     set_crossing(a, "X3", rect(-3100, -2800, -4700, -4100))
     with Probe() as p:
         code, out, err, diags, counts, printed = run_pair(p, a)
-        check(code == 0, "部分重叠退出码 0，实际 %s" % code)
+        check(code == 1, "旧实体被拒，部分重叠退出码 1，实际 %s" % code)
         check(has(diags, "WARN", "斑马线重叠", "ST9.cross × X3"), "部分重叠报 WARN")
         check("交叠 100×600" in out, "部分重叠尺寸 100×600")
         check(has(diags, "WARN", "道路重复覆盖", "F-road-tier0",
@@ -561,11 +559,11 @@ def s_partial_overlap():
 
 def s_shared_edge():
     scenario("共边")
-    a = fixture()
+    a = legacy_pair()
     set_crossing(a, "X3", rect(-3000, -2700, -4700, -4100))
     with Probe() as p:
         code, out, err, diags, counts, printed = run_pair(p, a)
-        check(code == 0, "共边退出码 0，实际 %s" % code)
+        check(code == 1, "旧实体被拒，共边退出码 1，实际 %s" % code)
         check("ST9.cross × X3 | 共边" in out, "共边判为共边")
         check("公共边长 600 cm" in out, "共边公共边长 600 cm")
         check(not has(diags, "WARN", "斑马线重叠"), "共边不报重叠")
@@ -574,7 +572,7 @@ def s_shared_edge():
 
 def s_corner():
     scenario("角点接触")
-    a = fixture()
+    a = legacy_pair()
     set_station(a, "ST9", "cross", rect(-3300, -3000, -4700, -4400))
     set_crossing(a, "X3", rect(-3000, -2700, -4400, -4100))
     with Probe() as p:
@@ -589,7 +587,7 @@ def s_corner():
 
 def s_identical():
     scenario("完全重合")
-    a = fixture()
+    a = legacy_pair()
     set_crossing(a, "X3", rect(-3300, -3000, -4700, -4100))
     with Probe() as p:
         code, out, err, diags, counts, printed = run_pair(p, a)
@@ -600,12 +598,12 @@ def s_identical():
 
 def s_triple_overlap():
     scenario("三重重叠")
-    a = fixture()
+    a = legacy_pair()
     set_crossing(a, "X3", rect(-3200, -2900, -4700, -4100))
     set_station(a, "ST10", "cross", rect(-3100, -2800, -4700, -4100))
     with Probe() as p:
         code, out, err, diags, counts, printed = run_pair(p, a)
-        check(code == 0, "三重重叠退出码 0，实际 %s" % code)
+        check(code == 1, "旧实体被拒，三重重叠退出码 1，实际 %s" % code)
         check("最多 3 层" in out, "道路覆盖出现 3 层")
         check("重复 180000 cm²" in out, "三重覆盖只计一次：重复 180000 cm²")
         check("并集 660000 cm²" in out, "三重重叠并集含同路另两条：660000 cm²")
@@ -617,15 +615,15 @@ def s_triple_overlap():
 
 def s_shift_remove():
     scenario("偏移后消除重叠")
-    a = fixture()
+    a = legacy_pair()
     set_crossing(a, "X3", rect(-3100, -2800, -4700, -4100))
-    b = fixture()
+    b = legacy_pair()
     set_crossing(b, "X3", rect(-2900, -2600, -4700, -4100))
     with Probe() as p:
         code1, out1, err1, d1, c1, pr1 = run_pair(p, a)
         code2, out2, err2, d2, c2, pr2 = run_pair(p, b)
         check(has(d1, "WARN", "斑马线重叠", "ST9.cross × X3"), "偏移前有重叠")
-        check(code2 == 0, "偏移后退出码 0，实际 %s" % code2)
+        check(code2 == 1, "旧实体被拒，偏移后退出码 1，实际 %s" % code2)
         check(not has(d2, "WARN", "斑马线重叠"), "偏移后不再报重叠")
         check(not has(d2, "WARN", "道路重复覆盖"), "偏移后不再报道路重复覆盖")
         check("ST9.cross × X3 | 分离" in out2, "偏移后判为分离")
@@ -633,11 +631,11 @@ def s_shift_remove():
 
 def s_shift_add():
     scenario("偏移后新增重叠")
-    a = fixture()
+    a = legacy_pair()
     set_crossing(a, "X3", rect(-1300, -1000, -4700, -4100))
     with Probe() as p:
         code, out, err, diags, counts, printed = run_pair(p, a)
-        check(code == 0, "新增重叠退出码 0，实际 %s" % code)
+        check(code == 1, "旧实体被拒，新增重叠退出码 1，实际 %s" % code)
         check(has(diags, "WARN", "斑马线重叠", "ST10.cross × X3"), "新增重叠报 WARN")
         check(not has(diags, "WARN", "斑马线重叠", "ST9.cross × X3"), "原重叠已消除")
         check(has(diags, "WARN", "道路重复覆盖", "F-road-tier0",
@@ -882,15 +880,113 @@ def s_extra():
 
     scenario("横道伸出道路带与端头证据")
     a = fixture()
-    a["far"]["crossings"][0]["y0"] -= 1
+    a["extraCrossings"][0]["y0"] -= 1
     with Probe() as p:
         code, out, err, ds, _, printed = run_pair(p, a)
         check(code == printed == 0 and not err, "只伸出 1 cm 不判漏跨")
-        check(has(ds, "WARN", "伸出道路带", "X3", text="超出 1 cm"), "按原始长度检查伸出")
-        check(has(ds, "说明", "衔接", "ST9 候车侧", text="分类=端头受车位影响"), "港湾共边不判直达")
-        check(has(ds, "说明", "衔接", "ST9 返程侧", text="分类=直接相接"), "返程侧共边")
-        check("沿带水平间隙=0 cm" not in out and "绕行长度未验证" in out, "角点不推算零距离")
-        check(out.count("跨路 ") == 430, "每图补查 215 对跨路矩形")
+        check(has(ds, "WARN", "伸出道路带", "X1", text="超出 1 cm"), "按原始长度检查伸出")
+        check(has(ds, "说明", "衔接", "ST9 候车侧", text="分类=经指定连接区"), "港湾角点不判直达")
+        check(has(ds, "说明", "衔接", "ST9 返程侧", text="分类=经指定连接区"), "返程侧横接")
+
+    scenario("同错双图的共享引用、尺寸、通行门槛")
+    a = fixture()
+    a["far"]["crossingAliases"]["X3"] = "ST10.cross"
+    set_station(a, "ST11", "ret", rect(-3200, -2800, -7000, -6800))
+    set_station(a, "ST5", "ret", rect(-3200, -2800, 300, 600))
+    a["pedestrianAccess"]["stationLinks"]["ST0"] = [-3190, -2991]
+    a["pedestrianAccess"]["stationLinks"]["ST1"] = [-1890, -1690]
+    a["pedestrianAccess"]["streetLink"]["entryX"] = [-2600, -2401]
+    with Probe() as p:
+        code, out, err, ds, _, printed = run_pair(p, a)
+        check(code == printed == 1 and not err, "同错拒绝")
+        for kind, key in (("共享横道错误", "X3"), ("站点尺寸不符", "ST11"), ("站点尺寸不符", "ST5"),
+                          ("连接区间错误", "ST0"), ("连接区间错误", "ST1"), ("步行街连接错误", "W01 × X3")):
+            check(len({d["file"] for d in ds if d["kind"] == kind and d["ids"] == key}) == 2, kind + key)
+
+    scenario("树木、摆件、路缘及 W01 连接区")
+    a = fixture()
+    a["far"]["trees"] = [[-1450, -5960]]
+    a["props"] = [{"id": "bench", "x": -3100, "y": -1100}]
+    a["far"]["buildings"].append(dict(rect(-2700, -2580, -5200, -5100), id="hall"))
+    with Probe() as p:
+        code, out, err, ds, _, printed = run_pair(p, a)
+        check(code == printed == 1 and not err, "遮挡返回数据错误")
+        check(has(ds, "ERROR", "端头连接受阻", "ST12 候车侧", text="trees"), "站台树木")
+        check(has(ds, "ERROR", "端头连接受阻", "ST0 候车侧", text="bench"), "摆件")
+        check(has(ds, "ERROR", "步行街连接受阻", text="hall"), "横接段阻挡")
+        a["pedestrianAccess"]["flushCrossings"] = False
+        check(has(run_pair(p, a)[3], "ERROR", "通行规则错误"), "路缘未开口")
+
+    scenario("正式老车位回退与旧树位")
+    with open(os.path.join(REPO, REL_A), encoding="utf8") as f:
+        a = json.load(f)
+    for bank, key, x in ((a, "V1", -3990), (a["far"], "W3", 3700)):
+        next(b for b in bank["trikeBays"] if b["id"] == key).update(x0=x, x1=x + 240)
+    a["far"]["trees"].append([-1400, -11650])
+    with Probe() as p:
+        code, out, err, ds, _, printed = run_pair(p, a)
+        check(code == printed == 1 and not err, "原车位影响端头")
+        for key, obstacle in (("ST0 候车侧", "V1"), ("ST14 返程侧", "W3"), ("ST12 候车侧", "trees")):
+            check(has(ds, "ERROR", "端头连接受阻", key, text=obstacle), key + obstacle)
+
+
+def s_current_bounds():
+    scenario("连接主通道与端口错位")
+    a = fixture()
+    a["far"]["bands"] = [b for b in a["far"]["bands"] if b["key"] != "ret"]
+    a["pedestrianAccess"]["curbWidth"] = 21
+    with Probe() as p:
+        check(has(run_pair(p, a)[3], "ERROR", "通行规则错误"), "20 cm 路缘计入既有横断面")
+        a["pedestrianAccess"]["curbWidth"] = 20
+        code, out, err, ds, _, printed = run_pair(p, a)
+        check(code == printed == 1 and not err and has(ds, "ERROR", "连接带不连续"), "缺下车点带")
+        check(has(ds, "ERROR", "连接端不完整"), "缺证不能静默跳过")
+        a = fixture()
+        del a["far"]["crossingAliases"]
+        check(has(run_pair(p, a)[3], "ERROR", "共享横道错误"), "缺共享引用")
+        a = fixture()
+        set_station(a, "ST9", "cross", rect(-3180, -2890, -4700, -4100))
+        check(has(run_pair(p, a)[3], "ERROR", "横道尺寸不符", "ST9.cross"), "站点横道宽度不可缩减")
+
+
+def s_svg():
+    scenario("俯视图与底图逐项投影")
+    with open(os.path.join(REPO, REL_A), encoding="utf8") as f:
+        data = json.load(f)
+    far = data["far"]
+    root = ET.parse(os.path.join(REPO, "ArtPreviews/MapDesign/地图俯视布局图.svg")).getroot()
+    rects = list(root.iter("{http://www.w3.org/2000/svg}rect"))
+    def box(node):
+        return tuple(float(node.get(k, 0)) for k in ("x", "y", "width", "height"))
+    def project(obj):
+        return (570 + obj["x0"] / 10, 620 - obj["y1"] / 10,
+                (obj["x1"] - obj["x0"]) / 10, (obj["y1"] - obj["y0"]) / 10)
+    def coords(x, y):
+        return "%g,%g" % (570 + x / 10, 620 - y / 10)
+    stops = data["stops"] + far["stops"]
+    marks = [st["cross"] for st in stops] + data["extraCrossings"] + data["crossCrossings"]
+    actual = [box(e) for e in rects if e.get("fill") == "#ffffff" and box(e)[2:] in ((30, 60), (80, 30))]
+    check(sorted(actual) == sorted(map(project, marks)), "22 条横道各绘一次，不残留 X3")
+    for st in stops:
+        check(sum(box(e) == project(st["ret"]) and e.get("fill") == "#f5c08a"
+                  for e in rects) == 1, st["id"] + " 下车点")
+        x = sum(data["pedestrianAccess"]["stationLinks"][st["id"]]) / 2
+        for part in ("plat", "ret"):
+            obj = st[part]
+            y = (obj["y0"] + obj["y1"]) / 2
+            edge = st["cross"]["y0"] if y < st["cross"]["y0"] else st["cross"]["y1"]
+            line = root.find(".//*[@id='link-%s-%s']" % (st["id"], part))
+            check(line is not None and line.get("points").split() == [
+                coords(x, edge), coords(x, y), coords(st["cx"], y)], st["id"] + part + " 连接线")
+    for bank, cid in ((data, "V1"), (far, "W3")):
+        slot = next(v for v in bank["trikeBays"] if v["id"] == cid)
+        check(box(root.find(".//*[@id='parking-%s']" % cid)) == project(slot), cid + " 车位")
+    check(root.find(".//*[@id='link-W01-X3']").get("points") ==
+          "230,1580 230,1510 259,1510 259,1470", "步行街共享横道引导线")
+    trees = [(float(c.get("cx")), float(c.get("cy"))) for c in root.iter("{http://www.w3.org/2000/svg}circle")
+             if c.get("fill") == "#7fae6d"]
+    check(trees.count((380, 1785)) == 1 and (430, 1785) not in trees and
+          [-1900, -11650] in far["trees"] and [-1400, -11650] not in far["trees"], "ST12 树木图数一致")
 
 
 def s_cleanup():
@@ -941,6 +1037,8 @@ def main():
     s_multi_errors()
     s_bad_root()
     s_extra()
+    s_current_bounds()
+    s_svg()
     s_cleanup()
     note("")
     note("M15 回归：场景 %d 组，断言 %d 项，失败 %d 项" % (

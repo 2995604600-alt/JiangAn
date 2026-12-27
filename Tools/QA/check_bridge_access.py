@@ -67,14 +67,14 @@ DOC = {
     "treeBridgeMin": 200.0,
     "walk": 100.0,
     "nearCrossings": 11,
-    "farCrossings": 10,
+    "farCrossings": 9,
 }
 
 DOC_SRC = {
     "crossing": "初版 10.6 桥头斑马线与让行：车辆在斑马线前 300 cm 减速到 300 cm/s，遇人停车",
     "crossingWho": "初版 10.6：街坊不上桥，斑马线只服务玩家与游客",
     "crossingCount": "初版 4.6 人车分流与让行：街坊只能走人行道、梯坎和 11 条斑马线",
-    "farCrossingCount": "现行 22 第 4.4 节新增 ST17 后，对岸 9 站各一条，另加 X3，共 10 条",
+    "farCrossingCount": "现行 22 第 4.4 节，对岸九站九条实体，X3 仅引用 ST9.cross",
     "walk": "初版 10.2 与 10.6：桥上人行道各 100 cm，窄于两岸 300 cm 步道，低于 D9 的 200 cm；D9 针对建筑与车行道之间，桥上无建筑",
     "yield": "初版 4.6 车辆让行：前方 250 cm 内有玩家或街坊、斑马线上有人时停车；进站限速 300 cm/s",
     "bay": "初版 10.5 桥头玩家车位与掉头：PK1 / PK2 各 600×300，每处 1 个车位",
@@ -1018,6 +1018,18 @@ def check_crossings_geometry(ctx, file, ds, b):
     if isinstance(far, dict):
         far_n = (count_station_crossings(far.get("stops"))
                  + count_plain_crossings(far.get("crossings")))
+        # M14 的局部桥头夹具可仅含 ST10/15/17。出现共享站或完整岸线时必须校验引用。
+        stations = far.get("stops")
+        targets = [s for s in stations if isinstance(s, dict) and s.get("id") == "ST9"] if isinstance(stations, list) else []
+        refs = far.get("crossingAliases")
+        if targets or refs is not None or far_n >= DOC["farCrossings"] or far.get("crossings"):
+            if (refs != {"X3": "ST9.cross"} or far.get("crossings") != [] or
+                    len(targets) != 1 or not isinstance(targets[0].get("cross"), dict)
+                    or far_n != DOC["farCrossings"]):
+                fnd.error("共享横道错误", file, "X3", "far.crossingAliases",
+                          "X3 → ST9.cross，九站九条实体，far.crossings 为空数组",
+                          "引用 %s，ST9 %d 个，实体 %d 条" % (refs, len(targets), far_n),
+                          DOC_SRC["farCrossingCount"])
     for label, field, got, want, src in (
             ("北岸斑马线", "stops.cross + extraCrossings", near_n,
              DOC["nearCrossings"], DOC_SRC["crossingCount"]),
@@ -1916,6 +1928,8 @@ def build_view(ds):
     if not isinstance(ds, dict):
         return None
     v = {}
+    if isinstance(ds.get("far"), dict):
+        v["far.crossingAliases"] = ds["far"].get("crossingAliases")
     def select(obj, keys):
         return {k: obj.get(k) for k in keys} if isinstance(obj, dict) else None
 

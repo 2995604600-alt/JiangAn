@@ -1514,7 +1514,24 @@ def s59(c):
     has(c, out, "可容 2 辆（纵向 2、横向 1）", "容量")
 
 
-@scenario("S60 收尾：临时目录已清理且正式输入未变")
+@scenario("S60 X3 必须引用 ST9，不可再实例化")
+def s_alias(c):
+    for rel in (REL_A, REL_B):
+        data = c.read_real(rel)
+        if rel == REL_A:
+            data["far"]["crossingAliases"]["X3"] = "ST10.cross"
+        else:
+            data["far"]["crossings"].append({"id": "X3", "x0": -3400, "x1": -3100,
+                                             "y0": -8500, "y1": -7900})
+        c.write(rel, data)
+    code, out, err = c.run()
+    eq(c, code, 1, "错误引用与重复实体均拒绝")
+    eq(c, err, "", "无异常")
+    expect_error(c, out, "共享横道错误", {"目标": "X3"}, "引用和计数")
+    eq(c, out.count("共享横道错误"), 2, "两份输入分别核对")
+
+
+@scenario("S61 收尾：临时目录已清理且正式输入未变")
 def s60(c):
     left = sorted(p.name for p in Path(tempfile.gettempdir()).iterdir()
                   if p.name.startswith(TMP_PREFIX))

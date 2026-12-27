@@ -18,16 +18,11 @@ REL_INPUTS = (
     "Docs/地图数据-20261226/地图摆放数据-修订后完整版-20261226.json",
 )
 
-# 步行带：初版 4.6 只允许街坊走人行道、梯坎与斑马线。
-WALK_KEYS = ("walk", "side")
-# 车行区域：车行道与港湾/停车带。
-VEHICLE_KEYS = ("road", "bay")
-
 DOC = {
     "northStations": ["ST0", "ST1", "ST2", "ST3", "ST4", "ST5", "ST6", "ST7", "ST8"],
     "farStations": ["ST9", "ST10", "ST11", "ST12", "ST13", "ST14", "ST15", "ST16", "ST17"],
     "northExtra": ["X1", "X2"],
-    "farExtra": ["X3"],
+    "farExtra": [],
     "bridgeCross": ["X4", "X5"],
     "crossSize": (300, 600),
     "bridgeCrossSize": (800, 300),
@@ -41,29 +36,24 @@ DOC_SRC = {
     "northStations": "初版 4.4 停靠站表列 ST0–ST8",
     "farStations": "初版第 9 章站表列 ST9–ST16；现行 22 号 4.4 增 ST17",
     "northExtra": "初版 4.4：另在 S2 顶与 S4 底各加一条梯坎口斑马线（X1、X2）",
-    "farExtra": "初版第 9 章：每站一条 300 cm 斑马线，步行街口另加 X3",
+    "farExtra": "22 §4.4，X3 为 ST9.cross 的引用，禁止独立横道",
     "bridgeCross": "初版 10.6：桥头斑马线 X4 / X5",
     "crossSize": "初版 4.4 与第 9 章：斑马线 300×600",
     "bridgeCrossSize": "初版 10.6：X4 / X5 为 x 1100…1900、y -2300…-2000 与 y -7100…-6800，即 800×300",
     "platSize": "初版第 9 章：站台 400×120",
     "baySize": "初版第 9 章：港湾 420×180",
-    "retSize": "初版第 9 章：返程下车点 400×200",
+    "retSize": "22 §4.4，北岸和对岸 S0 为 400×200，对岸 S1 为 400×300",
     "walkMin": "初版 4.6：每条路两侧都有 ≥ 200 cm 人行道",
 }
 
 UNVERIFIED_ITEMS = [
-    "引擎表现未验证：斑马线在渲染与导航栅格中是否按记录条数生效、让行触发按记录还是按几何，均未在引擎中运行。",
-    "数据条数、渲染重叠与车辆让行触发不是同一个量；本轮不据两条记录推断双重减速或双重让行。",
-    "港湾/停车带（key=bay）无车位区是否可步行，资料未说明；本轮按非步行带处理，相关衔接记缺证。",
-    "对岸北侧下车点带（key=ret）是否可步行，资料未说明；本轮按非步行带处理，相关衔接记缺证。",
-    "初版 4.6 写站台与车行道之间有 20 cm 路缘；数据中站台与车行道之间是港湾矩形，没有独立的 20 cm 路缘带，是否包含在港湾带内未说明。",
-    "斑马线与站台、返程下车点的衔接只核静态几何，不含行人寻路、站亭遮挡与动态避让。",
-    "步行街口位置按 far.street 的最低一段台阶推导；W01 的台阶与花池交替关系未在引擎中核对。",
-    "候选整改只做坐标复算，不改图；新位置的转弯、视距、站亭与预览未验证。",
-    "预览图与 SVG 未重新生成；本轮不改动任何正式输入。",
-    "M11 已核的建筑到站步行距离与 M14 已核的 L3 时刻不在本轮范围，未重复开发。",
-    "检查器不读取 git；实际读取的提交号由本报告另行记录。",
-    "站表 near 字段的步行距离沿用既有产物，未作为本轮期望值来源。",
+    "UE 中检查 X3 与 ST9 只有一次绘制、导航连接和让行触发。",
+    "按实体碰撞复查站亭、树冠、设施以及动态车辆的净空，树和点状摆件仅核中心。",
+    "站台末端按实际 120 cm 进深检查，仍需验证候车队列、转角和抱箱通行。",
+    "路缘 20 cm 计入已有横断面，现场平顺开口及坡度待 UE 测量。",
+    "W01 台阶与花池的高差、转向和导航连通需实测。",
+    "站表 near 为轴向折线估计，沿用 M11 独立复算结果，不代替导航测距。"
+
 ]
 
 
@@ -851,7 +841,7 @@ def check_sizes(inp, rep):
             exp = DOC["crossSize"]
             src = DOC_SRC["crossSize"]
         if (w, d) != exp:
-            rep.add("WARN", "与初版不一致", rel, c.cid, c.src,
+            rep.add("ERROR" if c.cid.endswith(".cross") else "WARN", "横道尺寸不符", rel, c.cid, c.src,
                     "%s×%s" % (num(exp[0]), num(exp[1])),
                     "%s×%s" % (num(w), num(d)), src)
         else:
@@ -859,22 +849,22 @@ def check_sizes(inp, rep):
                     "%s×%s" % (num(exp[0]), num(exp[1])),
                     "%s×%s" % (num(w), num(d)), src)
     for s in inp.stations:
-        if s.group != "对岸":
-            continue
+        depth = 300 if s.group == "对岸" and s.tier == 1 else DOC["retSize"][1]
+        prefix = "far." if s.group == "对岸" else ""
         for k, exp, src in (("plat", DOC["platSize"], DOC_SRC["platSize"]),
                             ("bay", DOC["baySize"], DOC_SRC["baySize"]),
-                            ("ret", DOC["retSize"], DOC_SRC["retSize"])):
+                            ("ret", (DOC["retSize"][0], depth), DOC_SRC["retSize"])):
             r = getattr(s, k)
             if r is None:
                 continue
             w = r[1] - r[0]
             d = r[3] - r[2]
             if (w, d) != exp:
-                rep.add("WARN", "与初版不一致", rel, s.sid, "far.stops.%s" % k,
+                rep.add("ERROR", "站点尺寸不符", rel, s.sid, prefix + "stops.%s" % k,
                         "%s×%s" % (num(exp[0]), num(exp[1])),
                         "%s×%s" % (num(w), num(d)), src)
             else:
-                rep.add("说明", "尺寸一致", rel, s.sid, "far.stops.%s" % k,
+                rep.add("说明", "尺寸一致", rel, s.sid, prefix + "stops.%s" % k,
                         "%s×%s" % (num(exp[0]), num(exp[1])),
                         "%s×%s" % (num(w), num(d)), src)
 
@@ -946,7 +936,7 @@ def pair_analysis(inp, rep):
     return pairs, roads
 
 
-def station_links(inp, rep):
+def station_links(inp, rep, links, obstacles):
     """逐站核对斑马线两端到候车侧、返程侧的衔接。"""
     rel = inp.rel
     out = []
@@ -1022,12 +1012,20 @@ def station_links(inp, rep):
                 rep.add("ERROR", "站点道路不一致", rel, s.sid, key, num(edge), repr(s.rec[key]), "道路南北边界")
         if s.cross[2:] != (ry0, ry1):
             continue
+        link = parse_point(links.get(s.sid))
+        if (not link or link[1] - link[0] < DOC["walkMin"] or not
+                s.cross[0] <= link[0] < link[1] <= s.cross[1]):
+            rep.add("ERROR", "连接区间错误", rel, s.sid, "stationLinks",
+                    "横道内至少 200 cm 的有序区间", repr(links.get(s.sid)), "22 §4.4")
+            continue
         rows = []
         for label, side, elems in (("候车侧", wait_side, (("plat", s.plat), ("bay", s.bay))),
                                    ("返程侧", ret_side, (("ret", s.ret),))):
             line = ry0 if side == "low" else ry1
             band = None
             for b in bands_by_group[s.group]:
+                if b.tier != s.tier:
+                    continue
                 if side == "low" and abs(b.y1 - line) < 1e-9:
                     band = b
                     break
@@ -1061,43 +1059,31 @@ def station_links(inp, rep):
                     if best_kind == "分离" and (best_gap is None or gap < best_gap):
                         best_gap = gap
                         best_name = name
-            veh_hits = []
-            if band is not None:
-                for tag, cid, r in inp.vehicle_rects:
-                    if r[2] >= band.y0 and r[3] <= band.y1:
-                        dx = overlap_1d(cross.rect[0], cross.rect[1], r[0], r[1])
-                        if dx > 0:
-                            veh_hits.append((tag, cid, dx))
-            veh_hit = veh_hits[0] if veh_hits else None
-            if veh_hits:
-                rep.add("WARN", "斑马线端头正对车行矩形", rel,
-                        "%s %s" % (s.sid, label), "cross",
-                        "斑马线端头的 x 投影不与紧邻带内的车行矩形重叠",
-                        "；".join("%s[%s] 重叠 %s cm" % (t, c, num(d)) for t, c, d in veh_hits),
-                        "初版 4.6：站台与车位分开；斑马线不得落在车位上")
-            if veh_hit is not None or (best_kind == "直接相接" and best_name == "bay"):
-                cls = "端头受车位影响"
-                dist = None
-                reason = "端头投影不能证明侵入或直达站台 " + "、".join(
-                    "%s[%s]（x 投影重叠 %s cm）" % (t, c, num(d)) for t, c, d in veh_hits)
-            elif best_kind == "直接相接":
-                cls, dist, reason = "直接相接", None, ""
-            elif band is not None and band.key in WALK_KEYS and best_gap is not None:
-                cls = "需沿步行带绕行"
-                dist = best_gap if best_name == "ret" else None
-                reason = "仅为水平间隙，未验证净宽和路径"
-                if best_name == "bay":
-                    gap = max(0, -overlap_1d(*cross.rect[:2], *s.plat[:2]))
-                    reason = "至站台 x 间隙 %s cm，港湾纵深 %s cm，绕行长度未验证" % (
-                        num(gap), num(s.bay[3] - s.bay[2]))
+            # 先沿指定区间离开道路，再沿站台外侧或下车点横接。主通道与末端分开核对。
+            target = s.plat if label == "候车侧" else s.ret
+            outer = target[2] if side == "low" else target[3]
+            stem = (*link, min(line, outer), max(line, outer))
+            landing = (min(link[0], target[0]), max(link[1], target[1]), *target[2:])
+            dist = None
+            reason = "主连接宽 %s cm，末端进深 %s cm" % (num(link[1] - link[0]), num(target[3] - target[2]))
+            if (not band or band.key not in ("walk", "side", "bay", "ret")
+                    or stem[2] < band.y0 or stem[3] > band.y1 or band.y1 - band.y0 < 200):
+                rep.add("ERROR", "连接带不连续", rel, s.sid + " " + label, "bands",
+                        "同层贴路且覆盖连接区", str(stem), "22 §4.4")
+                continue
+            # 横道全宽端口不可落在车位上，不能只检查中间的 200 cm。
+            mouth = (*s.cross[:2], *stem[2:])
+            hits = blockers_in([stem, landing, mouth], obstacles)
+            if hits:
+                cls = "通道受阻"
+                reason = "、".join(hits)
+                rep.add("ERROR", "端头连接受阻", rel, s.sid + " " + label, "stationLinks",
+                        "连接区、站点与横道口无车位或障碍占用", reason, "22 §4.4")
+            elif best_kind == "直接相接" and best_name == "ret" and best_shared >= 200:
+                cls = "直接相接"
             else:
-                cls = "缺证"
-                dist = None
-                bk = band.key if band is not None else "无"
-                reason = "紧邻带 key=%s 不是步行带（步行带取 walk、side）；斑马线与%s%s" % (
-                    bk, best_name or "站元素",
-                    "仅角点接触，无宽度通路" if best_kind == "角点" else
-                    ("分离，x 间隙 %s cm" % num(best_gap) if best_gap is not None else "不贴道路边界线"))
+                cls = "经指定连接区"
+                dist = max(0, -overlap_1d(*s.cross[:2], *target[:2]))
             rows.append({
                 "label": label, "side": side, "line": line, "band": band,
                 "kind": best_kind, "shared": best_shared, "gap": best_gap,
@@ -1110,8 +1096,12 @@ def station_links(inp, rep):
                         band.key if band is not None else "无",
                         best_name or "—",
                         num(best_gap) if best_gap is not None else "—"),
-                    "初版 4.4、4.6 与第 9 章")
+                    "22 §4.4，" + reason)
         out.append((s, cross, road, rows))
+    if sum(len(rows) for _, _, _, rows in out) != 2 * len(inp.stations):
+        rep.add("ERROR", "连接端不完整", rel, "两岸", "stationLinks",
+                "每站均能核查候车与返程两端", str(sum(len(rows) for _, _, _, rows in out)),
+                "22 §4.4，任一端缺证不得通过")
     return out
 
 
@@ -1225,161 +1215,112 @@ def street_entrance(inp, rep):
     return ent
 
 
-def corridor_check(inp, ent, road):
-    """步行街口与所在道路之间的走廊是否被建筑或车位占用。"""
-    if ent is None or road is None:
-        return []
-    if road.rect[2] <= ent["y"]:
-        return []
-    corridor = (ent["x0"], ent["x1"], ent["y"], road.rect[2])
-    blockers = []
-    for tag, cid, r in inp.building_rects:
-        kind, area, shared, gx, gy = relation(corridor, r)
-        if kind in ("正面积相交", "完全重复"):
-            blockers.append(("建筑", tag, cid, r, area))
-    for tag, cid, r in inp.vehicle_rects:
-        kind, area, shared, gx, gy = relation(corridor, r)
-        if kind in ("正面积相交", "完全重复"):
-            blockers.append(("车位", tag, cid, r, area))
-    for st in inp.stations:
-        if st.plat is not None:
-            area = relation(corridor, st.plat)[1]
-            if area > 0:
-                blockers.append(("站台投影", "plat", st.sid, st.plat, area))
-    return blockers
+def check_access_spec(inp, rep):
+    """只批准明列的横道端头连接，不把整条港湾带划为步行带。"""
+    far = inp.data.get("far")
+    refs = far.get("crossingAliases") if isinstance(far, dict) else None
+    inp.sig["far:crossingAliases"] = refs
+    if refs != {"X3": "ST9.cross"}:
+        rep.add("ERROR", "共享横道错误", inp.rel, "X3", "far.crossingAliases",
+                "X3 → ST9.cross", repr(refs), "22 §4.4，禁止独立实例")
+    spec = inp.data.get("pedestrianAccess")
+    inp.sig["pedestrianAccess"] = spec
+    if (not isinstance(spec, dict) or spec.get("minWidth") != DOC["walkMin"]
+            or spec.get("curbWidth") != 20 or spec.get("flushCrossings") is not True):
+        rep.add("ERROR", "通行规则错误", inp.rel, "横道", "pedestrianAccess",
+                "连接带净宽至少 200，路缘 20，横道口平顺", repr(spec)[:120], "22 §4.4")
+        return {}
+    links = spec.get("stationLinks")
+    if not isinstance(links, dict) or set(links) != set(DOC["northStations"] + DOC["farStations"]):
+        rep.add("ERROR", "连接清单错误", inp.rel, "站点", "stationLinks",
+                "两岸每站各一组连接区间", repr(links)[:140], "22 §4.4")
+        return {}
+    return links
 
 
-def st9_x3_focus(inp, rep, ent, pairs):
-    """ST9.cross 与 X3 专项复算。"""
-    rel = inp.rel
-    a = None
-    b = None
-    for c in inp.crossings:
-        if c.cid == "ST9.cross":
-            a = c
-        elif c.cid == "X3":
-            b = c
-    if a is None or b is None or a.road is None or a.road is not b.road:
-        return None
-    kind, area, shared, gx, gy = relation(a.rect, b.rect)
-    ox = max(0, overlap_1d(a.rect[0], a.rect[1], b.rect[0], b.rect[1]))
-    oy = max(0, overlap_1d(a.rect[2], a.rect[3], b.rect[2], b.rect[3]))
-    union, dup, maxc = coverage([a.rect, b.rect], a.road.rect if a.road else a.rect)
-    info = {
-        "a": a, "b": b, "kind": kind, "area": area, "ox": ox, "oy": oy,
-        "union": union, "dup": dup, "maxc": maxc,
-        "a_area": (a.rect[1] - a.rect[0]) * (a.rect[3] - a.rect[2]),
-        "b_area": (b.rect[1] - b.rect[0]) * (b.rect[3] - b.rect[2]),
-    }
-    info["blockers"] = corridor_check(inp, ent, b.road)
-    if ent is not None:
-        info["ent"] = ent
-        info["a_ent"] = max(0, overlap_1d(a.rect[0], a.rect[1], ent["x0"], ent["x1"]))
-        info["b_ent"] = max(0, overlap_1d(b.rect[0], b.rect[1], ent["x0"], ent["x1"]))
-        ent_w = ent["x1"] - ent["x0"]
-        info["ent_w"] = ent_w
-        free = []
-        if a.rect[0] > ent["x0"]:
-            free.append(ent["x0"])
-            free.append(min(a.rect[0], ent["x1"]))
-        if a.rect[1] < ent["x1"]:
-            free.append(max(a.rect[1], ent["x0"]))
-            free.append(ent["x1"])
-        best = 0
-        if len(free) >= 2:
-            best = max(free[1] - free[0], free[3] - free[2]) if len(free) >= 4 else free[1] - free[0]
-        info["ent_free_max"] = best
-        need = b.rect[1] - b.rect[0]
-        info["need"] = need
-        info["feasible"] = best >= need
-    return info
-
-
-def candidate_eval(inp, rep, info, ent):
-    """候选整改的坐标复算，不改图。"""
-    rel = inp.rel
-    a, b = info["a"], info["b"]
-    if ent is None:
-        return []
-    out = []
-    # 候选一：保留两条并统一处理重叠（现状）
-    out.append({
-        "name": "保留两条并统一处理重叠",
-        "rect": None,
-        "overlap": info["ox"],
-        "ent": info.get("b_ent"),
-        "note": "两条记录并存，重叠区 %s×%s 由两条共同覆盖；数据条数、渲染重叠与让行触发不是同一个量" % (
-            num(info["ox"]), num(info["oy"])),
-    })
-    # 候选二：X3 东移到 ST9.cross 以东
-    nx0 = a.rect[1]
-    nx1 = nx0 + (b.rect[1] - b.rect[0])
-    newr = (nx0, nx1, b.rect[2], b.rect[3])
-    ox = max(0, overlap_1d(newr[0], newr[1], a.rect[0], a.rect[1]))
-    ent_ov = max(0, overlap_1d(newr[0], newr[1], ent["x0"], ent["x1"]))
-    hits = []
-    for c in inp.crossings:
-        if c.cid in ("ST9.cross", "X3"):
+def access_obstacles(inp, rep):
+    rects = list(inp.vehicle_rects + inp.building_rects)
+    points = []
+    for prefix, bank in (("", inp.data), ("far.", inp.data.get("far"))):
+        if not isinstance(bank, dict):
             continue
-        k, ar, sh, gx, gy = relation(newr, c.rect)
-        if k in ("正面积相交", "完全重复"):
-            hits.append(c.cid)
-    veh = []
-    for tag, cid, r in inp.vehicle_rects:
-        k, ar, sh, gx, gy = relation(newr, r)
-        if k in ("正面积相交", "完全重复"):
-            veh.append("%s[%s]" % (tag, cid))
-    out.append({
-        "name": "X3 东移到 ST9.cross 以东",
-        "rect": newr,
-        "overlap": ox,
-        "ent": ent_ov,
-        "note": "新位置 %s；与 ST9.cross 交叠 %s cm；与步行街口 x 投影重叠 %s cm；与其他斑马线正面积相交：%s；与车行矩形正面积相交：%s" % (
-            fmt_rect(newr), num(ox), num(ent_ov) if ent_ov is not None else "—",
-            "、".join(hits) or "无", "、".join(veh) or "无"),
-    })
-    # 候选三：合并，删除 X3，保留 ST9.cross
-    out.append({
-        "name": "合并为一条，删除 X3",
-        "rect": None,
-        "overlap": 0,
-        "ent": info.get("a_ent"),
-        "note": "对岸斑马线记录减少 1 条；步行街口 x 投影重叠 %s cm（步行街口宽 %s cm）" % (
-            num(info.get("a_ent")) if info.get("a_ent") is not None else "—",
-            num(info.get("ent_w")) if info.get("ent_w") is not None else "—"),
-    })
-    # 候选四：ST9.cross 移到标准位（港湾东缘起 300）
-    if inp.stations:
-        st9 = None
-        for s in inp.stations:
-            if s.sid == "ST9":
-                st9 = s
-                break
-        if st9 is not None and st9.bay is not None:
-            sx0 = st9.bay[1]
-            sx1 = sx0 + (a.rect[1] - a.rect[0])
-            sr = (sx0, sx1, a.rect[2], a.rect[3])
-            ox2 = overlap_1d(sr[0], sr[1], b.rect[0], b.rect[1])
-            ent2 = overlap_1d(sr[0], sr[1], ent["x0"], ent["x1"]) if ent else None
-            shared_bay = overlap_1d(sr[0], sr[1], st9.bay[0], st9.bay[1])
-            shared_ret = overlap_1d(sr[0], sr[1], st9.ret[0], st9.ret[1]) if st9.ret else None
-            out.append({
-                "name": "ST9.cross 移到港湾东缘起 300 的标准位",
-                "rect": sr,
-                "overlap": max(0, ox2),
-                "ent": max(0, ent2),
-                "note": "新位置 %s；与 X3 交叠 %s cm；与步行街口 x 投影 %s；与港湾 x 投影 %s；与返程下车点 x 投影 %s" % (
-                    fmt_rect(sr), num(max(0, ox2)), fmt_ov(ent2),
-                    fmt_ov(shared_bay), fmt_ov(shared_ret)),
-            })
-    return out
+        for key in ("connectors", "ramps", "ramp", "rampEast", "stalls"):
+            items = bank.get(key, [])
+            if isinstance(items, dict):
+                items = [items]
+            if not isinstance(items, list):
+                items = [None]
+            for obj in items:
+                r = parse_rect(obj)
+                if r is None:
+                    rep.add("ERROR", "结构错误", inp.rel, prefix + key, key,
+                            "有效矩形", repr(obj)[:80], "无法排除连接区阻挡")
+                else:
+                    rects.append((prefix + key, obj.get("id"), r))
+                    inp.sig["access:%s%s:%s" % (prefix, key, obj.get("id"))] = r
+        trees = bank.get("trees")
+        valid = [parse_point(t) for t in trees] if isinstance(trees, list) else [None]
+        if None in valid:
+            rep.add("ERROR", "结构错误", inp.rel, prefix + "trees", "trees",
+                    "树木平面点数组", repr(trees)[:90], "无效点不参与推导")
+        coords = sorted(p for p in valid if p is not None)
+        inp.sig[prefix + "trees"] = coords
+        points.extend((prefix + "trees", x, y) for x, y in coords)
+    # 完整版新增的摆件只在对应输入检查，底图不含补丁物件。
+    props = inp.data.get("props", [])
+    for obj in props if isinstance(props, list) else ():
+        if isinstance(obj, dict) and is_num(obj.get("x")) and is_num(obj.get("y")):
+            points.append((obj.get("id"), obj["x"], obj["y"]))
+    return rects, points
 
 
-# ---------------------------------------------------------------------------
-# 输出
-# ---------------------------------------------------------------------------
+def blockers_in(areas, obstacles):
+    rects, points = obstacles
+    blocked = set()
+    for region in areas:
+        for tag, cid, rect in rects:
+            if relation(region, rect)[1] > 0:
+                blocked.add("%s[%s]" % (tag, cid))
+        for name, x, y in points:
+            if region[0] <= x <= region[1] and region[2] <= y <= region[3]:
+                blocked.add("%s(%s,%s)" % (name, num(x), num(y)))
+    return sorted(blocked)
 
-def render_input(inp, rep, pairs, roads, links, info, cands, ent, blockers):
+
+def check_street_link(inp, rep, ent, links, obstacles):
+    if ent is None:
+        return
+    st = next((s for s in inp.stations if s.sid == "ST9"), None)
+    if st is None or not st.bay or not st.plat or not st.cross:
+        return
+    spec = inp.data.get("pedestrianAccess")
+    route = spec.get("streetLink") if isinstance(spec, dict) else None
+    entry = parse_point(route.get("entryX")) if isinstance(route, dict) else None
+    link = parse_point(links.get("ST9"))
+    side = next((b for b in inp.bands_f if b.key == "side" and b.tier == 0
+                 and b.y1 == st.plat[2]), None)
+    if (not entry or not link or not side or side.y1 - side.y0 < 200 or ent["y"] > side.y0
+            or inp.street.get("id") != "W01" or route.get("id") != "W01"
+            or route.get("via") != "X3" or route.get("side") != "S"
+            or not ent["x0"] <= entry[0] <= entry[1] <= ent["x1"]
+            or entry[1] - entry[0] < DOC["walkMin"] or link[1] - link[0] < DOC["walkMin"]
+            or st.cross[0] < st.bay[1] or not st.cross[0] <= link[0] < link[1] <= st.cross[1]):
+        rep.add("ERROR", "步行街连接错误", inp.rel, "W01 × X3", "streetLink",
+                "最低阶经南侧人行道接港湾东侧 ST9，连续净宽至少 200 cm",
+                repr(route), "22 §4.4")
+        return
+    y = side.y1
+    areas = [(entry[0], entry[1], ent["y"], y),
+             (min(entry[0], link[0]), max(entry[1], link[1]), y - 200, y),
+             (link[0], link[1], y, st.cross[2])]
+    hits = blockers_in(areas, obstacles)
+    rep.add("ERROR" if hits else "说明", "步行街连接受阻" if hits else "步行街连接",
+            inp.rel, "W01 × X3", "streetLink", "W01 经南侧人行道到 ST9.cross",
+            "、".join(hits) if hits else "X3 共享 ST9.cross，连接区无已知占用 " + str(areas),
+            "22 §4.4，折线按矩形逐段核对")
+
+
+def render_input(inp, rep, pairs, roads, links, ent):
     rel = inp.rel
     lines = []
     lines.append("---- %s ----" % rel)
@@ -1427,48 +1368,18 @@ def render_input(inp, rep, pairs, roads, links, info, cands, ent, blockers):
             fmt_rect(cross.rect), "有" if s.row is not None else "无"))
         for r in rows:
             extra = ""
-            if r["cls"] == "需沿步行带绕行" and r["dist"] is not None:
+            if r["dist"] is not None:
                 extra = " | 沿带水平间隙=%s cm" % num(r["dist"])
             if r["reason"]:
-                extra += " | 受阻=%s" % r["reason"]
+                extra += " | 说明=%s" % r["reason"]
             lines.append("        %s: 分类=%s | 形态=%s | 共享边长=%s cm | 紧邻带=%s | 元素=%s | 间隙=%s%s" % (
                 r["label"], r["cls"], r["kind"], num(r["shared"]),
                 r["band"].key if r["band"] is not None else "无",
                 r["elem"] or "—",
                 num(r["gap"]) if r["gap"] is not None else "—", extra))
     lines.append("")
-    if info is not None:
-        lines.append("==== ST9.cross 与 X3 专项 ====")
-        lines.append("ST9.cross | %s | 面积 %s cm²" % (fmt_rect(info["a"].rect), num(info["a_area"])))
-        lines.append("X3        | %s | 面积 %s cm²" % (fmt_rect(info["b"].rect), num(info["b_area"])))
-        lines.append("形态=%s | 交叠 %s×%s = %s cm² | 并集 %s cm² | 重复 %s cm² | 最多 %d 层" % (
-            info["kind"], num(info["ox"]), num(info["oy"]), num(info["area"]),
-            num(info["union"]), num(info["dup"]), info["maxc"]))
-        if ent is not None:
-            lines.append("步行街口 | x %s…%s | y = %s | 宽 %s cm | 取自 far.street 第 %d 段台阶" % (
-                num(ent["x0"]), num(ent["x1"]), num(ent["y"]), num(ent["ent_w"]), ent["seg_index"]))
-            lines.append("步行街口对齐 | ST9.cross x 投影重叠 %s cm | X3 x 投影重叠 %s cm" % (
-                num(info["a_ent"]), num(info["b_ent"])))
-            lines.append("几何可行性 | 步行街口内不被 ST9.cross 占用的最大连续宽度 %s cm；一条 %s cm 宽斑马线%s同时落在步行街口内且与 ST9.cross 不重叠" % (
-                num(info["ent_free_max"]), num(info["need"]),
-                "可以" if info["feasible"] else "不能"))
-            if blockers:
-                lines.append("走廊占用 | %s" % "；".join(
-                    "%s %s[%s] %s 占用 %s cm²" % (k, t, c, fmt_rect(r), num(ar))
-                    for k, t, c, r, ar in blockers))
-            else:
-                lines.append("走廊占用 | 步行街口与对岸路之间没有建筑或车位占用")
-        for c in inp.crossings:
-            if c.cid in ("ST9.cross", "ST10.cross"):
-                lines.append("相关站点 | %s %s，斑马线 x %s…%s" % (
-                    c.cid, c.name, num(c.rect[0]), num(c.rect[1])))
-        lines.append("")
-        lines.append("==== 候选整改复算（不改图） ====")
-        for c in cands:
-            lines.append("%s | 新矩形=%s | 两横道 x 交叠=%s cm | 与步行街口重叠=%s cm" % (
-                c["name"], fmt_rect(c["rect"]) if c["rect"] else "不变",
-                num(c["overlap"]), num(c["ent"]) if c["ent"] is not None else "—"))
-            lines.append("        %s" % c["note"])
+    if ent is not None:
+        lines.append("步行街口 | x %s…%s | y = %s" % (num(ent["x0"]), num(ent["x1"]), num(ent["y"])))
     return lines
 
 
@@ -1541,12 +1452,12 @@ def main(argv=None):
         check_sizes(inp, rep)
         check_rows(inp, rep)
         pairs, roads = pair_analysis(inp, rep)
-        links = station_links(inp, rep)
+        spec = check_access_spec(inp, rep)
+        obstacles = access_obstacles(inp, rep)
+        links = station_links(inp, rep, spec, obstacles)
         ent = street_entrance(inp, rep)
-        info = st9_x3_focus(inp, rep, ent, pairs)
-        blockers = info["blockers"] if info is not None else []
-        cands = candidate_eval(inp, rep, info, ent) if info is not None else []
-        per_input[inp.rel] = (pairs, roads, links, info, cands, ent, blockers)
+        check_street_link(inp, rep, ent, spec, obstacles)
+        per_input[inp.rel] = (pairs, roads, links, ent)
 
     if len(parsed) == 2:
         a, b = parsed[0], parsed[1]
@@ -1573,8 +1484,8 @@ def main(argv=None):
             out.append("      %s （未能读取）" % rel)
     out.append("")
     for inp in parsed:
-        pairs, roads, links, info, cands, ent, blockers = per_input[inp.rel]
-        out.extend(render_input(inp, rep, pairs, roads, links, info, cands, ent, blockers))
+        pairs, roads, links, ent = per_input[inp.rel]
+        out.extend(render_input(inp, rep, pairs, roads, links, ent))
         out.append("")
     out.append("---- 输入文件运行后 SHA-256 ----")
     for rel in REL_INPUTS:
