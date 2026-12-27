@@ -4,7 +4,7 @@
 
 只使用 Python 标准库。不导入、不调用任何合并脚本或其他外部程序来计算期望值。
 折线长度、路段方向、停靠序列、停靠侧别、首尾间距与班距都由本检查器从输入自身
-推导；初版设计文档写明的参数只作为带出处的对照值，不参与复算。不写任何输入文件。
+推导。另按 22 第 4.4 节核定 L3 里程、调度与整桥限速。不写任何输入文件。
 
 诊断分三级：ERROR（数据不一致或结构错误）、WARN（待裁定）、说明（已核对一致或
 仅作记录）。只有 ERROR 影响退出码。
@@ -41,7 +41,7 @@ MISSING = object()
 L3_FORBIDDEN = ("ST17",)
 EPS = 1e-9
 
-# 初版设计文档写明的对照值。出处写在 DOC_SRC 里，命中只作说明，偏离记为待裁定。
+# L3 里程、调度和 BR1 限速按 22 第 4.4 节定稿值验收。其他设计对照仍保留说明和警告。
 ACCEL_DECEL_SEC = Fraction(3, 2)
 DOC_SRC = {
     "north.cruise": "初版 4.1 车辆方案、4.3 公交线路",
@@ -69,11 +69,11 @@ DOC_L3 = {"length": 27100, "turnaround": 800, "loopSec": 72, "buses": 2,
 
 UNVERIFIED_ITEMS = [
     "本检查器不读取 git；实际读取的提交号由核验报告另行记录。",
-    "北岸线与 L3 的整圈时长、班距均为静态估算，不是引擎实测值；真实行车、停靠与班距待引擎实测。",
+    "北岸计时为静态估算，L3 采用计划调度。实际行车、停靠与班距待引擎实测。",
     "北岸线数据中没有声明停靠顺序字段，上下行的站点与先后顺序完全由折线几何与站点走廊推导。",
     "北岸单程 84 秒的复算依赖「只计中途站」与「每站 dwell 加进出站各 1.5 秒」两项口径；进出站加减速秒数不在数据内。",
-    "L3 整圈 72 秒在数据与初版 10.4 中都没有给出公式，本检查器只核对 36 = 72 / 2 的内部一致性。",
-    "L3 声明的回转 800 cm 在数据中没有可复算的几何依据；两处首尾间距合计 600 cm，与 800 相差 200 cm。",
+    "L3 以 ST4 为调度基准。提前等发、港湾占用和让行造成的延误待实测。",
+    "L3 两端合计预留 800 cm，首尾直线间距只作下界。实际回转轨迹与车速未核。",
     "旧北岸七站（ST0–ST4、ST7、ST8）的步行距离本轮不重算。",
     "折线只按轴向段处理，不含坡度、桥面抬高、限速分段与真实寻路。",
     "站点走廊由港湾与下车点的 y 间隙推出，不含车道宽度内的实际行驶轨迹。",
@@ -708,6 +708,14 @@ def check_north_timing(ctx, file, timing, results, stations, orders,
 def check_l3(ctx, file, ds, stations, stations_ok):
     """跨江线 L3 的双向折线、停靠顺序、侧别与计时。"""
     fnd = ctx.fnd
+    bridge = ds.get("bridge")
+    if not isinstance(bridge, dict):
+        field_error(fnd, file, "BR1", "bridge", ds, "bridge", "对象", line="L3")
+    elif not is_num(bridge.get("speed")):
+        field_error(fnd, file, "BR1", "bridge.speed", bridge, "speed", "有限数值", line="L3")
+    elif bridge["speed"] != 500:
+        fnd.error("全桥限速不符", file, "BR1", "bridge.speed", "500 cm/s",
+                  fmt(bridge["speed"]), "含南北引道，见 22 第 4.4 节", line="L3")
     cl = ds.get("crossLine")
     if not isinstance(cl, dict):
         fnd.error("输入字段缺失" if "crossLine" not in ds else "字段类型错误",
@@ -731,8 +739,9 @@ def check_l3(ctx, file, ds, stations, stations_ok):
             report_polyline(ctx, file, "L3", direction, segs, legs, total)
             ref = key + "Len"
             if not same_num(total, DOC_L3[ref]):
-                fnd.warn("分向里程与初版不一致", file, "L3", "crossLine." + key,
-                         fmt(DOC_L3[ref]), fmt(total), DOC_SRC["l3." + ref])
+                fnd.error("分向里程不符", file, "L3", "crossLine." + key,
+                          fmt(DOC_L3[ref]), fmt(total), DOC_SRC["l3." + ref],
+                          direction=direction)
         else:
             ctx.out("  L3 %s：折线含非法段，不列分段，不计算里程与停靠"
                     % direction)
@@ -774,13 +783,13 @@ def check_l3(ctx, file, ds, stations, stations_ok):
                       "不小于上行与下行之和 %s cm" % fmt(up_total + dn_total),
                       fmt(declared_len))
         elif not same_num(turnaround, DOC_L3["turnaround"]):
-            fnd.warn("回转里程待裁定", file, "L3", "crossLine.length",
-                     "回转 %s cm（初版 10.4）" % fmt(DOC_L3["turnaround"]),
-                     "%s cm" % fmt(turnaround), DOC_SRC["l3.turnaround"])
+            fnd.error("回转预留不符", file, "L3", "crossLine.length",
+                      "两端合计预留 800 cm", "%s cm" % fmt(turnaround),
+                      DOC_SRC["l3.turnaround"])
         else:
-            fnd.note("回转与初版一致", file, "L3", "crossLine.length",
-                     "回转 %s cm（初版 10.4）" % fmt(DOC_L3["turnaround"]),
-                     "%s cm" % fmt(turnaround), DOC_SRC["l3.turnaround"])
+            fnd.note("回转预留一致", file, "L3", "crossLine.length",
+                     "两端合计预留 800 cm", "%s cm" % fmt(turnaround),
+                     "首尾直线间距只作下界，不再加到折线上")
         ctx.l3_rows.append({"file": file, "up": up_total, "down": dn_total,
                             "length": float(declared_len),
                             "turnaround": turnaround})
@@ -806,14 +815,6 @@ def check_l3(ctx, file, ds, stations, stations_ok):
                           "%s cm" % fmt(turnaround),
                           "折线不含回转；回转里程必须覆盖上行末点到下行首点、"
                           "下行末点到上行首点两处间距")
-            elif turnaround >= 0 and not same_num(turnaround, gap_far + gap_near):
-                fnd.warn("回转与首尾间距不一致", file, "L3", "crossLine.length",
-                         "回转里程至少覆盖两处直线间距之和 %s cm"
-                         % fmt(gap_far + gap_near),
-                         "%s cm" % fmt(turnaround),
-                         "差额 %s cm；初版 10.4 只给回转 %s cm，数据中无可复算依据"
-                         % (fmt(turnaround - (gap_far + gap_near)),
-                            fmt(DOC_L3["turnaround"])))
     else:
         fnd.note("派生结果受阻", file, "L3", "crossLine.up/down",
                  "两向折线端点可判定", "端点不可判定，首尾间距未核验")
@@ -920,28 +921,23 @@ def check_l3(ctx, file, ds, stations, stations_ok):
         fnd.note("派生结果受阻", file, "L3", "crossLine.interval",
                  "车辆数为正整数", "车辆数非法，班距无法核验；其余检查继续")
 
-    if loop_sec is not None and turnaround is not None and turnaround >= 0:
-        base = up_total + dn_total
-        cands = []
-        for label, dist in (("上行 + 下行", base),
-                           ("表内 length", float(declared_len))):
-            t = Fraction(dist) / Fraction(900)
-            cands.append((label, dist, float(t)))
-        ctx.out("  L3 计时：表内 loopSec = %s 秒、buses = %s、interval = %s 秒"
-                % (fmt(cl.get("loopSec")), fmt(cl.get("buses")),
-                   fmt(cl.get("interval"))))
-        for label, dist, t in cands:
-            ctx.out("    假设全程不限速，按 %s %s cm / 900 cm/s = %s 秒；与表内差 %s 秒"
-                    % (label, fmt(dist), fmt(t), fmt(loop_sec - t)))
-        fnd.warn("整圈口径待裁定", file, "L3", "crossLine.loopSec",
-                 "数据或初版 10.4 中给出整圈公式",
-                 fmt(cl.get("loopSec")),
-                 "只有 interval = loopSec / buses 的内部一致性可核；"
-                 "折线 %s cm，桥上 500 的适用边界、停靠与回转耗时尚需核实" % fmt(base))
-
-    for key, want in (("length", DOC_L3["length"]), ("loopSec", DOC_L3["loopSec"]),
-                      ("buses", DOC_L3["buses"]), ("interval", DOC_L3["interval"]),
-                      ("fare", DOC_L3["fare"]), ("hours", DOC_L3["hours"])):
+    # 固定计划与算术关系分别校验，不能让成比例改动的错值互相抵消。
+    for key, got in (("length", to_float(cl.get("length"))), ("loopSec", loop_sec),
+                     ("buses", buses if buses_ok else None), ("interval", interval)):
+        if got is None:
+            continue
+        want = DOC_L3[key]
+        if got != want:
+            fnd.error("整圈里程不符" if key == "length" else "调度定值不符",
+                      file, "L3", "crossLine." + key, fmt(want), fmt(got),
+                      "22 第 4.4 节，长度单位 cm，时间单位秒")
+        else:
+            fnd.note("与定稿一致", file, "L3", "crossLine." + key,
+                     fmt(want), fmt(got), DOC_SRC["l3." + key])
+    if (loop_sec, buses, interval) == (DOC_L3["loopSec"], DOC_L3["buses"], DOC_L3["interval"]):
+        ctx.out("  L3 调度基准 ST4，计划 72 秒 / 2 车 = 36 秒一班。实际让行与停靠另验。")
+    ctx.out("  静态计时按 BR1 全段限速，分段复算见 check_bridge_route.py。")
+    for key, want in (("fare", DOC_L3["fare"]), ("hours", DOC_L3["hours"])):
         got = cl.get(key)
         if got is None:
             continue
@@ -958,6 +954,8 @@ def build_view(ds):
     if not isinstance(ds, dict):
         return {}
     v = {k: ds[k] for k in ("routeUp", "routeDown", "crossLine") if k in ds}
+    if isinstance(ds.get("bridge"), dict) and "speed" in ds["bridge"]:
+        v["bridge.speed"] = ds["bridge"]["speed"]
     checks = ds.get("checks")
     if isinstance(checks, dict) and "timing" in checks:
         v["checks.timing"] = checks["timing"]

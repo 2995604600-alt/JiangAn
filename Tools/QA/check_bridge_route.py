@@ -4,7 +4,7 @@
 
 只使用 Python 标准库。不导入、不调用任何合并脚本或其他外部程序来计算期望值。
 桥的外框、车道、人行道、引道与主桥的拼接，以及 L3 折线与各分区的几何裁切，
-都由本检查器从输入自身推导；初版设计文档写明的参数只作为带出处的对照值。
+都由本检查器从输入自身推导。另按 22 第 4.4 节核定 L3 里程、调度与整桥限速。
 不写任何输入文件。
 
 诊断分三级：ERROR（数据不一致或结构错误）、WARN（待裁定）、说明（已核对一致或
@@ -34,17 +34,20 @@ BASELINE_COMMIT = "8dc885d3d24a13299d43a4354001e3204ba3f055"
 
 EPS = 1e-9
 CRUISE_SPEED = 900.0
+BRIDGE_SPEED = 500
+# 22 第 4.4 节。里程由两向折线独立求和后再核对两端预留。
+L3_PLAN = {"length": 27100, "turnaround": 800, "oneWay": 13150,
+           "loopSec": 72, "buses": 2, "interval": 36}
 
 DOC_SRC = {
     "cruise": "初版 4.1 车辆方案：跨江线小巴巡航 900 cm/s",
-    "bridgeSpeed": "初版 4.1 车辆方案与 10.2 桥位与尺寸：桥上 500 cm/s",
+    "bridgeSpeed": "22 第 4.4 节：BR1 全段含南北引道限速 500 cm/s",
     "playerCar": "初版 4.1、10.5、10.7：玩家轿车桥上 500、桥头回转 300，只适用于玩家车辆",
-    "busTurn": "初版 4.2 道路规格：公交回转半径 300",
     "turnaround": "初版 10.4 跨江公交线 L3：回转 800 cm",
     "rightDrive": "初版 10.4 跨江公交线 L3：靠右行驶",
-    "noStop": "初版 10.2、10.4：桥上不设站台、不停车",
+    "noStop": "初版 10.2、10.4：桥上不设站台，不作站点停靠，遇人仍须停车",
     "noUturn": "初版 10.2、10.5、10.7：引道段禁止掉头",
-    "crossing": "初版 10.6 桥头斑马线与让行：车辆在斑马线前 300 cm 减速到 300 cm/s，遇人停车",
+    "crossing": "初版 10.6 桥头斑马线与让行：入口前 300 cm 开始减速，穿越时至多 300 cm/s，遇人停车，耗时计入实际行程",
     "width": "初版 10.2 桥位与尺寸：总宽 800、车行道 600、双向各 300、人行道各 100",
     "vertical": "初版 10.3 竖向：主桥 8 段、每段 462.5、每段抬升 50、中段 z 200、纵坡 10.8%、净空 320",
 }
@@ -54,10 +57,10 @@ UNVERIFIED_ITEMS = [
     "限速口径的匀速时间不是实速；真实行车、停靠、班距与加减速待引擎实测。",
     "桥下净空 320 只能由桥面中段 z 与水面 z 复算，模型实物净空未核。",
     "主桥斜长只按数据给出的段数、段长与每段抬升计算，不含桥面横坡与伸缩缝。",
-    "L3 两端回转轨迹、端站调度与停站秒数在两份输入与初版中都没有给出，72 秒无法独立推出。",
+    "L3 在 ST4 按 72 秒周期调度。两端回转轨迹、等发与停靠耗时待实测。",
     "桥区内停靠与引道掉头只查静态几何与站点走廊，不含动态调度。",
     "初版 10.5、10.7 的玩家驾驶规则不适用于小巴，本轮未套用。",
-    "桥区内斑马线只记录路线是否穿过，不含减速、让行与行人交互的动态耗时。",
+    "X4、X5 的减速、穿越、停车让行和恢复加速计入实际行程，动态耗时待实测。",
 ]
 
 
@@ -382,6 +385,9 @@ def load_bridge(fnd, file, ds):
         ok = False
     else:
         b["speed"] = speed
+        if speed != BRIDGE_SPEED:
+            fnd.error("全桥限速不符", file, "BR1", "bridge.speed", "500 cm/s",
+                      repr(speed), DOC_SRC["bridgeSpeed"], line="BR1")
 
     piers = br.get("piers")
     if "piers" not in br:
@@ -1074,7 +1080,7 @@ def check_stops_and_uturn(ctx, file, b, ds, cl, res):
                 % (sid, fmt_num(cor[0]), fmt_num(cor[1]), fmt_num(cx), shape))
         if kind == "正长度" and on_bridge_x:
             fnd.error("桥区内停靠", file, "L3", "crossLine.stops",
-                      "桥上不设站台、不停车（初版 10.2、10.4）",
+                      "桥上不设站台，不作站点停靠，遇人仍须停车（初版 10.2、10.4）",
                       "站点 %s 的走廊 y %s…%s 与桥区正长度重叠，cx = %s 在桥面内"
                       % (sid, fmt_num(cor[0]), fmt_num(cor[1]), fmt_num(cx)),
                       line="L3")
@@ -1092,7 +1098,7 @@ def check_stops_and_uturn(ctx, file, b, ds, cl, res):
 
 
 def check_timing(ctx, file, b, res):
-    """平面长度、斜长与两档限速的匀速时间；不把斜长写回里程。"""
+    """按 BR1 含两端引道的整段限速计算平面匀速时间，斜长只作参考。"""
     fnd = ctx.fnd
     ctx.out("[4] 平面长度、斜长与限速口径时间")
     if b is None or not b["ok"] or "speed" not in b:
@@ -1111,9 +1117,11 @@ def check_timing(ctx, file, b, res):
     both_bridge = up["bridge"] + dn["bridge"]
     both_outside = up["outside"] + dn["outside"]
     both_total = up["total"] + dn["total"]
-    main_both = up["zone"]["主桥"] + dn["zone"]["主桥"]
-    rest = both_total - main_both
-
+    for key, direction, data in (("up", "上行", up), ("down", "下行", dn)):
+        if abs(data["total"] - L3_PLAN["oneWay"]) > EPS:
+            fnd.error("分向里程不符", file, "L3", "crossLine." + key,
+                      "13150 cm", "%s cm" % fmt_num(data["total"]),
+                      line="L3", direction=direction)
     if not math.isfinite(both_total):
         fnd.error("里程溢出", file, "L3", "crossLine.up/down",
                   "有限双向里程", fmt([up["total"], dn["total"]]), line="L3")
@@ -1123,39 +1131,17 @@ def check_timing(ctx, file, b, res):
     ctx.out("  双向平面长度 %s cm：桥区 %s cm、桥外 %s cm"
             % (fmt_num(both_total), fmt_num(both_bridge),
                fmt_num(both_outside)))
-    t_all = both_bridge / speed + both_outside / CRUISE_SPEED
-    t_main = main_both / speed + rest / CRUISE_SPEED
-    if not math.isfinite(t_all) or not math.isfinite(t_main):
-        fnd.error("计时溢出", file, "BR1", "bridge.speed",
-                  "限速折算时间有限", repr(speed), line="BR1")
+    if speed != BRIDGE_SPEED:
         return
+    t_all = both_bridge / speed + both_outside / CRUISE_SPEED
     ctx.out("  整段 BR1 按 %s cm/s、桥外按 %s cm/s：%s ÷ %s + %s ÷ %s = %s 秒"
             % (fmt_num(speed), fmt_num(CRUISE_SPEED), fmt_num(both_bridge),
                fmt_num(speed), fmt_num(both_outside), fmt_num(CRUISE_SPEED),
                fmt_num(round(t_all, 4))))
-    ctx.out("  仅主桥按 %s cm/s、其余按 %s cm/s：%s ÷ %s + %s ÷ %s = %s 秒"
-            % (fmt_num(speed), fmt_num(CRUISE_SPEED), fmt_num(main_both),
-               fmt_num(speed), fmt_num(rest), fmt_num(CRUISE_SPEED),
-               fmt_num(round(t_main, 4))))
-    ctx.out("  两者都是限速口径的平面匀速时间，不含回转、停靠与加减速，也不是实速")
-
-    if abs(speed - 500.0) > EPS:
-        fnd.warn("与初版不一致", file, "BR1", "bridge.speed", "500 cm/s",
-                 "%s cm/s" % fmt_num(speed), DOC_SRC["bridgeSpeed"],
-                 line="BR1")
-    else:
-        fnd.note("与初版一致", file, "BR1", "bridge.speed", "500 cm/s",
-                 "%s cm/s" % fmt_num(speed), DOC_SRC["bridgeSpeed"],
-                 line="BR1")
-    fnd.note("限速口径时间", file, "L3", "crossLine.loopSec",
-             "整段 BR1 限速 %s 秒；仅主桥限速 %s 秒"
-             % (fmt_num(round(t_all, 2)), fmt_num(round(t_main, 2))),
-             "按 %s 与 %s cm/s 两档平面匀速计算"
-             % (fmt_num(speed), fmt_num(CRUISE_SPEED)),
-             "限速不是实速；不含回转、停靠与加减速；%s；%s"
-             % (DOC_SRC["bridgeSpeed"], DOC_SRC["cruise"]), line="L3")
+    fnd.note("限速口径时间", file, "L3", "bridge.speed", DOC_SRC["bridgeSpeed"],
+             "整段 BR1 限速，双向平面匀速 %s 秒" % fmt_num(round(t_all, 4)),
+             "不含回转、停靠、加减速与让行，不能据此推算调度周期", line="L3")
     res["t_all"] = t_all
-    res["t_main"] = t_main
     res["both_bridge"] = both_bridge
     res["both_outside"] = both_outside
 
@@ -1197,13 +1183,16 @@ def check_turnaround(ctx, file, b, cl, res):
         fnd.error("参数非法", file, "L3", "crossLine.length", "正数",
                   fmt_num(declared), line="L3")
         declared = None
+    if declared is not None and declared != L3_PLAN["length"]:
+        fnd.error("整圈里程不符", file, "L3", "crossLine.length",
+                  "27100 cm", "%s cm" % fmt_num(declared), line="L3")
     if declared is not None and res.get("both_total") is not None:
         turn = declared - res["both_total"]
         ctx.out("  表内 length %s cm − 双向折线 %s cm = %s cm（表内回转里程）"
                 % (fmt_num(declared), fmt_num(res["both_total"]),
                    fmt_num(turn)))
-        if abs(turn - 800.0) <= EPS:
-            fnd.note("与初版一致", file, "L3", "crossLine.length",
+        if abs(turn - L3_PLAN["turnaround"]) <= EPS:
+            fnd.note("回转预留一致", file, "L3", "crossLine.length",
                      "800 cm", "%s cm" % fmt_num(turn),
                      DOC_SRC["turnaround"], line="L3")
         if turn < 0:
@@ -1211,20 +1200,16 @@ def check_turnaround(ctx, file, b, cl, res):
                       "不小于双向折线长度 %s cm"
                       % fmt_num(res["both_total"]),
                       "%s cm" % fmt_num(turn), line="L3")
-        elif gaps is not None and turn + EPS < gaps[0] + gaps[1]:
+        elif abs(turn - L3_PLAN["turnaround"]) > EPS:
+            fnd.error("回转预留不符", file, "L3", "crossLine.length",
+                      "两端合计预留 800 cm", "%s cm" % fmt_num(turn),
+                      DOC_SRC["turnaround"], line="L3")
+        if turn >= 0 and gaps is not None and turn + EPS < gaps[0] + gaps[1]:
             fnd.error("回转里程不足", file, "L3", "crossLine.length",
                       "至少覆盖两处直线间距之和 %s cm"
                       % fmt_num(gaps[0] + gaps[1]),
                       "%s cm" % fmt_num(turn),
                       "两处间距是下界，不与回转相加", line="L3")
-        elif gaps is not None:
-            diff = turn - (gaps[0] + gaps[1])
-            fnd.warn("回转口径待裁定", file, "L3", "crossLine.length",
-                     "回转里程至少覆盖两处直线间距之和 %s cm"
-                     % fmt_num(gaps[0] + gaps[1]),
-                     "%s cm" % fmt_num(turn),
-                     "差额 %s cm 不认定为错误；两处间距是下界，不与回转相加；%s"
-                     % (fmt_num(diff), DOC_SRC["busTurn"]), line="L3")
     elif declared is not None:
         fnd.note("派生结果受阻", file, "L3", "crossLine.length",
                  "双向折线长度可判定", "双向折线未完成复算，回转未核",
@@ -1255,6 +1240,13 @@ def check_turnaround(ctx, file, b, cl, res):
                       fmt_num(buses), line="L3")
         else:
             buses_ok = True
+    # 分别核定调度参数，并保留独立的算术检查。
+    for key, value in (("loopSec", loop_sec), ("buses", buses if buses_ok else None),
+                       ("interval", interval)):
+        if value is not None and value != L3_PLAN[key]:
+            fnd.error("调度定值不符", file, "L3", "crossLine." + key,
+                      str(L3_PLAN[key]), fmt_num(value),
+                      "22 第 4.4 节，ST4 错峰发车，时间单位秒", line="L3")
     if loop_sec is not None and buses_ok and interval is not None:
         exp = math.floor(Fraction(loop_sec) / int(buses) + Fraction(1, 2))
         if abs(interval - exp) > EPS:
@@ -1265,7 +1257,7 @@ def check_turnaround(ctx, file, b, cl, res):
         else:
             fnd.note("班距内部一致", file, "L3", "crossLine.interval",
                      "%s 秒" % fmt_num(exp), "%s 秒" % fmt_num(interval),
-                     "只证明 interval = loopSec / buses，不证明 72 秒本身",
+                     "计划值另行核对，实际班距受等发、让行和共用港湾影响",
                      line="L3")
     elif interval is not None and not buses_ok:
         fnd.note("派生结果受阻", file, "L3", "crossLine.interval",
@@ -1278,16 +1270,9 @@ def check_turnaround(ctx, file, b, cl, res):
                    fmt_num(interval) if interval is not None
                    else fmt(cl.get("interval"))))
         if res.get("t_all") is not None:
-            ctx.out("  距表内 loopSec %s 秒：整段 BR1 限速口径差 %s 秒；"
-                    "仅主桥限速口径差 %s 秒"
-                    % (fmt_num(loop_sec),
-                       fmt_num(round(loop_sec - res["t_all"], 2)),
-                       fmt_num(round(loop_sec - res["t_main"], 2))))
-        fnd.warn("整圈口径待裁定", file, "L3", "crossLine.loopSec",
-                 "数据或初版给出整圈公式", "%s 秒" % fmt_num(loop_sec),
-                 "缺回转轨迹与车速、端站调度、停站与加减速、取整方式；"
-                 "不得套用玩家车 300 cm/s 或 M11 的停站秒数；%s"
-                 % DOC_SRC["playerCar"], line="L3")
+            ctx.out("  距表内 loopSec %s 秒：整段 BR1 限速口径差 %s 秒，"
+                    "不据此倒推停站时间"
+                    % (fmt_num(loop_sec), fmt_num(round(loop_sec - res["t_all"], 2))))
 
 
 def check_crossings(ctx, file, ds, res):
@@ -1309,6 +1294,7 @@ def check_crossings(ctx, file, ds, res):
                  "两个方向的裁切都可判定",
                  "至少一个方向未完成裁切，斑马线关系未核", line="L3")
         return
+    timed_hits = []
     for i, cr in enumerate(holder):
         field = "crossCrossings[%d]" % i
         if not isinstance(cr, dict):
@@ -1339,6 +1325,8 @@ def check_crossings(ctx, file, ds, res):
                 for lo, hi in union_runs(runs):
                     hits.append((direction, x, lo, hi))
         for direction, x, a, b2 in hits:
+            if cid in ("X4", "X5"):
+                timed_hits.append((cid, direction, b2 - a))
             fnd.note("路线穿过斑马线", file, "L3", field,
                      "记录路线与桥区内斑马线的静态关系",
                      "%s %s 在 x = %s 穿过 y %s…%s"
@@ -1350,6 +1338,20 @@ def check_crossings(ctx, file, ds, res):
                      "%s 的 y %s…%s 与两向折线无正长度重叠"
                      % (cid, fmt_num(span_y[0]), fmt_num(span_y[1])),
                      line="L3")
+
+    # 只在四次标准穿越都可核实时给出条件估算。无需假定实际等候秒数。
+    required = {(cid, dr) for cid in ("X4", "X5") for dr in ("上行", "下行")}
+    if (res.get("t_all") is not None and len(timed_hits) == len(required)
+            and {(cid, dr) for cid, dr, _ in timed_hits} == required
+            and all(abs(length - 300) <= EPS for _, _, length in timed_hits)):
+        approach = 300
+        target = 300
+        decel = 2 * approach / (BRIDGE_SPEED + target)
+        extra = sum(decel + length / target - (approach + length) / BRIDGE_SPEED
+                    for _, _, length in timed_hits)
+        ctx.out("  X4、X5 共 %d 次穿越。假设从 500 匀减速到 300 cm/s、无人、"
+                "各区间独立，减速及穿越比全速多 %.2f 秒。"
+                "未计恢复加速及等待，不追加到计划周期。" % (len(timed_hits), extra))
 
 
 def check_l3(ctx, file, ds, b):

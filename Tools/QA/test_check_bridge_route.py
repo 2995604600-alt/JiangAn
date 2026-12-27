@@ -10,9 +10,8 @@
 自动清理，脚本收尾再核对一次本脚本自己创建的目录是否全部消失。仓库中的正式
 输入只读不改。
 
-基准夹具 minimal() 刻意不采用初版设计文档的常数：桥宽 900、车行道 660、
-车道 380 / 280、人行道各 120、限速 400、回转里程 700、loopSec 60、班距 30。
-这样任何把初版值写死的实现都会在本脚本里失败。
+基准夹具 minimal() 使用独立的桥宽、车道、坡度、分段与端点坐标。
+L3 里程与调度、BR1 限速遵守定稿约束，验证几何结果确由输入推导。
 """
 
 import json
@@ -177,14 +176,14 @@ def station(sid, cx, bay_y, ret_y):
 
 
 def minimal():
-    """最小独立对照：全部由本脚本给出，与正式输入和初版常数都不同。
+    """最小独立对照：全部由本脚本给出，几何与正式输入不同。
 
     桥 x 0…900（车行道 120…780 = 南行 120…500 + 北行 500…780，两侧人行道各
     120），y -6000…-1000；南引道 1000、主桥 3000、北引道 1000。
     主桥 8 段 × 375，每段抬升 30，中段 z 120，水面 z -100，净空 220，纵坡 8%。
-    L3 两向各 7800 cm（桥区 5000、桥外 2800）；上行 x = 250 走南行车道，
-    下行 x = 550 走北行车道；首尾间距 300 + 300 = 600；表内回转里程 700；
-    loopSec 60、2 车、班距 30。
+    L3 两向各 13150 cm（桥区 5000、桥外 8150）；上行 x = 250 走南行车道，
+    下行 x = 550 走北行车道；首尾间距 300 + 300 = 600；两端预留 800；
+    loopSec 72、2 车、班距 36。
     """
     return {
         "bridge": {
@@ -200,19 +199,19 @@ def minimal():
                      "segLen": 375, "rise": 30, "slope": 8, "clearance": 220},
             "southApproach": {"y0": -6000, "y1": -5000, "z": 0},
             "piers": [-4500, -3500, -2500],
-            "speed": 400,
+            "speed": 500,
         },
         "crossLine": {
             "id": "L3", "name": "跨江线",
-            "up": [[900, -500], [250, -500], [250, -6500], [-900, -6500]],
-            "down": [[-900, -6800], [550, -6800], [550, -800], [900, -800]],
+            "up": [[900, -500], [250, -500], [250, -6500], [-6250, -6500]],
+            "down": [[-6250, -6800], [550, -6800], [550, -800], [900, -800]],
             "stops": ["NA", "FB"],
-            "length": 16300, "loopSec": 60, "interval": 30, "buses": 2,
+            "length": 27100, "loopSec": 72, "interval": 36, "buses": 2,
             "fare": 2, "hours": "06:00–23:00", "cargo": False,
         },
         "meta": {"water": {"z": -100}},
         "stops": [station("NA", 900, (-900, -700), (-500, -300))],
-        "far": {"stops": [station("FB", -900, (-6900, -6700), (-6500, -6300))]},
+        "far": {"stops": [station("FB", -6250, (-6900, -6700), (-6500, -6300))]},
         "shops": [],
     }
 
@@ -242,7 +241,7 @@ def s01():
         code, out, err = c.run()
         eq(c, code, 0, "退出码")
         eq(c, n_errors(out), 0, "ERROR 数")
-        eq(c, n_warns(out), 4, "WARN 数")
+        eq(c, n_warns(out), 0, "WARN 数")
         eq(c, out.count("轴向总长 13150 cm"), 4, "两向两文件里程")
         eq(c, out.count("桥区 6200 cm（北引道 1400、主桥 3700、南引道 1100），"
                        "桥外 6950 cm"), 4, "桥区与桥外拆分")
@@ -252,11 +251,10 @@ def s01():
         has(c, out, "双向平面长度 26300 cm：桥区 12400 cm、桥外 13900 cm",
             "双向平面长度")
         has(c, out, "12400 ÷ 500 + 13900 ÷ 900 = 40.2444 秒", "整段限速时间")
-        has(c, out, "7400 ÷ 500 + 18900 ÷ 900 = 35.8 秒", "仅主桥限速时间")
+        hasnt(c, out, "仅主桥", "仅主桥限速不再参与验收")
         has(c, out, "合计 600 cm（两处直线间距，作下界）", "首尾间距下界")
         has(c, out, "= 800 cm（表内回转里程）", "表内回转里程")
-        has(c, out, "距表内 loopSec 72 秒：整段 BR1 限速口径差 31.76 秒；"
-                    "仅主桥限速口径差 36.2 秒", "距 72 秒")
+        has(c, out, "距表内 loopSec 72 秒：整段 BR1 限速口径差 31.76 秒", "距 72 秒")
         for sid, cor, cx in (("ST4", "-1700…-1100", "2850"),
                              ("ST9", "-8500…-7900", "-3500"),
                              ("ST10", "-8500…-7900", "-1800")):
@@ -269,8 +267,11 @@ def s01():
                                {"字段": "crossCrossings[%s]" % idx,
                                 "方向": dr}),
                    "穿过斑马线 %s %s" % (idx, dr), "缺少说明")
-        has(c, out, "ERROR 0 项，WARN 4 项，说明 74 项，未验证项 8 条", "汇总行")
+        has(c, out, "ERROR 0 项，WARN 0 项，说明 72 项，未验证项 8 条", "汇总行")
         has(c, out, "退出码：0", "自报退出码")
+        eq(c, out.count("X4、X5 共 4 次穿越"), 2, "逐图核对穿越次数")
+        eq(c, out.count("减速及穿越比全速多 2.20 秒"), 2, "无人匀减速示例")
+        hasnt(c, out, "74.2 秒", "不追加到计划周期")
         hasnt(c, err, "Traceback", "无未处理异常")
 
 
@@ -281,27 +282,24 @@ def s02():
         code, out, err = c.run()
         eq(c, code, 0, "退出码")
         eq(c, n_errors(out), 0, "ERROR 数")
-        eq(c, n_warns(out), 18, "WARN 数")
-        eq(c, kinds(out, "WARN"),
-           sorted(["与初版不一致"] * 14 + ["回转口径待裁定"] * 2
-                  + ["整圈口径待裁定"] * 2), "WARN 种类")
-        eq(c, out.count("轴向总长 7800 cm"), 4, "两向两文件里程")
+        eq(c, n_warns(out), 12, "WARN 数")
+        eq(c, kinds(out, "WARN"), ["与初版不一致"] * 12, "WARN 种类")
+        eq(c, out.count("轴向总长 13150 cm"), 4, "两向两文件里程")
         eq(c, out.count("桥区 5000 cm（北引道 1000、主桥 3000、南引道 1000），"
-                       "桥外 2800 cm"), 4, "桥区与桥外拆分")
+                       "桥外 8150 cm"), 4, "桥区与桥外拆分")
         has(c, out, "主桥平面 3000 cm；按 8 段 × 每段抬升 30 cm 的斜长 = "
                     "3009.58 cm", "斜长")
         has(c, out, "斜长与平面长度相差 9.58 cm", "斜长差值")
-        has(c, out, "双向平面长度 15600 cm：桥区 10000 cm、桥外 5600 cm",
+        has(c, out, "双向平面长度 26300 cm：桥区 10000 cm、桥外 16300 cm",
             "双向平面长度")
-        has(c, out, "10000 ÷ 400 + 5600 ÷ 900 = 31.2222 秒", "整段限速时间")
-        has(c, out, "6000 ÷ 400 + 9600 ÷ 900 = 25.6667 秒", "仅主桥限速时间")
+        has(c, out, "10000 ÷ 500 + 16300 ÷ 900 = 38.1111 秒", "整段限速时间")
+        hasnt(c, out, "仅主桥", "无第二档")
         has(c, out, "合计 600 cm（两处直线间距，作下界）", "首尾间距下界")
-        has(c, out, "= 700 cm（表内回转里程）", "表内回转里程")
-        has(c, out, "距表内 loopSec 60 秒：整段 BR1 限速口径差 28.78 秒；"
-                    "仅主桥限速口径差 34.33 秒", "距 loopSec")
+        has(c, out, "= 800 cm（表内回转里程）", "表内回转里程")
+        has(c, out, "距表内 loopSec 72 秒：整段 BR1 限速口径差 33.89 秒", "距 loopSec")
         has(c, out, "字段缺失或非法，斑马线关系未核", "斑马线条件缺失未核")
-        has(c, out, "ERROR 0 项，WARN 18 项，说明 50 项，未验证项 8 条", "汇总行")
-        hasnt(c, out, "800 cm（表内回转里程）", "不套用初版回转值")
+        has(c, out, "ERROR 0 项，WARN 12 项，说明 52 项，未验证项 8 条", "汇总行")
+        hasnt(c, out, "40.2444 秒", "不套用正式模型时间")
         hasnt(c, err, "Traceback", "无未处理异常")
 
 
@@ -315,7 +313,7 @@ def s03():
         code, out, err = c.run()
         eq(c, code, 0, "退出码")
         eq(c, n_errors(out), 0, "ERROR 数")
-        eq(c, out.count("轴向总长 7800 cm"), 4, "里程不变")
+        eq(c, out.count("轴向总长 13150 cm"), 4, "里程不变")
         hasnt(c, out, "输入字段不一致", "不比较排版")
         hasnt(c, err, "Traceback", "无未处理异常")
 
@@ -335,7 +333,7 @@ def s04():
         eq(c, code, 0, "退出码")
         eq(c, n_errors(out), 0, "ERROR 数")
         hasnt(c, out, "输入字段不一致", "无关字段不参与比较")
-        eq(c, out.count("轴向总长 7800 cm"), 4, "里程不变")
+        eq(c, out.count("轴向总长 13150 cm"), 4, "里程不变")
         hasnt(c, err, "Traceback", "无未处理异常")
 
 
@@ -344,15 +342,15 @@ def s05():
     with Case("S05 合法共线拆段") as c:
         def m(d):
             d["crossLine"]["up"] = [[900, -500], [600, -500], [250, -500],
-                                    [250, -3500], [250, -6500], [-900, -6500]]
+                                    [250, -3500], [250, -6500], [-6250, -6500]]
         fixture(c, m)
         code, out, err = c.run()
         eq(c, code, 0, "退出码")
         eq(c, n_errors(out), 0, "ERROR 数")
-        has(c, out, "L3 上行（南行）：6 个点，5 段，轴向总长 7800 cm",
+        has(c, out, "L3 上行（南行）：6 个点，5 段，轴向总长 13150 cm",
             "拆段后里程不变")
         has(c, out, "桥区 5000 cm（北引道 1000、主桥 3000、南引道 1000），"
-                    "桥外 2800 cm", "桥区不变")
+                    "桥外 8150 cm", "桥区不变")
         no_error(c, out, "同处折返", "共线拆段不算折返")
         hasnt(c, err, "Traceback", "无未处理异常")
 
@@ -362,15 +360,15 @@ def s06():
     with Case("S06 分区边界拆段不漏计不重计") as c:
         def m(d):
             d["crossLine"]["up"] = [[900, -500], [250, -500], [250, -2000],
-                                    [250, -6500], [-900, -6500]]
+                                    [250, -6500], [-6250, -6500]]
         fixture(c, m)
         code, out, err = c.run()
         eq(c, code, 0, "退出码")
         eq(c, n_errors(out), 0, "ERROR 数")
-        has(c, out, "L3 上行（南行）：5 个点，4 段，轴向总长 7800 cm",
+        has(c, out, "L3 上行（南行）：5 个点，4 段，轴向总长 13150 cm",
             "里程不变")
         has(c, out, "桥区 5000 cm（北引道 1000、主桥 3000、南引道 1000），"
-                    "桥外 2800 cm", "桥区不变")
+                    "桥外 8150 cm", "桥区不变")
         has(c, out, "累计 5150 cm", "交界点只计一次")
         hasnt(c, err, "Traceback", "无未处理异常")
 
@@ -380,13 +378,13 @@ def s07():
     with Case("S07 桥端点拆段不误报触边") as c:
         def m(d):
             d["crossLine"]["up"] = [[900, -500], [250, -500], [250, -1000],
-                                    [250, -6500], [-900, -6500]]
+                                    [250, -6500], [-6250, -6500]]
         fixture(c, m)
         code, out, err = c.run()
         eq(c, code, 0, "退出码")
         eq(c, n_errors(out), 0, "ERROR 数")
         has(c, out, "桥区 5000 cm（北引道 1000、主桥 3000、南引道 1000），"
-                    "桥外 2800 cm", "桥区不变")
+                    "桥外 8150 cm", "桥区不变")
         hasnt(c, out, "只触边未贯穿", "端点恰在桥端不算触边失败")
         hasnt(c, out, "桥区内横向段", "无横向段")
         hasnt(c, err, "Traceback", "无未处理异常")
@@ -396,15 +394,14 @@ def s07():
 def s08():
     with Case("S08 横向段恰在桥边界线上不算进入桥区") as c:
         def m(d):
-            d["crossLine"]["up"] = [[900, -1000], [250, -1000], [250, -6500],
-                                    [-900, -6500]]
-            d["crossLine"]["length"] = 15800
+            d["crossLine"]["up"] = [[900, -1000], [250, -1000], [250, -7000],
+                                    [-6250, -7000]]
         fixture(c, m)
         code, out, err = c.run()
         eq(c, code, 0, "退出码")
         eq(c, n_errors(out), 0, "ERROR 数")
         has(c, out, "桥区 5000 cm（北引道 1000、主桥 3000、南引道 1000），"
-                    "桥外 2800 cm", "桥区不变")
+                    "桥外 8150 cm", "桥区不变")
         hasnt(c, out, "桥区内横向段", "边界线上的横向段不进桥区")
         hasnt(c, out, "只触边未贯穿", "已完整过桥时不报触边")
         hasnt(c, err, "Traceback", "无未处理异常")
@@ -444,7 +441,7 @@ def s10():
                        {"线路": "BR1", "字段": "bridge.main.segs"}),
            "奇数段数待裁定", "缺少待裁定诊断")
         has(c, out, "桥区 5000 cm（北引道 800、主桥 2800、南引道 1400），"
-                    "桥外 2800 cm", "桥区随分区变化")
+                    "桥外 8150 cm", "桥区随分区变化")
         hasnt(c, err, "Traceback", "无未处理异常")
 
 
@@ -484,16 +481,16 @@ def s13():
     with Case("S13 x 恰在两条车道共享边界只记待裁定") as c:
         def m(d):
             d["crossLine"]["up"] = [[900, -500], [500, -500], [500, -6500],
-                                    [-900, -6500]]
+                                    [-6250, -6500]]
         fixture(c, m)
         code, out, err = c.run()
         eq(c, code, 0, "退出码")
         eq(c, n_errors(out), 0, "ERROR 数")
-        eq(c, n_warns(out), 24, "WARN 数")
+        eq(c, n_warns(out), 18, "WARN 数")
         ok(c, has_diag(out, "WARN", "车道待裁定",
                        {"线路": "L3", "方向": "上行"}), "中线待裁定",
            "缺少待裁定诊断")
-        has(c, out, "轴向总长 7800 cm", "里程不变")
+        has(c, out, "轴向总长 13150 cm", "里程不变")
         hasnt(c, err, "Traceback", "无未处理异常")
 
 
@@ -539,8 +536,8 @@ def s16():
     with Case("S16 同总长但错车道") as c:
         def m(d):
             d["crossLine"]["up"] = [[900, -500], [550, -500], [550, -6500],
-                                    [-900, -6500]]
-            d["crossLine"]["down"] = [[-900, -6800], [250, -6800], [250, -800],
+                                    [-6250, -6500]]
+            d["crossLine"]["down"] = [[-6250, -6800], [250, -6800], [250, -800],
                                       [900, -800]]
         fixture(c, m)
         code, out, err = c.run()
@@ -551,7 +548,7 @@ def s16():
         expect_error(c, out, "错车道",
                      {"线路": "L3", "方向": "下行", "字段": "crossLine.down[1]"},
                      "下行错车道")
-        eq(c, out.count("轴向总长 7800 cm"), 4, "总长不变")
+        eq(c, out.count("轴向总长 13150 cm"), 4, "总长不变")
         eq(c, n_errors(out), 12, "ERROR 数")
         hasnt(c, out, "逆行", "只换车道不换方向")
         hasnt(c, err, "Traceback", "无未处理异常")
@@ -561,10 +558,10 @@ def s16():
 def s17():
     with Case("S17 逆行") as c:
         def m(d):
-            d["crossLine"]["up"] = [[-900, -6500], [250, -6500], [250, -500],
+            d["crossLine"]["up"] = [[-6250, -6500], [250, -6500], [250, -500],
                                     [900, -500]]
             d["crossLine"]["down"] = [[900, -800], [550, -800], [550, -6800],
-                                      [-900, -6800]]
+                                      [-6250, -6800]]
         fixture(c, m)
         code, out, err = c.run()
         eq(c, code, 1, "退出码")
@@ -621,8 +618,7 @@ def s20():
         def m(d):
             d["crossLine"]["up"] = [[900, -500], [250, -500], [250, -1000]]
             d["crossLine"]["down"] = [[550, -6000], [550, -6800],
-                                      [-900, -6800]]
-            d["crossLine"]["length"] = 16800
+                                      [-6250, -6800]]
         fixture(c, m)
         code, out, err = c.run()
         eq(c, code, 1, "退出码")
@@ -643,7 +639,6 @@ def s21():
     with Case("S21 横向整段恰在桥边界线上且从未过桥") as c:
         def m(d):
             d["crossLine"]["up"] = [[900, -1000], [250, -1000], [-900, -1000]]
-            d["crossLine"]["length"] = 15600
         fixture(c, m)
         code, out, err = c.run()
         eq(c, code, 1, "退出码")
@@ -663,8 +658,7 @@ def s22():
         def m(d):
             d["crossLine"]["up"] = [[900, -500], [250, -500], [250, -3000],
                                     [-200, -3000], [-200, -4500], [250, -4500],
-                                    [250, -6500], [-900, -6500]]
-            d["crossLine"]["length"] = 17200
+                                    [250, -6500], [-6250, -6500]]
         fixture(c, m)
         code, out, err = c.run()
         eq(c, code, 1, "退出码")
@@ -710,7 +704,7 @@ def s24():
                      {"线路": "BR1", "字段": "bridge.speed"}, "速度非法")
         eq(c, n_errors(out), 2, "ERROR 数")
         has(c, out, "派生结果受阻", "派生结果受阻")
-        hasnt(c, out, "轴向总长 7800 cm", "无效输入不参与派生")
+        hasnt(c, out, "轴向总长 13150 cm", "无效输入不参与派生")
         hasnt(c, err, "Traceback", "无未处理异常")
 
 
@@ -923,7 +917,7 @@ def s37():
         expect_error(c, out, "车辆数非法", {"文件": REL_B}, "完整版车辆数")
         expect_error(c, out, "输入字段不一致",
                      {"字段": "crossLine.buses"}, "跨文件差异")
-        eq(c, n_errors(out), 11, "ERROR 数")
+        eq(c, n_errors(out), 12, "ERROR 数")
         ok(c, len(set(kinds(out, "ERROR"))) >= 6, "多类可区分",
            "实际种类：%r" % sorted(set(kinds(out, "ERROR"))))
         hasnt(c, err, "Traceback", "无未处理异常")
@@ -952,7 +946,7 @@ def s38():
         has(c, out, "派生结果受阻", "派生结果受阻")
         has(c, out, "桥对象缺失或非法；L3 的独立字段继续检查，派生检查未核",
             "写明桥缺失")
-        eq(c, out.count("轴向总长 7800 cm"), 2, "只有完整版复算里程")
+        eq(c, out.count("轴向总长 13150 cm"), 2, "只有完整版复算里程")
         hasnt(c, err, "Traceback", "无未处理异常")
 
 
@@ -994,7 +988,7 @@ def s41():
     with Case("S41 越界：x 落在人行道上") as c:
         def m(d):
             d["crossLine"]["up"] = [[900, -500], [60, -500], [60, -6500],
-                                    [-900, -6500]]
+                                    [-6250, -6500]]
         fixture(c, m)
         code, out, err = c.run()
         eq(c, code, 1, "退出码")
@@ -1002,7 +996,7 @@ def s41():
                      {"线路": "L3", "方向": "上行", "字段": "crossLine.up[1]"},
                      "越界")
         eq(c, n_errors(out), 6, "ERROR 数")
-        has(c, out, "轴向总长 7800 cm", "总长不变")
+        has(c, out, "轴向总长 13150 cm", "总长不变")
         hasnt(c, out, "错车道", "越界不重复报错车道")
         hasnt(c, err, "Traceback", "无未处理异常")
 
@@ -1013,7 +1007,7 @@ def s42():
         def m(d):
             d["bridge"]["road"]["x0"] = 100
             d["crossLine"]["up"] = [[900, -500], [110, -500], [110, -6500],
-                                    [-900, -6500]]
+                                    [-6250, -6500]]
         fixture(c, m)
         code, out, err = c.run()
         eq(c, code, 1, "退出码")
@@ -1081,10 +1075,16 @@ def wrong_lane(data):
     up[1][0] = up[2][0] = 1650
 
 
-def shifted_terminal(data):
-    line = data["crossLine"]
-    line["down"][0][0] += 200
-    line["length"] = 26800  # 余量 700，直线下界约 660.56，曼哈顿距离 800。
+def move_endpoints(data, shift):
+    down = data["crossLine"]["down"]
+    down[0][0] += shift
+    down[-1][0] += shift
+    # 保持 ST9 在两向折线上，独立检验两端直线距离的下界。
+    station = next(st for st in data["far"]["stops"] if st["id"] == "ST9")
+    station["cx"] += shift
+    for name in ("bay", "ret", "plat", "cross"):
+        for key in ("x0", "x1"):
+            station[name][key] += shift
 
 
 real_case("S45 两份引道均异常", lambda d: d["bridge"]["southApproach"].update(z=50),
@@ -1108,7 +1108,7 @@ real_case("S54 单份站位变化", lambda d: next(
     st for st in d["stops"] if st["id"] == "ST4").update(cx=1234),
     [("输入字段不一致", "stops.ST4.cx")], only_b=True)
 real_case("S55 极小速度", lambda d: d["bridge"].update(speed=5e-324),
-          [("计时溢出", "bridge.speed")], "整段 BR1 按")
+          [("全桥限速不符", "bridge.speed")], "整段 BR1 按")
 real_case("S56 里程溢出", lambda d: d["crossLine"].update(up=[[-1e308, 0], [1e308, 0]]),
           [("里程溢出", "crossLine.up[0]")], "整段 BR1 按")
 real_case("S57 布尔水面高程", lambda d: d["meta"]["water"].update(z=False),
@@ -1117,11 +1117,37 @@ real_case("S58 坡度不符合一位小数", lambda d: d["bridge"]["main"].updat
           [("坡度不符", "bridge.main.slope")], "斜长 =")
 real_case("S59 分段乘积溢出", lambda d: d["bridge"]["main"].update(segLen=1e308),
           [("竖向计算溢出", "bridge.main")], "斜长 =")
-real_case("S60 端点斜向偏移取直线距离", shifted_terminal,
-          counts=[("合计 660.5551 cm", 2)])
+real_case("S60 端点斜向偏移取直线距离", lambda d: move_endpoints(d, 200),
+          counts=[("合计 721.1103 cm", 2)])
 real_case("S61 斑马线内共线拆点", lambda d: d["crossLine"]["up"].insert(2, [1350, -2150]),
           counts=[("X4 上行 在 x = 1350 穿过 y -2300…-2000", 2),
                   ("轴向总长 13150 cm", 4)])
+
+
+def shorten_trip(data):
+    data["crossLine"]["down"][0][0] += 200
+    data["crossLine"]["length"] -= 200
+
+
+real_case("S62 班距与周期成比例改错",
+          lambda d: d["crossLine"].update(loopSec=80, interval=40),
+          [("调度定值不符", "crossLine.loopSec"), ("调度定值不符", "crossLine.interval")])
+real_case("S63 班距与车数成比例改错",
+          lambda d: d["crossLine"].update(buses=3, interval=24),
+          [("调度定值不符", "crossLine.buses"), ("调度定值不符", "crossLine.interval")])
+real_case("S64 改成直线下界 600", lambda d: d["crossLine"].update(length=26900),
+          [("整圈里程不符", "crossLine.length"), ("回转预留不符", "crossLine.length")])
+real_case("S65 桥速误用玩家引道限速", lambda d: d["bridge"].update(speed=300),
+          [("全桥限速不符", "bridge.speed")], "整段 BR1 按")
+real_case("S66 单份桥速偏移", lambda d: d["bridge"].update(speed=501),
+          [("全桥限速不符", "bridge.speed"), ("输入字段不一致", "bridge.speed")],
+          only_b=True)
+real_case("S67 改动折线和总长但仍预留 800", shorten_trip,
+          [("分向里程不符", "crossLine.down"), ("整圈里程不符", "crossLine.length")])
+real_case("S68 预留正确但直线下界超额", lambda d: move_endpoints(d, 400),
+          [("回转里程不足", "crossLine.length")])
+real_case("S69 重复计入两端直线距离", lambda d: d["crossLine"].update(length=27700),
+          [("整圈里程不符", "crossLine.length"), ("回转预留不符", "crossLine.length")])
 
 
 @scenario("S44 本脚本创建的临时目录已全部清理")
