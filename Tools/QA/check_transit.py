@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""M10 公交站表与步行距离独立校验（只读检查器）。
+"""M11 公交站表与步行距离独立校验（只读检查器）。
 
-只使用 Python 标准库。不导入、不调用任何合并脚本或其他外部程序来计算期望值，
-所有期望值都由本检查器从输入自身推导。不写任何输入文件。
+只使用 Python 标准库。不导入、不调用任何合并脚本或其他外部程序来计算期望值。
+站表、矩形、中心、路线几何、停靠序列与步行距离的期望值由本检查器从输入自身推导；
+路线总长、整圈秒数、车辆数、班距、有向停靠记录数与 ST17 间隔另与任务包基线常量比对。
+不写任何输入文件。
+
+诊断分三级：ERROR（数据不一致或结构错误）、WARN（待裁定）、说明（已确认口径或
+已确认落点显示名，仅作记录）。只有 ERROR 影响退出码。
 
 退出码：
     0  已执行的确定性检查全部通过
-    1  数据不一致（存在 ERROR）
+    1  合法 JSON 内的数据不一致或结构错误（存在 ERROR）
     2  参数、文件读取或 JSON 解析错误
 
 用法：
@@ -18,6 +23,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -25,7 +31,7 @@ from pathlib import Path
 REL_ORIGINAL = "ArtPreviews/MapDesign/地图摆放数据.json"
 REL_FULL = "Docs/地图数据-20261226/地图摆放数据-修订后完整版-20261226.json"
 
-BASELINE_COMMIT = "edaf101c7816adf066b3878f5604e6e8abd1cedb"
+BASELINE_COMMIT = "252a0f47a704203c33b59cbb9bb032114b7ec0b5"
 BASELINE_NORTH_STOPS = 9
 BASELINE_FAR_STOPS = 9
 BASELINE_ROUTE_LEN = 65000
@@ -43,8 +49,24 @@ WALK_VALUE_TOTAL = 88
 RECT_KEYS = ("plat", "bay", "ret", "cross")
 EPS = 1e-9
 
+EXPECTED_VERSION = "v3"
+NORTH_STOP_IDS = ("ST0", "ST1", "ST2", "ST3", "ST4", "ST5", "ST6", "ST7", "ST8")
+FAR_STOP_IDS = ("ST9", "ST10", "ST11", "ST12", "ST13", "ST14", "ST15", "ST16",
+                "ST17")
+FAR_SIDES = ("S", "N")
+NORTH_WALK_CANDIDATE_IDS = ("B09", "B10", "B11", "B12")
+CONFIRMED_NEAR_NAMES = {
+    ("ST0", "F02"): "江边钓鱼点",
+    ("ST1", "F02"): "江边钓鱼点",
+    ("ST2", "F02"): "江边钓鱼点",
+    ("ST4", "P01"): "滨江公园入口",
+    ("ST9", "M03"): "对岸栈桥（渡船）",
+}
+
+CONFIRMED_SOURCE_NAMES = {"F02": "江边钓鱼点（陈伯）", "P01": "滨江公园", "M03": "对岸码头"}
+
 UNVERIFIED_ITEMS = [
-    "未导入或调用合并脚本及任何外部程序；全部期望值由本检查器从输入推导。",
+    "未导入或调用合并脚本及任何外部程序；站表、矩形、中心、路线几何、停靠序列与步行距离的期望值由本检查器从输入自身推导，路线总长、整圈秒数、车辆数、班距、有向停靠记录数与 ST17 间隔另与任务包基线常量比对。",
     "北岸 ST0–ST4、ST7、ST8 的步行距离未复算：任务包未给出这些旧站的选点规则，只核对站表与 near 目标可定位。",
     "北岸线路（routeUp / routeDown 与 checks.timing）不在 M10 范围，未核对。",
     "跨江线 L3 的 length / loopSec / interval 未复算，只核对停靠点与折线几何是否自洽。",
@@ -54,11 +76,15 @@ UNVERIFIED_ITEMS = [
     "ST17 的 asset / op 字段（模型实例化）未核对。",
     "far.crossings（X3）与各站自带斑马线矩形的对应关系未核对。",
     "farChecks.doorCheck、checks.nearest 等既有校验产物只供追溯，未作为期望值来源。",
+    "不解析 meta.nearNameRule 的自然语言。timingNote 只核关键参数和计时措辞，5 处显示名与班距按定稿独立检查。",
+    "北岸 ST5、ST6 的候选范围按 M10 任务书固定为 B09–B12，门点实时读取；未对全部同层建筑重算排名。",
 ]
 
 
 def is_num(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))
+    if isinstance(v, int):
+        return not isinstance(v, bool) and abs(v) <= sys.float_info.max
+    return isinstance(v, float) and math.isfinite(v)
 
 
 def same_num(a, b):
@@ -93,7 +119,7 @@ def fmt(v):
 
 
 class Findings(object):
-    """诊断条目。level 取 ERROR / WARN。"""
+    """诊断条目。level 取 ERROR / WARN / 说明。"""
 
     def __init__(self):
         self.items = []
@@ -110,6 +136,9 @@ class Findings(object):
 
     def warn(self, kind, file, target, field, expected, actual, note=""):
         self.add("WARN", kind, file, target, field, expected, actual, note)
+
+    def note(self, kind, file, target, field, expected, actual, note=""):
+        self.add("说明", kind, file, target, field, expected, actual, note)
 
     def count(self, level):
         return sum(1 for it in self.items if it["level"] == level)
@@ -134,7 +163,157 @@ def rect_tuple(o):
 
 
 def rect_center(o):
-    return ((o["x0"] + o["x1"]) / 2.0, (o["y0"] + o["y1"]) / 2.0)
+    return (o["x0"] / 2.0 + o["x1"] / 2.0, o["y0"] / 2.0 + o["y1"] / 2.0)
+
+
+def as_list(v):
+    """只把真正的数组当作可迭代来源，避免缺损输入触发 Python 异常。"""
+    return v if isinstance(v, list) else []
+
+
+def rect_ok(o):
+    """矩形是否为有限数值且宽高为正；未通过时不得求中心。"""
+    if not isinstance(o, dict):
+        return False
+    for k in ("x0", "x1", "y0", "y1"):
+        if not is_num(o.get(k)):
+            return False
+    return o["x1"] > o["x0"] and o["y1"] > o["y0"]
+
+
+def safe_center(o):
+    return rect_center(o) if rect_ok(o) else None
+
+
+def safe_tuple(o):
+    return rect_tuple(o) if rect_ok(o) else None
+
+
+def blocked_items(sid, bad):
+    """矩形非法时列出无法核验的派生结果。"""
+    items = []
+    if "plat" in bad:
+        items.append("站台中心")
+    if "ret" in bad:
+        items.append("下车点中心")
+    if "bay" in bad or "ret" in bad:
+        items.append("道路走廊与斑马线 y 范围")
+    if "cross" in bad:
+        items.append("斑马线中心与步行折线")
+    if sid in WALK_STATIONS and any(k in bad for k in ("plat", "ret", "cross")):
+        items.append("步行距离复算")
+    if not items:
+        items.append("站表矩形比对")
+    return items
+
+
+def legal_tiers(fnd, file, ds, bank):
+    """由本岸 tiers 数组长度推导合法层级集合；无法推导时返回 None。"""
+    if bank == "north":
+        label = "北岸"
+        path = "tiers"
+        lst = ds.get("tiers")
+    else:
+        label = "对岸"
+        path = "far.tiers"
+        far = ds.get("far") if isinstance(ds.get("far"), dict) else {}
+        lst = far.get("tiers")
+    if not isinstance(lst, list) or not lst:
+        fnd.error("输入字段缺失", file, label, path, "非空数组", fmt(lst))
+        return None
+    return set(range(len(lst)))
+
+
+def check_stop_fields(fnd, file, sid, field_base, obj, bank, tiers):
+    """逐份输入核验站点必填字段。缺失、类型错误、取值非法分别报告。"""
+    ok = True
+    for k in ("name", "cap"):
+        if k not in obj:
+            fnd.error("输入字段缺失", file, sid, field_base + "." + k,
+                      "非空文本", "字段缺失")
+            ok = False
+        elif not isinstance(obj[k], str):
+            fnd.error("字段类型错误", file, sid, field_base + "." + k,
+                      "字符串", fmt(obj[k]))
+            ok = False
+        elif not obj[k].strip():
+            fnd.error("字段取值非法", file, sid, field_base + "." + k,
+                      "非空文本", fmt(obj[k]))
+            ok = False
+    if "tier" not in obj:
+        fnd.error("输入字段缺失", file, sid, field_base + ".tier", "合法层级",
+                  "字段缺失")
+        ok = False
+    elif not is_num(obj["tier"]):
+        fnd.error("字段类型错误", file, sid, field_base + ".tier", "有限数值",
+                  fmt(obj["tier"]))
+        ok = False
+    elif float(obj["tier"]) != int(float(obj["tier"])):
+        fnd.error("字段取值非法", file, sid, field_base + ".tier", "整数层级",
+                  fmt(obj["tier"]))
+        ok = False
+    elif tiers is not None and int(float(obj["tier"])) not in tiers:
+        fnd.error("字段取值非法", file, sid, field_base + ".tier",
+                  "层级属于 %s" % jdump(sorted(tiers)), fmt(obj["tier"]))
+        ok = False
+    if "term" in obj and not isinstance(obj["term"], bool):
+        fnd.error("字段类型错误", file, sid, field_base + ".term", "布尔值",
+                  fmt(obj["term"]))
+        ok = False
+    if bank == "far" and "side" not in obj:
+        fnd.error("输入字段缺失", file, sid, field_base + ".side", "S 或 N",
+                  "字段缺失")
+        ok = False
+    elif "side" in obj and not isinstance(obj["side"], str):
+        fnd.error("字段类型错误", file, sid, field_base + ".side", "字符串", fmt(obj["side"]))
+        ok = False
+    elif "side" in obj and obj["side"] not in FAR_SIDES:
+        fnd.error("字段取值非法", file, sid, field_base + ".side", "S 或 N",
+                  fmt(obj["side"]))
+        ok = False
+    return ok
+
+
+def check_near_name(fnd, file, sid, tid, field, src_name, near_name):
+    """已确认的落点显示名归为说明；改动即报错；其余名称差异仍作待裁定。"""
+    want = CONFIRMED_NEAR_NAMES.get((sid, tid))
+    if want is not None:
+        source = CONFIRMED_SOURCE_NAMES[tid]
+        if src_name != source:
+            fnd.warn("场所全名变化", file, sid, field, source, fmt(src_name),
+                     "显示名只适用于定稿时的场所，需复核源对象")
+        if near_name == want:
+            fnd.note("已确认落点显示名", file, sid, field, want, fmt(near_name),
+                     "源对象全名 %s；已确认为落点显示名" % fmt(src_name))
+        else:
+            fnd.error("已确认显示名不符", file, sid, field, want, fmt(near_name),
+                      "源对象全名 %s；该记录已确认为落点显示名" % fmt(src_name))
+        return
+    if not isinstance(near_name, str) or not near_name.strip():
+        fnd.error("落点名称非法", file, sid, field, "非空名称", fmt(near_name))
+    elif near_name != src_name:
+        fnd.warn("名称差异", file, sid, field, fmt(src_name), fmt(near_name),
+                 "目标名称与源对象名称不同，待裁定")
+
+
+def check_meta(ctx, file, ds):
+    """逐份输入核验 meta.version。"""
+    fnd = ctx.fnd
+    meta = ds.get("meta")
+    if not isinstance(meta, dict):
+        fnd.error("输入字段缺失", file, "整份输入", "meta", "对象", fmt(meta))
+        return
+    if "version" not in meta:
+        fnd.error("输入字段缺失", file, "整份输入", "meta.version",
+                  "字符串 %s" % EXPECTED_VERSION, "字段缺失")
+        return
+    v = meta.get("version")
+    if not isinstance(v, str):
+        fnd.error("字段类型错误", file, "整份输入", "meta.version", "字符串",
+                  fmt(v))
+    elif v != EXPECTED_VERSION:
+        fnd.error("版本不符", file, "整份输入", "meta.version", EXPECTED_VERSION,
+                  fmt(v))
 
 
 def check_rect(fnd, file, target, field, o):
@@ -162,11 +341,8 @@ def stop_corridor(fnd, file, st, f_src):
     """站点道路走廊 = 港湾与下车点在 y 方向的间隙。不可判定时返回 None。"""
     bay = st.get("bay")
     ret = st.get("ret")
-    if not (isinstance(bay, dict) and isinstance(ret, dict)):
+    if not (rect_ok(bay) and rect_ok(ret)):
         return None
-    for k in ("y0", "y1"):
-        if not (is_num(bay.get(k)) and is_num(ret.get(k))):
-            return None
     lo = min(bay["y1"], ret["y1"])
     hi = max(bay["y0"], ret["y0"])
     if not lo < hi:
@@ -178,7 +354,8 @@ def stop_corridor(fnd, file, st, f_src):
     return (float(lo), float(hi))
 
 
-def check_bank_table(ctx, file, bank, src, rows, other_ids, declared, declared_path):
+def check_bank_table(ctx, file, bank, src, rows, other_ids, declared,
+                     declared_present, declared_path, tiers):
     """按 id 核对源站点与站表行；返回 {站号: 是否一致} 与源站点映射。"""
     fnd = ctx.fnd
     label = "北岸" if bank == "north" else "对岸"
@@ -224,7 +401,13 @@ def check_bank_table(ctx, file, bank, src, rows, other_ids, declared, declared_p
     if len(rows) != baseline:
         fnd.error("站数不符", file, label, p_row, "%d 行（基线）" % baseline,
                   "%d 行" % len(rows))
-    if declared is not None and not same_num(declared, len(src)):
+    if not declared_present:
+        fnd.error("输入字段缺失", file, label, declared_path,
+                  "%d（%s 应有站数）" % (baseline, label), "字段缺失")
+    elif not is_num(declared):
+        fnd.error("字段类型错误", file, label, declared_path, "有限数值",
+                  fmt(declared))
+    elif not same_num(declared, len(src)):
         fnd.error("站数不符", file, label, declared_path, "%d" % len(src), fmt(declared))
 
     for sid in sorted(set(src_map)):
@@ -241,12 +424,32 @@ def check_bank_table(ctx, file, bank, src, rows, other_ids, declared, declared_p
     for sid in sorted(set(src_map) - set(row_map)):
         fnd.error("缺行", file, sid, p_row, "存在一行", "缺行")
 
+    exp_ids = NORTH_STOP_IDS if bank == "north" else FAR_STOP_IDS
+    exp_set = set(exp_ids)
+    for sid in exp_ids:
+        if sid not in src_map:
+            fnd.error("站点编号缺失", file, sid, p_src, "存在站点 %s" % sid,
+                      "缺失")
+        if sid not in row_map:
+            fnd.error("站点编号缺失", file, sid, p_row, "存在站表行 %s" % sid,
+                      "缺失")
+    for sid in sorted(set(src_map) - exp_set):
+        fnd.error("站点编号多余", file, sid, p_src + ".id",
+                  "编号属于 %s" % jdump(list(exp_ids)), "多余编号")
+    for sid in sorted(set(row_map) - exp_set):
+        fnd.error("站点编号多余", file, sid, p_row + ".id",
+                  "编号属于 %s" % jdump(list(exp_ids)), "多余编号")
+
     for sid in sorted(set(src_map) & set(row_map)):
         s = src[src_map[sid][0]]
         r = rows[row_map[sid][0]]
         f_src = "%s[%s]" % (p_src, sid)
         f_row = "%s[%s]" % (p_row, sid)
         ok = True
+        if not check_stop_fields(fnd, file, sid, f_src, s, bank, tiers):
+            ok = False
+        if not check_stop_fields(fnd, file, sid, f_row, r, bank, tiers):
+            ok = False
         for k in ("name", "tier", "cap"):
             if not same_num(s.get(k), r.get(k)):
                 fnd.error("字段不符", file, sid, f_row + "." + k,
@@ -267,11 +470,17 @@ def check_bank_table(ctx, file, bank, src, rows, other_ids, declared, declared_p
             ok = False
 
         rects_ok = True
+        bad = []
         for k in RECT_KEYS:
             if not check_rect(fnd, file, sid, f_src + "." + k, s.get(k)):
                 rects_ok = False
                 ok = False
+                bad.append(k)
         if not rects_ok:
+            fnd.note("派生结果受阻", file, sid, f_src,
+                     "plat / bay / ret / cross 均为合法矩形",
+                     "矩形 %s 非法，无法核验：%s"
+                     % ("、".join(bad), "、".join(blocked_items(sid, bad))))
             ok_map[sid] = False
             continue
 
@@ -398,13 +607,14 @@ def corridor_rects(ds):
     mx0 = fmap.get("x0")
     mx1 = fmap.get("x1")
     if is_num(mx0) and is_num(mx1):
-        for b in far.get("bands") or []:
-            if isinstance(b, dict) and is_num(b.get("y0")) and is_num(b.get("y1")):
+        for b in as_list(far.get("bands")):
+            if (isinstance(b, dict) and b.get("key") == "road"
+                    and is_num(b.get("y0")) and is_num(b.get("y1"))):
                 rects.append(("band:%s/tier%s" % (b.get("key"), b.get("tier")),
                               float(mx0), float(mx1),
                               float(b["y0"]), float(b["y1"])))
     for key in ("connectors", "plazas"):
-        for o in far.get(key) or []:
+        for o in as_list(far.get(key)):
             if isinstance(o, dict) and all(is_num(o.get(k)) for k in ("x0", "x1", "y0", "y1")):
                 rects.append(("%s:%s" % (key, o.get("id")),
                               float(o["x0"]), float(o["x1"]),
@@ -426,36 +636,31 @@ def corridor_rects(ds):
     return rects
 
 
-def cover_leg(leg, rects, step=25.0):
-    """沿路段采样，返回 (覆盖它的走廊 id 集合, 未覆盖区间列表)。"""
-    axis = leg["axis"]
-    const = leg["const"]
-    lo = leg["lo"]
-    hi = leg["hi"]
-    n = max(1, int(math.ceil((hi - lo) / step)))
+def cover_leg(leg, rects):
+    """把相交走廊裁到轴向路段上，合并区间。耗时只随走廊数变化。"""
+    lo, hi = leg["lo"], leg["hi"]
+    spans = []
     ids = set()
-    gaps = []
-    cur = None
-    for i in range(n + 1):
-        t = lo + (hi - lo) * i / n
-        pt = (t, const) if axis == "x" else (const, t)
-        hit = False
-        for (name, x0, x1, y0, y1) in rects:
-            if (x0 - EPS <= pt[0] <= x1 + EPS
-                    and y0 - EPS <= pt[1] <= y1 + EPS):
-                ids.add(name)
-                hit = True
-        if hit:
-            if cur is not None:
-                gaps.append(cur)
-                cur = None
+    for name, x0, x1, y0, y1 in rects:
+        if leg["axis"] == "x":
+            start, end, low, high = x0, x1, y0, y1
         else:
-            if cur is None:
-                cur = [t, t]
-            else:
-                cur[1] = t
-    if cur is not None:
-        gaps.append(cur)
+            start, end, low, high = y0, y1, x0, x1
+        if not low - EPS <= leg["const"] <= high + EPS:
+            continue
+        start, end = max(lo, start), min(hi, end)
+        if start <= end:
+            spans.append((start, end))
+            ids.add(name)
+
+    cursor = lo
+    gaps = []
+    for start, end in sorted(spans):
+        if start > cursor + EPS:
+            gaps.append([cursor, start])
+        cursor = max(cursor, end)
+    if cursor < hi - EPS:
+        gaps.append([cursor, hi])
     return ids, gaps
 
 
@@ -516,7 +721,7 @@ def check_route(ctx, file, ds, far_stops, corridors):
         })
 
     brects = []
-    for b in far.get("buildings") or []:
+    for b in as_list(far.get("buildings")):
         if isinstance(b, dict) and all(is_num(b.get(k)) for k in ("x0", "x1", "y0", "y1")):
             brects.append((str(b.get("id")), float(b["x0"]), float(b["x1"]),
                            float(b["y0"]), float(b["y1"])))
@@ -713,63 +918,89 @@ def check_st17_pk2(ctx, file, ds, far_stops):
 
 
 def check_timing(ctx, file, ds, route_len, n_stations):
+    """班距复算。车辆数无效时只跳过班距，其余独立检查继续。"""
     fnd = ctx.fnd
-    fc = ds.get("farChecks") if isinstance(ds.get("farChecks"), dict) else {}
+    if not isinstance(ds.get("farChecks"), dict):
+        fnd.error("输入字段缺失", file, "对岸线", "farChecks", "对象",
+                  fmt(ds.get("farChecks")))
+        return
+    fc = ds.get("farChecks")
     for k in ("routeLen", "loopSec", "buses", "interval"):
         if not is_num(fc.get(k)):
             fnd.error("输入字段缺失", file, "对岸线", "farChecks." + k,
                       "有限数值", fmt(fc.get(k)))
-            return
+    if not is_num(route_len):
+        fnd.error("输入字段缺失", file, "对岸线", "far.route",
+                  "可复算的轴向总长", fmt(route_len))
+        return
     loop = math.ceil(Fraction(route_len) / CRUISE_CM_PER_S
                      + Fraction(n_stations * DWELL_SEC_PER_STATION))
     if loop != BASELINE_LOOP_SEC:
         fnd.error("班距估算不符", file, "对岸线", "farChecks.loopSec",
                   "%d 秒（基线）" % BASELINE_LOOP_SEC, "%d 秒（复算）" % loop)
-    if not same_num(fc.get("loopSec"), loop):
+    if is_num(fc.get("loopSec")) and not same_num(fc.get("loopSec"), loop):
         fnd.error("班距估算不符", file, "对岸线", "farChecks.loopSec",
                   "%d 秒（复算）" % loop, fmt(fc.get("loopSec")))
+
     buses = fc.get("buses")
-    if not same_num(buses, BASELINE_BUSES):
+    buses_ok = (is_num(buses) and float(buses) > 0
+                and float(buses) == int(float(buses)))
+    if not buses_ok:
+        fnd.error("车辆数非法", file, "对岸线", "farChecks.buses",
+                  "正整数（车辆数必须为正）", fmt(buses))
+    elif not same_num(buses, BASELINE_BUSES):
         fnd.error("班距估算不符", file, "对岸线", "farChecks.buses",
                   "%d 辆（基线）" % BASELINE_BUSES, fmt(buses))
-    if is_num(buses) and float(buses) != 0:
-        interval = math.floor(Fraction(loop) / Fraction(buses) + Fraction(1, 2))
-    else:
-        interval = None
-    if interval is None:
-        fnd.error("班距估算不符", file, "对岸线", "farChecks.buses",
-                  "非零车辆数", fmt(buses))
-    else:
+
+    interval = None
+    if buses_ok:
+        nb = int(float(buses))
+        interval = math.floor(Fraction(loop) / Fraction(nb) + Fraction(1, 2))
         if interval != BASELINE_INTERVAL:
             fnd.error("班距估算不符", file, "对岸线", "farChecks.interval",
                       "%d 秒（基线）" % BASELINE_INTERVAL,
                       "%d 秒（复算）" % interval)
-        if not same_num(fc.get("interval"), interval):
+        if is_num(fc.get("interval")) and not same_num(fc.get("interval"),
+                                                       interval):
             fnd.error("班距估算不符", file, "对岸线", "farChecks.interval",
                       "%d 秒（复算）" % interval, fmt(fc.get("interval")))
+    else:
+        fnd.note("派生结果受阻", file, "对岸线", "farChecks.interval",
+                 "车辆数为正整数",
+                 "车辆数非法，班距无法核验；路线总长与整圈时长等独立检查继续")
 
     loop18 = math.ceil(Fraction(route_len) / CRUISE_CM_PER_S
                        + Fraction(BASELINE_DIRECTED_RECORDS * DWELL_SEC_PER_STATION))
     int18 = None
-    if is_num(buses) and float(buses) != 0:
-        int18 = math.floor(Fraction(loop18) / Fraction(buses) + Fraction(1, 2))
-    fnd.warn("班距口径待裁定", file, "对岸线", "farChecks.timingNote",
-             "表内口径：%d 站 x %d 秒 -> %d 秒 / %d 秒"
-             % (n_stations, DWELL_SEC_PER_STATION, loop, interval),
-             "替代口径：%d 条有向停靠记录 x %d 秒 -> %d 秒 / %s 秒"
-             % (BASELINE_DIRECTED_RECORDS, DWELL_SEC_PER_STATION, loop18, fmt(int18)),
-             "9 个站点与 18 条有向记录的区别；本检查器不擅自调整班距")
+    if buses_ok:
+        int18 = math.floor(Fraction(loop18) / Fraction(int(float(buses)))
+                           + Fraction(1, 2))
+    fnd.note("班距口径已确认", file, "对岸线", "farChecks.timingNote",
+             "按 %d 个站点计时，每站每圈双向合计 %d 秒"
+             % (n_stations, DWELL_SEC_PER_STATION),
+             "表内口径 %d 站 x %d 秒 -> %d 秒 / %s 秒；未采纳口径 %d 条有向停靠记录 x %d 秒 -> %d 秒 / %s 秒"
+             % (n_stations, DWELL_SEC_PER_STATION, loop, fmt(interval),
+                BASELINE_DIRECTED_RECORDS, DWELL_SEC_PER_STATION, loop18,
+                fmt(int18)),
+             "口径已确认；18 条有向记录只描述停靠顺序。整圈时长与班距为静态估算，待引擎实测")
 
     note = fc.get("timingNote")
     if not isinstance(note, str) or not note.strip():
         fnd.error("输入字段缺失", file, "对岸线", "farChecks.timingNote",
                   "非空说明文字", fmt(note))
     else:
-        missing = [t for t in ("900", "7", "4") if t not in note]
+        tokens = re.findall(r"\d+(?:\.\d+)?", note)
+        missing = [t for t in ("900", "7", "4") if t not in tokens]
         if missing:
-            fnd.warn("班距口径待裁定", file, "对岸线", "farChecks.timingNote",
+            fnd.warn("班距口径参数缺失", file, "对岸线", "farChecks.timingNote",
                      "含估算参数 900 / 7 / 4", "缺少 %s" % "、".join(missing),
                      "检查器按 900 cm/s、每站 7 秒、4 车复算")
+        compact = "".join(note.split())
+        if not all(t in compact for t in ("按9个站点计时", "每站每圈双向合计7秒",
+                                           "18条有向记录表示停靠顺序")):
+            fnd.warn("班距口径待复核", file, "对岸线", "farChecks.timingNote",
+                     "按 9 站计时，18 条有向记录仅表示顺序", note,
+                     "计时说明与定稿措辞不一致，需人工复核")
 
     ctx.timing_info.append({
         "route_len": route_len, "stations": n_stations, "loop": loop,
@@ -788,16 +1019,58 @@ def walk_len(x, y, u, v, cx, cy):
 
 
 def walk_candidates(fnd, file, ds, bank, st, f_src):
-    """候选目标：同层且有 door 的建筑；S0 另含两处栈桥岸端中点，S1 另含索道锚点。"""
+    """北岸按 M10 任务书固定 B09–B12 并实时读门点；对岸取同层且有 door 的建筑。
+
+    S0 另含两处栈桥岸端中点，S1 另含索道锚点。
+    """
     cands = {}
     sid = st.get("id")
     tier = st.get("tier")
     if bank == "north":
-        blds = ds.get("buildings") or []
-    else:
-        far = ds.get("far") if isinstance(ds.get("far"), dict) else {}
-        blds = far.get("buildings") or []
-    for b in blds:
+        found = {}
+        for b in as_list(ds.get("buildings")):
+            if isinstance(b, dict) and b.get("id") in NORTH_WALK_CANDIDATE_IDS:
+                found.setdefault(b.get("id"), []).append(b)
+        for bid in NORTH_WALK_CANDIDATE_IDS:
+            hits = found.get(bid)
+            if not hits:
+                fnd.error("候选目标缺失", file, sid, "buildings[%s]" % bid,
+                          "存在指定候选建筑 %s" % bid, "未找到")
+                continue
+            if len(hits) > 1:
+                fnd.error("重复编号", file, sid, "buildings[%s].id" % bid,
+                          "唯一编号", "出现 %d 次" % len(hits))
+            b = hits[0]
+            if not same_num(b.get("tier"), tier):
+                fnd.error("候选层级不符", file, sid, "buildings[%s].tier" % bid,
+                          fmt(tier), fmt(b.get("tier")),
+                          "指定候选必须与站点同层")
+                continue
+            door = b.get("door")
+            if door is None:
+                fnd.error("候选门点缺失", file, sid, "buildings[%s].door" % bid,
+                          "门点 [x, y]", fmt(door))
+                continue
+            if not (isinstance(door, list) and len(door) >= 2
+                    and is_num(door[0]) and is_num(door[1])):
+                fnd.error("门点非法", file, sid, "buildings[%s].door" % bid,
+                          "门点 [x, y]", fmt(door))
+                continue
+            cands[bid] = ((float(door[0]), float(door[1])), b.get("name"),
+                          "指定候选建筑门点")
+        return cands
+
+    def add_candidate(obj, path, point, kind):
+        tid = obj.get("id")
+        if not isinstance(tid, str) or not tid.strip():
+            fnd.error("候选编号非法", file, sid, path + ".id", "非空字符串", fmt(tid))
+        elif tid in cands:
+            fnd.error("重复编号", file, sid, path + ".id", "唯一候选编号", tid)
+        else:
+            cands[tid] = (point, obj.get("name"), kind)
+
+    far = ds.get("far") if isinstance(ds.get("far"), dict) else {}
+    for i, b in enumerate(as_list(far.get("buildings"))):
         if not isinstance(b, dict):
             continue
         if not same_num(b.get("tier"), tier):
@@ -807,14 +1080,11 @@ def walk_candidates(fnd, file, ds, bank, st, f_src):
             continue
         if not (isinstance(door, list) and len(door) >= 2
                 and is_num(door[0]) and is_num(door[1])):
-            fnd.error("矩形非法", file, sid, "%s.door" % f_src,
+            fnd.error("门点非法", file, sid, "far.buildings[%d].door" % i,
                       "门点 [x, y]", fmt(door))
             continue
-        cands[b.get("id")] = ((float(door[0]), float(door[1])), b.get("name"),
-                              "同层建筑门点")
-    if bank != "far":
-        return cands
-    far = ds.get("far") if isinstance(ds.get("far"), dict) else {}
+        add_candidate(b, "far.buildings[%d]" % i, (float(door[0]), float(door[1])),
+                      "同层建筑门点")
     fmap = far.get("map") if isinstance(far.get("map"), dict) else {}
     shore = fmap.get("y1")
     if same_num(tier, 0):
@@ -838,8 +1108,8 @@ def walk_candidates(fnd, file, ds, bank, st, f_src):
                           "y 范围 %s" % jdump([r["y0"], r["y1"]]),
                           "岸端不可判定")
                 continue
-            cands[o.get("id")] = (((r["x0"] + r["x1"]) / 2.0, float(shore)),
-                                  o.get("name"), "栈桥岸端中点")
+            add_candidate(o, "far." + key, (r["x0"] / 2.0 + r["x1"] / 2.0, float(shore)),
+                          "栈桥岸端中点")
     elif same_num(tier, 1):
         o = far.get("cableStation")
         a = o.get("anchor") if isinstance(o, dict) else None
@@ -847,8 +1117,8 @@ def walk_candidates(fnd, file, ds, bank, st, f_src):
             fnd.error("输入字段缺失", file, sid, "far.cableStation.anchor",
                       "[x, y, ...]", fmt(a))
         else:
-            cands[o.get("id")] = ((float(a[0]), float(a[1])), o.get("name"),
-                                  "索道锚点平面坐标")
+            add_candidate(o, "far.cableStation", (float(a[0]), float(a[1])),
+                          "索道锚点平面坐标")
     return cands
 
 
@@ -856,8 +1126,7 @@ def check_walk_station(ctx, file, ds, bank, st, row, f_src, f_row):
     fnd = ctx.fnd
     sid = st.get("id")
     for k in ("plat", "ret", "cross"):
-        if not isinstance(st.get(k), dict) or not all(
-                is_num(st[k].get(q)) for q in ("x0", "x1", "y0", "y1")):
+        if not rect_ok(st.get(k)):
             fnd.error("矩形非法", file, sid, f_src + "." + k, "矩形", fmt(st.get(k)))
             return 0
     pc = rect_center(st["plat"])
@@ -909,7 +1178,7 @@ def check_walk_station(ctx, file, ds, bank, st, row, f_src, f_row):
                  "第四名同分候选：%s" % "、".join(tie),
                  "并列不判失败，列出候选")
 
-    row_ids = [n.get("id") for n in near if isinstance(n, dict)]
+    row_ids = [n["id"] for n in near if isinstance(n, dict) and isinstance(n.get("id"), str)]
     for tid in must:
         if tid not in row_ids:
             fnd.error("漏选目标", file, sid, "%s.near[%s]" % (f_row, tid),
@@ -931,9 +1200,9 @@ def check_walk_station(ctx, file, ds, bank, st, row, f_src, f_row):
 
     prev = None
     for i, n in enumerate(near):
-        if not isinstance(n, dict):
+        if not isinstance(n, dict) or not isinstance(n.get("id"), str):
             continue
-        d = by_id.get(n.get("id"))
+        d = by_id.get(n["id"])
         if d is None:
             continue
         if prev is not None and d["min"] < prev - EPS:
@@ -944,9 +1213,9 @@ def check_walk_station(ctx, file, ds, bank, st, row, f_src, f_row):
 
     values = 0
     for n in near:
-        if not isinstance(n, dict):
+        if not isinstance(n, dict) or not isinstance(n.get("id"), str):
             continue
-        tid = n.get("id")
+        tid = n["id"]
         d = by_id.get(tid)
         if d is None:
             continue
@@ -970,10 +1239,8 @@ def check_walk_station(ctx, file, ds, bank, st, row, f_src, f_row):
             if not same_num(dn, d["down"]):
                 fnd.error("距离偏差", file, sid, f_n + ".down", fmt(d["down"]),
                           fmt(dn))
-        nm = n.get("name")
-        if isinstance(nm, str) and isinstance(d["name"], str) and nm != d["name"]:
-            fnd.warn("名称差异", file, sid, f_n + ".name", fmt(d["name"]), fmt(nm),
-                     "目标名称与源对象名称不同，待裁定")
+        check_near_name(fnd, file, sid, tid, f_n + ".name",
+                        d["name"], n.get("name"))
         values += 2
         ctx.walk_rows.append({
             "station": sid, "target": tid, "name": d["name"], "kind": d["kind"],
@@ -1034,17 +1301,14 @@ def check_near_locatable(ctx, file, ds, bank, rows, p_row):
                           "可在本岸数据中定位的对象编号", "未找到")
                 continue
             src = hits[0][1]
-            nm = n.get("name")
-            snm = src.get("name")
-            if isinstance(nm, str) and isinstance(snm, str) and nm != snm:
-                fnd.warn("名称差异", file, sid,
-                         "%s[%s].near[%s].name" % (p_row, sid, tid),
-                         fmt(snm), fmt(nm), "目标名称与源对象名称不同，待裁定")
+            check_near_name(fnd, file, sid, tid,
+                            "%s[%s].near[%s].name" % (p_row, sid, tid),
+                            src.get("name"), n.get("name"))
 
 
 def bld_view(lst):
     out = []
-    for b in lst or []:
+    for b in as_list(lst):
         if isinstance(b, dict):
             out.append({"id": b.get("id"), "name": b.get("name"),
                         "tier": b.get("tier"), "door": b.get("door")})
@@ -1053,6 +1317,8 @@ def bld_view(lst):
 
 def build_view(ds):
     """抽取公交相关字段，供两份输入互相比较（不对整份 JSON 求相等）。"""
+    if not isinstance(ds, dict):
+        return ds
     v = {}
     meta = ds.get("meta") if isinstance(ds.get("meta"), dict) else {}
     v["meta.version"] = meta.get("version")
@@ -1104,10 +1370,10 @@ def diff_views(fnd, file, va, vb):
             for k in sorted(set(a) | set(b)):
                 if k not in a:
                     fnd.error("输入字段不一致", file, "两份输入比较",
-                              path + "." + k, "原图存在该字段", "完整版缺失")
+                              path + "." + k, "完整版存在该字段", "原图缺失")
                 elif k not in b:
                     fnd.error("输入字段不一致", file, "两份输入比较",
-                              path + "." + k, "完整版存在该字段", "原图缺失")
+                              path + "." + k, "原图存在该字段", "完整版缺失")
                 else:
                     rec(a[k], b[k], path + "." + k)
             return
@@ -1124,12 +1390,10 @@ def diff_views(fnd, file, va, vb):
                 for k in sorted(set(am) | set(bm)):
                     if k not in am:
                         fnd.error("输入字段不一致", file, "两份输入比较",
-                                  "%s[%s]" % (path, k), "原图存在该元素",
-                                  "完整版缺失")
+                                  "%s[%s]" % (path, k), "完整版存在该元素", "原图缺失")
                     elif k not in bm:
                         fnd.error("输入字段不一致", file, "两份输入比较",
-                                  "%s[%s]" % (path, k), "完整版存在该元素",
-                                  "原图缺失")
+                                  "%s[%s]" % (path, k), "原图存在该元素", "完整版缺失")
                     else:
                         rec(am[k], bm[k], "%s[%s]" % (path, k))
                 if a_ids != b_ids:
@@ -1141,12 +1405,10 @@ def diff_views(fnd, file, va, vb):
             for i in range(n):
                 if i >= len(a):
                     fnd.error("输入字段不一致", file, "两份输入比较",
-                              "%s[%d]" % (path, i), "原图存在该元素",
-                              "完整版缺失")
+                              "%s[%d]" % (path, i), "完整版存在该元素", "原图缺失")
                 elif i >= len(b):
                     fnd.error("输入字段不一致", file, "两份输入比较",
-                              "%s[%d]" % (path, i), "完整版存在该元素",
-                              "原图缺失")
+                              "%s[%d]" % (path, i), "原图存在该元素", "完整版缺失")
                 else:
                     rec(a[i], b[i], "%s[%d]" % (path, i))
             return
@@ -1154,7 +1416,7 @@ def diff_views(fnd, file, va, vb):
             fnd.error("输入字段不一致", file, "两份输入比较", path, fmt(a),
                       fmt(b), "期望=原图，实际=完整版")
 
-    rec(va, vb, "")
+    rec(va, vb, "" if isinstance(va, dict) and isinstance(vb, dict) else "<root>")
 
 
 def check_dataset(ctx, file, ds):
@@ -1165,9 +1427,20 @@ def check_dataset(ctx, file, ds):
     ctx.out("")
     ctx.out("---- 输入：%s ----" % file)
 
+    check_meta(ctx, file, ds)
+    for obj, key in ((ds, "buildings"), (ds.get("far"), "far.buildings")):
+        if isinstance(obj, dict) and not isinstance(obj.get("buildings"), list):
+            fnd.error("字段类型错误" if "buildings" in obj else "输入字段缺失",
+                      file, "建筑", key, "数组", fmt(obj.get("buildings")))
+
     far = ds.get("far") if isinstance(ds.get("far"), dict) else {}
     ck = ds.get("checks") if isinstance(ds.get("checks"), dict) else {}
     fc = ds.get("farChecks") if isinstance(ds.get("farChecks"), dict) else {}
+    if not isinstance(ds.get("checks"), dict):
+        fnd.error("输入字段缺失", file, "北岸", "checks", "对象",
+                  fmt(ds.get("checks")))
+    if not isinstance(ds.get("far"), dict):
+        fnd.error("输入字段缺失", file, "对岸", "far", "对象", fmt(ds.get("far")))
     north_src = ds.get("stops")
     far_src = far.get("stops")
     north_rows = ck.get("stopRows")
@@ -1184,10 +1457,14 @@ def check_dataset(ctx, file, ds):
 
     ctx.out("[1] 站表核对（北岸 %d 站 / 对岸 %d 站）"
             % (BASELINE_NORTH_STOPS, BASELINE_FAR_STOPS))
+    tiers_n = legal_tiers(fnd, file, ds, "north")
+    tiers_f = legal_tiers(fnd, file, ds, "far")
     ok_n, map_n = check_bank_table(ctx, file, "north", north_src, north_rows,
-                                   far_ids, ck.get("stops"), "checks.stops")
+                                   far_ids, ck.get("stops"), "stops" in ck,
+                                   "checks.stops", tiers_n)
     ok_f, map_f = check_bank_table(ctx, file, "far", far_src, far_rows,
-                                   north_ids, fc.get("stops"), "farChecks.stops")
+                                   north_ids, fc.get("stops"), "stops" in fc,
+                                   "farChecks.stops", tiers_f)
 
     corridors = {}
     all_stops = []
@@ -1226,14 +1503,10 @@ def check_dataset(ctx, file, ds):
             ctx.station_rows.append({
                 "file": file, "bank": bank, "id": sid, "name": st.get("name"),
                 "tier": st.get("tier"), "term": st.get("term", False),
-                "side": st.get("side"), "plat": rect_center(st["plat"])
-                if isinstance(st.get("plat"), dict) else None,
-                "ret": rect_center(st["ret"])
-                if isinstance(st.get("ret"), dict) else None,
-                "bay": rect_tuple(st["bay"])
-                if isinstance(st.get("bay"), dict) else None,
-                "cross": rect_tuple(st["cross"])
-                if isinstance(st.get("cross"), dict) else None,
+                "side": st.get("side"), "plat": safe_center(st.get("plat")),
+                "ret": safe_center(st.get("ret")),
+                "bay": safe_tuple(st.get("bay")),
+                "cross": safe_tuple(st.get("cross")),
                 "ok": ok_map.get(sid),
             })
 
@@ -1247,9 +1520,12 @@ def check_dataset(ctx, file, ds):
                    jdump(row["cross"]), "一致" if row["ok"] else "不一致"))
 
     ctx.out("[2] 线路与停靠顺序（far.route 闭合后复算）")
-    far_stops = [s for s in (far_src or []) if isinstance(s, dict)]
+    far_stops = [s for s in as_list(far_src)
+                 if isinstance(s, dict) and isinstance(s.get("id"), str)]
+    route_before = len(ctx.route_info)
+    turn_before = len(ctx.turnarounds)
     route_len = check_route(ctx, file, ds, far_stops, corridors)
-    for item in ctx.route_info:
+    for item in ctx.route_info[route_before:]:
         if "derived" in item:
             continue
         fixed = "y" if item["axis"] == "x" else "x"
@@ -1259,14 +1535,15 @@ def check_dataset(ctx, file, ds):
                    fmt(item["lo"]), fmt(item["hi"]), item["dir"],
                    fmt(item["length"]), "（闭合段）" if item["closing"] else "",
                    "、".join(item["corridors"]) if item["corridors"] else "无"))
-    tail = ctx.route_info[-1] if ctx.route_info and "derived" in ctx.route_info[-1] else None
+    tail = (ctx.route_info[-1] if len(ctx.route_info) > route_before
+            and "derived" in ctx.route_info[-1] else None)
     if tail:
         ctx.out("  轴向总长（复算）= %s cm" % fmt(tail["total"]))
         ctx.out("  推导停靠序列 = %s" % jdump([d["id"] for d in tail["derived"]]))
         ctx.out("  表内停靠序列 = %s" % jdump(tail["declared"]))
         ctx.out("  合法调头重复 = %s"
                 % ("、".join("%s(%s->%s)" % (t["id"], t["dir_in"], t["dir_out"])
-                             for t in ctx.turnarounds) or "无"))
+                             for t in ctx.turnarounds[turn_before:]) or "无"))
 
     ctx.out("[3] 跨江线 L3")
     check_l3(ctx, file, ds, all_stops, corridors)
@@ -1275,13 +1552,14 @@ def check_dataset(ctx, file, ds):
     check_st17_pk2(ctx, file, ds, far_stops)
 
     ctx.out("[5] 班距估算")
-    n_stations = len([s for s in far_stops if isinstance(s.get("id"), str)])
+    n_stations = len(far_stops)
     if n_stations != BASELINE_FAR_STOPS:
         fnd.error("站数不符", file, "对岸", "far.stops",
                   "%d 个站点（基线）" % BASELINE_FAR_STOPS, "%d 个" % n_stations)
+    t_before = len(ctx.timing_info)
     check_timing(ctx, file, ds, route_len, n_stations)
-    if ctx.timing_info:
-        t = ctx.timing_info[-1]
+    if len(ctx.timing_info) > t_before:
+        t = ctx.timing_info[t_before]
         ctx.out("  复算：%s cm / %d cm/s + %d 站 x %d s -> ceil = %d 秒；%s 车 -> %s 秒一班"
                 % (fmt(t["route_len"]), CRUISE_CM_PER_S, t["stations"],
                    DWELL_SEC_PER_STATION, t["loop"], fmt(t["buses"]),
@@ -1340,13 +1618,10 @@ def check_dataset(ctx, file, ds):
                   "%d 项距离值" % WALK_VALUE_TOTAL, "%d 项" % values)
 
     ctx.out("[7] 其余北岸站 near 目标可定位性")
-    if isinstance(north_rows, list):
-        rest = [r for r in north_rows
-                if isinstance(r, dict) and r.get("id") not in WALK_STATIONS]
-        check_near_locatable(ctx, file, ds, "north", rest, "checks.stopRows")
-    ctx.out("  已核对 %d 行的 near 引用" % len([r for r in (north_rows or [])
-                                              if isinstance(r, dict)
-                                              and r.get("id") not in WALK_STATIONS]))
+    rest = [r for r in as_list(north_rows)
+            if isinstance(r, dict) and r.get("id") not in WALK_STATIONS]
+    check_near_locatable(ctx, file, ds, "north", rest, "checks.stopRows")
+    ctx.out("  已核对 %d 行的 near 引用" % len(rest))
 
 
 def resolve_root(arg_root):
@@ -1399,12 +1674,12 @@ def main(argv=None):
     try:
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
-    except Exception:
+    except (AttributeError, ValueError, OSError):
         pass
 
     parser = argparse.ArgumentParser(
         prog="check_transit.py",
-        description="M10 公交站表与步行距离独立校验（只读）",
+        description="M11 公交站表与步行距离独立校验（只读）",
         allow_abbrev=False)
     parser.add_argument("--root", default=None,
                         help="仓库根目录或副本根目录；缺省时从脚本位置推导")
@@ -1415,8 +1690,8 @@ def main(argv=None):
     path_b = root / REL_FULL
 
     ctx = Ctx()
-    ctx.out("==== M10 公交站表与步行距离独立校验 ====")
-    ctx.out("交接基线（任务包）：%s" % BASELINE_COMMIT)
+    ctx.out("==== M11 公交站表与步行距离独立校验 ====")
+    ctx.out("交接基线（M11 任务包）：%s" % BASELINE_COMMIT)
     ctx.out("本检查器不读取 git，也不调用任何外部程序。")
     ctx.out("根目录：%s" % root)
 
@@ -1463,6 +1738,7 @@ def main(argv=None):
 
     print_findings(ctx, "ERROR", "错误清单（ERROR）")
     print_findings(ctx, "WARN", "待裁定（WARN，不影响退出码）")
+    print_findings(ctx, "说明", "已确认口径与显示名（说明，不影响退出码）")
 
     ctx.out("")
     ctx.out("==== 未验证项 ====")
@@ -1471,10 +1747,11 @@ def main(argv=None):
 
     n_err = ctx.fnd.count("ERROR")
     n_warn = ctx.fnd.count("WARN")
+    n_note = ctx.fnd.count("说明")
     ctx.out("")
     ctx.out("==== 结论 ====")
-    ctx.out("ERROR %d 项，WARN %d 项，未验证项 %d 条"
-            % (n_err, n_warn, len(UNVERIFIED_ITEMS)))
+    ctx.out("ERROR %d 项，WARN %d 项，说明 %d 项，未验证项 %d 条"
+            % (n_err, n_warn, n_note, len(UNVERIFIED_ITEMS)))
     ctx.out("结论：%s" % ("通过" if n_err == 0 else "失败"))
     ctx.out("退出码：%d" % (0 if n_err == 0 else 1))
     return 0 if n_err == 0 else 1
