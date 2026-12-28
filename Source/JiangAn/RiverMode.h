@@ -11,6 +11,23 @@ class UCameraComponent;
 class UMaterialInterface;
 class UDirectionalLightComponent;
 
+enum class EQuayPanel { Street, Places, Action, Journal, Slots, Confirm, Menu };
+enum class EQuayAction
+{
+    None, Close, Places, Journal, Slots, Menu, Go, Talk, Do, Wait, Ask, Save, Load, Confirm, Quit, JournalPage, LeaveRoom, Train
+};
+struct FQuayButton
+{
+    FBox2D Bounds;
+    EQuayAction Action;
+    int32 Index;
+};
+struct FQuaySlot
+{
+    FString Summary;
+    bool Exists = false, CanRead = false, CanWrite = true;
+};
+
 UCLASS()
 class ARiverMode : public AGameModeBase
 {
@@ -39,6 +56,21 @@ private:
     TUniquePtr<JiangAn::FLifeSession> Life;
     JiangAn::FSaveSystem::FPath Slot;
     int32 Bond = 0, LastChat = 0;
+    int32 Room = INDEX_NONE;
+    float SideOffset = 0.f;
+    FVector BoundPoint(FVector Point) const;
+    void ChangeRoom(int32 Next);
+    int32 PreviewTraining(int32 Stop,FString& Summary) const;
+    void Train(int32 Stop);
+    int32 TrainingGain=0;
+    FString TrainingInfo;
+    EQuayPanel Panel=EQuayPanel::Street;
+    EQuayAction Pending=EQuayAction::None;
+    int32 ActiveSlot=0, Selected=0, Destination=INDEX_NONE, JournalPage=0;
+    FQuaySlot Saves[3];
+    TArray<FString> Journal;
+    FVector Goal=FVector::ZeroVector;
+    bool bWalking=false, bCursorReady=false, bOwnSlot=false;
     FString Notice;
     float NoticeTime = 0, Yaw = 32, Zoom = 1250, Phase = 0;
     bool bOvernight = false, bSmoke = false;
@@ -46,11 +78,19 @@ private:
     void Street();
     void Walk(FVector Delta);
     void UpdateView();
-    int32 Nearby() const;
+    int32 Nearby(bool WithinReach=true) const;
     FString Prompt(int32 Stop) const;
+    bool ShiftClosed() const;
     void Interact();
     void Inform(const FString& Message);
+    void Show(EQuayPanel Screen);
+    void Act(EQuayAction Action, int32 Index=0);
+    void PointAt(float X,float Y);
+    void StartWalk(FVector To,int32 Index=INDEX_NONE);
+    void RefreshSlots();
+    JiangAn::FSaveSystem::FPath SlotPath(int32 Index) const;
     bool WriteSlot();
+    bool Store(const JiangAn::FSaveGame& State, int32 Affinity);
     bool ReadSlot();
     void SmokeStep();
 };
@@ -61,4 +101,11 @@ class AQuayHUD : public AHUD
     GENERATED_BODY()
 public:
     virtual void DrawHUD() override;
+    void Click(float X, float Y);
+private:
+    TArray<FQuayButton> Buttons;
+    EQuayPanel Drawn=EQuayPanel::Street;
+    FBox2D StreetBounds;
+    int32 UITestStep=0, UIFrames=0;
+    void TestUI(AQuayWalker* P);
 };

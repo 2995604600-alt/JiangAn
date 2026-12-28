@@ -1,4 +1,5 @@
 #include "RiverMode.h"
+#include "QuayStops.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -113,6 +114,31 @@ void AQuayWalker::Street()
             Part(0,Accent,{358,Y,Z-38},{22,578,40});
             for (int K=-9;K<=9;++K) Part(0,0x47505a,{430,Y+K*32,Z+18},{367,6,9},FRotator(14,0,0));
         }
+        if (I==-1 || I==1)
+        {
+            const bool Books=I==1;
+            const uint32 Band=Books?0x206454:0x375d86;
+            Part(0,Ink,{360,Y,117},{12,179,234});
+            Part(0,Band,{352,Y,114},{7,161,223});
+            for (int Sign : {-1,1})
+            {
+                Part(0,0xa3cfc1,{347,Y+Sign*39,147},{6,60,124});
+                Part(0,Timber,{342,Y+Sign*39,152},{8,66,7});
+                Part(1,0xefbd60,{340,Y+Sign*11,91},{8,9,9});
+            }
+            Part(0,Band,{326,Y,251},{24,207,58});
+            if (Books)
+            {
+                for (int K=-4;K<5;++K)
+                    Part(0,K%2?0xeabe6d:Paper,{311,Y+K*12,251},{5,8,31.-FMath::Abs(K)*2},FRotator(0,0,K>2?16:0));
+            }
+            else
+            {
+                Part(0,Paper,{311,Y,251},{5,136,7});
+                for (int Sign : {-1,1}) for (int J=0;J<2;++J)
+                    Part(0,Paper,{311,Y+Sign*(42.+J*14),251},{5,10,37.-J*11});
+            }
+        }
         if (I%2==0)
         {
             Part(0,Accent,{335,Y,227},{20,266,61});
@@ -140,6 +166,150 @@ void AQuayWalker::Street()
         for (int I=-1;I<=1;++I) Part(1,I?0x53835d:0x83a460,{-366.,Y+I*62,99.-FMath::Abs(I)*20},{116,140,106});
     }
     for (int J=0;J<3;++J) Part(0,0xb97d47,{374,-1470.+J*99,45},{82,90,90});
+    // Open-front rooms. Props sit beyond the walking rectangle used by RoomFloor.
+    for (const int32 RoomId : {Quay::Gym,Quay::Books})
+    {
+        const bool Library=RoomId==Quay::Books;
+        const FVector Center=Quay::Origin(RoomId);
+        const double X=Library?150:265,Y=Library?175:320;
+        const uint32 Oak=0x90543a, Honey=0xd79754, Green=0x21685e, Sand=0xffe4aa;
+        auto Piece=[&](int Shape,uint32 C,double A,double B,double H,double D,double W,double Height,FRotator R=FRotator::ZeroRotator)
+        {
+            Part(Shape,C,Center+FVector(A,B,H),FVector(D,W,Height),R);
+        };
+        auto Box=[&](uint32 Color,double A,double B,double H,double D,double W,double Height)
+        { Piece(0,Color,A,B,H,D,W,Height); };
+        auto Glow=[&](double A,double B,double H)
+        {
+            auto* Light=NewObject<UPointLightComponent>(Anchor);
+            Light->SetMobility(EComponentMobility::Movable);
+            Light->SetWorldLocation(Center+FVector(A,B,H));
+            Light->SetIntensity(4800);
+            Light->SetAttenuationRadius(375);
+            Light->SetLightColor(FLinearColor(1,.69f,.35f));
+            Light->SetCastShadows(false);
+            Light->RegisterComponent();
+        };
+        Box(0x233541,0,0,-36,7600,4850,18);
+        Box(Oak,0,0,-10,2*X+8,2*Y+8,18);
+        for (int I=0;I<20;++I)
+            Box(Library?(I%3?0xcb945f:0xdca96f):(I%2?0x989c95:0x929b97),
+                -X+(I+.5)*X/10,0,-1,X/10-.45,2*Y,2);
+        Box(Library?0xf5cc94:0xd9deca,X+5,0,141,10,2*Y,282);
+        Box(Library?Green:0x226079,X-1,0,53,4,2*Y,106);
+        for (double Z : {10.,106.,265.}) Box(Oak,X-4,0,Z,9,2*Y,8);
+        for (int Side : {-1,1})
+        {
+            const double B=Y*Side;
+            Box(Library?0xeed5a4:0xccc5ae,47,B,125,2*X-94,9,250);
+            Box(Oak,47,B,252,2*X-87,13,9);
+            Box(Oak,-X+94,B,125,9,12,250);
+            Box(Oak,-X+45,B,17,92,12,34);
+            Box(Green,X-18,B*.88,195,22,24,90);
+            Piece(1,0xffc966,X-34,B*.88,206,16,22,26);
+            Glow(X-72,B*.82,190);
+        }
+        // Slatted high window with the skyline and river in different depths.
+        const double Width=Library?135:238;
+        Box(Ink,X-8,0,183,9,Width+18,126);
+        Box(0x89cbd4,X-14,0,183,5,Width,113);
+        Piece(1,Sand,X-17,Width*.22,209,3,34,34);
+        for (int I=-5;I<=5;++I)
+        {
+            double Ht=17.+((I+7)*23)%47;
+            Box(I%2?0x577a7a:0x729a92,X-19,I*Width/11,136+Ht*.5,3,Width/11,Ht);
+        }
+        Box(0x4197a2,X-21,0,134,4,Width,15);
+        for (int I : {-1,1}) Box(Oak,X-24,I*Width*.245,183,6,5,114);
+        Box(Honey,X-22,0,121,20,Width+24,6);
+        Box(Oak,X-22,0,237,16,Width+18,9);
+        if (Library)
+        {
+            // Reading alcove, bindings and gold spine details.
+            const uint32 Covers[]={0x9d3f32,0x245d59,0xc8853e,0x353e5b,0xe8c88c,0x6b4133};
+            for (int Side : {-1,1})
+            {
+                double B=Side*148.;
+                Box(Timber,42,B+Side*14,111,158,6,222);
+                for (int J=0;J<=6;++J)
+                {
+                    double Z=9+34.*J;
+                    Box(Oak,42,B,Z,160,36,4);
+                    if (J==6) break;
+                    for (int K=0;K<20;++K)
+                    {
+                        double A=-25+K*7.,Ht=20+((K*13+J*3)%11);
+                        Box(Covers[(K+J*5)%6],A,B,Z+2+Ht/2.,6,22,Ht);
+                        Box(Sand,A,B-Side*11.2,Z+Ht-3,5,1,1.6);
+                    }
+                }
+                for (double A : {-37.,121.}) Box(Timber,A,B,110,6,36,219);
+            }
+            Box(0x27685d,-35,0,.7,180,204,1);
+            for (int I : {-1,1})
+            {
+                Box(0xe6bd77,-35,I*93,1.4,164,2,1);
+                Box(0xe6bd77,-35+I*82.,0,1.4,2,188,1);
+                for (double A : {85.,125.}) Box(Oak,A,I*91.,36,8,8,72);
+            }
+            Box(Oak,105,0,73,62,206,8);
+            Box(Honey,105,0,78,64,209,3);
+            for (int I : {-1,1}) Piece(0,Paper,97,I*10,82,25,20,3,FRotator(0,0,6.*I));
+            for (int I=0;I<3;++I) Box(Covers[I],105,65,82+5*I,28,37,5);
+            Piece(2,Ink,102,-65,81,21,21,4);
+            Piece(2,Honey,102,-65,101,3,3,38);
+            Piece(1,Green,102,-65,122,31,39,18);
+            Piece(1,Sand,102,-65,117,29,36,8);
+            Glow(88,-65,114);
+            Box(0x924733,-70,145,28,64,41,56);
+            Piece(2,Paper,-70,145,68,34,34,25);
+            for (int I=-2;I<=2;++I)
+                Piece(1,0x46814a,-70+I*9,145,97-FMath::Abs(I)*4,15,21,54,FRotator(I*23,0,0));
+        }
+        else
+        {
+            // Weight rack, two sets of plates, training mat and hanging bag.
+            Box(0x285766,-43,0,1,240,342,2);
+            for (int Side : {-1,1})
+            {
+                Box(Paper,-43,Side*157.,2.3,211,3,1);
+                Box(Paper,-43+Side*106.,0,2.3,3,317,1);
+                const double B=Side*86.;
+                Box(Ink,177,B,75,12,10,150);
+                Box(Ink,177,B,6,87,20,11);
+                Box(0x879caa,171,B,116,24,16,10);
+                Box(Ink,177,Side*35.,25,17,11,50);
+                for (int J=0;J<3;++J)
+                    Piece(2,J==0?Red:Ink,167,Side*(107.+J*11.),128,64-J*8,64-J*8,10,FRotator(0,0,90));
+            }
+            Box(0xac5435,177,0,53,53,124,14);
+            Piece(2,0xc0cacf,167,0,128,6,6,291,FRotator(0,0,90));
+            Box(Ink,100,-280,134,18,18,268);
+            Box(Ink,0,-280,263,218,20,13);
+            Piece(2,Ink,-87,-280,231,6,6,62);
+            Piece(2,Red,-87,-280,134,61,61,138);
+            for (double Z : {71.,169.,195.}) Piece(2,Ink,-87,-280,Z,63,63,13);
+            for (int J=0;J<4;++J)
+            {
+                double A=-132.+J*84;
+                Piece(2,0x879caa,A,266,26,9,9,62,FRotator(0,0,90));
+                for (int Side : {-1,1}) Piece(2,J%2?Ink:Green,A,266+Side*25.,26,48,48,18,FRotator(0,0,90));
+            }
+            Glow(-115,130,214);
+        }
+    }
+    // Low planters frame the park entrance without blocking the camera.
+    for (int Side : {-1,1})
+    {
+        const double Y=520+Side*134.;
+        Part(0,Timber,{-331,Y,20},{48,138,40});
+        Part(0,0xc68a50,{-331,Y,42},{52,142,6});
+        for (int K=-3;K<=3;++K)
+        {
+            Part(1,0x437650,{-331,Y+K*18.,55},{43,30,28});
+            Part(1,K%2?0xfb8e60:0xffdd92,{-323,Y+K*18.,73},{16,17,19});
+        }
+    }
     auto Figure=[&](bool Hero)
     {
         auto* Parent=Hero?Body.Get():Ground;

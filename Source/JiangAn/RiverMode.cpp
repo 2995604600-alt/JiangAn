@@ -1,14 +1,9 @@
 #include "RiverMode.h"
 #include "Core/DataTable.h"
+#include "QuayStops.h"
 #include "UnrealClient.h"
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
-#include "Components/StaticMeshComponent.h"
-#include "Components/InstancedStaticMeshComponent.h"
-#include "Components/ExponentialHeightFogComponent.h"
-#include "Components/PointLightComponent.h"
-#include "Engine/Canvas.h"
-#include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -16,18 +11,9 @@
 #include "Misc/CommandLine.h"
 #include "UObject/ConstructorHelpers.h"
 
+using namespace Quay;
 namespace
 {
-enum EQuay { Dock, Chen, Noodles, Park, Inn };
-struct FQuayPoint { const TCHAR* Title; FVector Pos; };
-const FQuayPoint Stops[] = {
-    {TEXT("码头货栈"), {270,-1170,0}},
-    {TEXT("陈伯"), {-215,-480,0}},
-    {TEXT("兰姨面馆"), {270,0,0}},
-    {TEXT("滨江公园"), {-215,520,0}},
-    {TEXT("江湾旅社"), {270,1210,0}}
-};
-
 using JiangAn::EStatKind;
 using JiangAn::FSaveSystem;
 using JiangAn::FLifeSession;
@@ -36,6 +22,24 @@ bool NeedsLightShift(const JiangAn::FSaveGame& S)
 {
     const auto& Rules=JiangAn::FDataTable::Get().Rules();
     return S.Vitals.Energy<Rules.PhysicalThreshold || S.Vitals.Food<Rules.HungerThreshold || S.Progress.SickDays>0;
+}
+bool ValidQuayState(const JiangAn::FSaveGame& State)
+{
+    auto Read=[&](const char* Key)
+    {
+        const auto It=State.Assets.find(Key);
+        return It==State.Assets.end()?0:It->second;
+    };
+    const int32 Area=Read("quay.room");
+    if (Area!=0)
+    {
+        if (Area!=10 && Area!=11) return false;
+        const FVector Local(Read("quay.x")-2001,Read("quay.y")-2001,0);
+        if (!Local.Equals(RoomFloor(Area==10?Gym:Books,Local))) return false;
+    }
+    return FMath::IsWithinInclusive(Read("quay.x")-2001,int32(West),int32(East)) &&
+        FMath::Abs(Read("quay.y")-2001)<=End && FMath::IsWithinInclusive(Read("quay.chen"),1,101) &&
+        FMath::IsWithinInclusive(Read("quay.chat")-1,0,State.Meta.Day);
 }
 int32 ShiftRate(int32 Day) { return Day % 2 ? 96 : 80; } // 原型 Life.cpp 的码头班价
 int32 HalfTime(const JiangAn::FSaveGame& S) { return 2 * S.Meta.Hour + S.Progress.HalfHour; }
@@ -85,21 +89,27 @@ void AQuayWalker::BeginPlay()
 {
     Super::BeginPlay();
     bSmoke = FParse::Param(FCommandLine::Get(), TEXT("JiangAnSmoke"));
-    const FString Folder = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("SaveGames"));
-    Slot = FSaveSystem::FPath(*Folder) / (bSmoke ? "QuaySmoke.ja9" : "Quay.ja9");
+    Slot=SlotPath(0);
     SetActorLocationAndRotation(FVector(0,-850,0), FRotator::ZeroRotator);
     Life = MakeUnique<FLifeSession>();
     Street();
     Body->SetRelativeRotation(FRotator(0,110,0));
     UpdateView();
-    Inform(TEXT("初到江岸  ·  去货栈接班，或按 F9 继续上次旅程"));
-    UE_LOG(LogTemp, Display, TEXT("JiangAn QUAY READY: pawn=%s stops=5 day=1"), *GetName());
+    RefreshSlots();
+    if (!bSmoke && (Saves[0].Exists || Saves[1].Exists || Saves[2].Exists))
+        Show(EQuayPanel::Slots);
+    else
+        Inform(TEXT("初到江岸，点地面行走，点地点牌前往。"));
+    UE_LOG(LogTemp, Display, TEXT("JiangAn QUAY READY: pawn=%s stops=7 day=1"), *GetName());
 }
 
 void AQuayWalker::Inform(const FString& Message)
 {
     Notice = Message;
-    NoticeTime = 5.f;
+    NoticeTime = 4.f;
+    const auto& S = Life->Snapshot();
+    Journal.Insert(FString::Printf(TEXT("第%d天  %02d:%02d   %s"),S.Meta.Day,S.Meta.Hour,30*S.Progress.HalfHour,*Message),0);
+    if (Journal.Num()>30) Journal.Pop();
     UE_LOG(LogTemp, Display, TEXT("Quay: %s"), *Message);
 }
 
@@ -107,13 +117,22 @@ void AQuayWalker::Inform(const FString& Message)
 // JA9 extension entries. Remove them before handing the snapshot back to R2.
 bool AQuayWalker::WriteSlot()
 {
-    auto S = Life->Snapshot();
-    const FVector P = GetActorLocation();
+    return Store(Life->Snapshot(),Bond);
+}
+
+bool AQuayWalker::Store(const JiangAn::FSaveGame& State,int32 Affinity)
+{
+    auto S=State;
+    const FVector P = GetActorLocation()-Origin(Room);
+    // Keep old JA9 files unchanged outdoors. The room key uses the stable B10/B11 IDs.
+    if (IsBuilding(Room)) S.Assets["quay.room"]=Room==Gym?10:11;
     S.Assets["quay.x"] = FMath::RoundToInt(P.X) + 2001;
     S.Assets["quay.y"] = FMath::RoundToInt(P.Y) + 2001;
-    S.Assets["quay.chen"] = Bond + 1;
+    S.Assets["quay.chen"] = Affinity + 1;
     S.Assets["quay.chat"] = LastChat + 1;
-    return FSaveSystem::Save(Slot,S);
+    if (!FSaveSystem::Save(Slot,S)) return false;
+    bOwnSlot=true;
+    return true;
 }
 
 bool AQuayWalker::ReadSlot()
@@ -125,31 +144,37 @@ bool AQuayWalker::ReadSlot()
         Inform(Result == JiangAn::EResume::Fresh ? TEXT("还没有存档，按 F5 保存") : TEXT("存档无法读取，保留当前进度"));
         return false;
     }
+    if (!ValidQuayState(S))
+    {
+        Inform(TEXT("非本街区存档，未替换进度"));
+        return false;
+    }
     auto Take = [&](const char* Key) {
         const int32 N = S.Assets[Key];
         S.Assets.erase(Key);
         return N;
     };
+    const int32 Area=Take("quay.room");
+    Room=Area==10?Gym:Area==11?Books:INDEX_NONE;
     const int32 X = Take("quay.x")-2001, Y = Take("quay.y")-2001;
     const int32 Score = Take("quay.chen")-1, Visit = Take("quay.chat")-1;
-    if (X < West || X > East || FMath::Abs(Y)>End || Score<0 || Score>100 || Visit<0 || Visit>S.Meta.Day)
-    {
-        Inform(TEXT("非本街区存档，未替换进度"));
-        return false;
-    }
     Life = MakeUnique<FLifeSession>(MoveTemp(S));
+    bOwnSlot=true;
+    if (ActiveSlot!=Selected) Journal.Reset();
     Bond = Score;
     LastChat = Visit;
     bOvernight = false;
-    SetActorLocation(FVector(X,Y,0));
+    SetActorLocation(Origin(Room)+FVector(X,Y,0));
+    SideOffset=0;
     Inform(Result == JiangAn::EResume::Current ? TEXT("已读取街区存档") : TEXT("已恢复备用存档"));
     return true;
 }
 
-int32 AQuayWalker::Nearby() const
+int32 AQuayWalker::Nearby(bool WithinReach) const
 {
+    if (IsBuilding(Room)) return Room;
     int32 Best = INDEX_NONE;
-    double Distance = 258;
+    double Distance = WithinReach ? 258. : TNumericLimits<double>::Max();
     for (int32 I=0; I<UE_ARRAY_COUNT(Stops); ++I)
     {
         const double D = FVector::Dist2D(GetActorLocation(),Stops[I].Pos);
@@ -158,15 +183,24 @@ int32 AQuayWalker::Nearby() const
     return Best;
 }
 
+bool AQuayWalker::ShiftClosed() const
+{
+    const auto& State=Life->Snapshot();
+    return HalfTime(State)>(NeedsLightShift(State)?40:36);
+}
+
 FString AQuayWalker::Prompt(int32 Stop) const
 {
     const auto& S = Life->Snapshot();
     if (Stop!=Inn && HalfTime(S)>=46) return TEXT("夜深了，沿街去江湾旅社休息");
-    if (Stop==Inn && bOvernight) return TEXT("再按 E 过夜并保存，按 Q 取消");
+
     switch (Stop)
     {
+    case Gym: return Room==Gym?TEXT("健身 1 小时   ·   体力 -6   心情 +3"):TEXT("走进半坡健身房");
+    case Books: return Room==Books?TEXT("读书 1 小时   ·   精力 -10"):TEXT("上二楼，去阅览区看看");
     case Dock:
         if (S.Progress.SettledDay==S.Meta.Day) return TEXT("今天已结工钱，明早再来");
+        if (ShiftClosed()) return TEXT("今天已收工，明早再来");
         if (NeedsLightShift(S)) return TEXT("改接街头派单  ·  2 小时  /  底薪 32 元");
         return FString::Printf(TEXT("搬货  4 小时  ·  底薪 %d 元"),ShiftRate(S.Meta.Day));
     case Chen: return FString::Printf(TEXT("和陈伯聊聊  ·  好感 %d"),Bond);
@@ -194,7 +228,7 @@ void AQuayWalker::Interact()
         if (S.Progress.SettledDay==S.Meta.Day) { Inform(TEXT("今天的班已经结清")); return; }
         // 原型 Life.cpp 的街头派单是轻活，饱腹不足时仍可挣到饭钱。
         const bool Light=NeedsLightShift(S);
-        if (Time>(Light?40:36)) { Inform(TEXT("今天已收工，明天再来")); return; }
+        if (ShiftClosed()) { Inform(TEXT("今天已收工，明天再来")); return; }
         const int32 Before = S.Economy.Cash;
         JiangAn::FWorkDay Work;
         Work.BaseWage = Light ? 32 : ShiftRate(S.Meta.Day);
@@ -246,21 +280,92 @@ void AQuayWalker::Interact()
         if (Free) { Next.Vitals.Adjust(EStatKind::Stamina,16); Next.Vitals.Adjust(EStatKind::Focus,12); }
         else { if (!Next.Economy.Spend(Price)) return; Next.Vitals.Sleep(); }
         if (!Next.NextDay()) { Inform(TEXT("暂时无法换日，保留原进度")); return; }
+        const int32 NextBond=(Next.Snapshot().Meta.Day-LastChat)%14==0 ? FMath::Max(0,Bond-5) : Bond;
+        if (!Store(Next.Snapshot(),NextBond))
+        {
+            Inform(TEXT("存档写入失败，已取消过夜，未扣房费。"));
+            return;
+        }
         Life=MakeUnique<FLifeSession>(Next.Snapshot());
-        if ((Life->Snapshot().Meta.Day-LastChat)%14==0) Bond=FMath::Max(0,Bond-5);
-        if (!WriteSlot()) Inform(TEXT("已到次日，保存失败，请按 F5 重试"));
-        else Inform(Free?TEXT("借宿一夜  ·  次日清晨，进度已保存"):TEXT("一夜好眠  ·  次日清晨，进度已保存"));
+        Bond=NextBond;
+        Inform(Free?TEXT("借宿一夜  ·  次日清晨，进度已保存"):TEXT("一夜好眠  ·  次日清晨，进度已保存"));
         break;
     }
     }
 }
 
-void AQuayWalker::Walk(FVector Delta)
+FVector AQuayWalker::BoundPoint(FVector P) const
 {
-    FVector P=GetActorLocation()+Delta;
+    if (IsBuilding(Room)) return Origin(Room)+RoomFloor(Room,P-Origin(Room));
     P.X=FMath::Clamp(P.X,West,East);
     P.Y=FMath::Clamp(P.Y,-End,End);
     if (P.X < -210 && FMath::Abs(P.Y+480)<65) P.X=-210;
+    P.Z=0;
+    return P;
+}
+
+void AQuayWalker::ChangeRoom(int32 Next)
+{
+    if (Next==Room || (Next!=INDEX_NONE && !IsBuilding(Next))) return;
+    const int32 Previous=Room;
+    Room=Next;
+    Show(EQuayPanel::Street);
+    SetActorLocation(IsBuilding(Room)?Origin(Room)+FVector(-75,0,0):Stops[Previous].Pos);
+    Body->SetRelativeRotation(FRotator(0,IsBuilding(Room)?20:160,0));
+    SideOffset=0;
+    UpdateView();
+    Inform(Room==Gym?TEXT("半坡健身房   ·   点击健身，查看训练安排"):
+        Room==Books?TEXT("索道书局二楼   ·   点击读书，开始一小时阅读"):TEXT("已回到滨江步道"));
+}
+
+namespace
+{
+JiangAn::EGrowth Exercise(int32 Stop)
+{
+    return Stop==Books?JiangAn::EGrowth::Read:Stop==Gym?JiangAn::EGrowth::Gym:JiangAn::EGrowth::Morning;
+}
+}
+
+int32 AQuayWalker::PreviewTraining(int32 Stop,FString& Summary) const
+{
+    const auto& S=Life->Snapshot();
+    const bool Read=Stop==Books;
+    const auto Kind=Read?EStatKind::Focus:EStatKind::Stamina;
+    const auto Source=Exercise(Stop);
+    const auto& Row=*JiangAn::FDataTable::Get().FindCap(Read?TEXT("focus"):TEXT("stamina"));
+    const auto& Entry=Row.Sources[Read?0:static_cast<int32>(Source)];
+    const int Count=S.Progress.Training[static_cast<int32>(Source)];
+    const int Week=Read?S.Progress.FocusGain:S.Progress.EnergyGain;
+    // Run the existing R2 rules once on opening. The preview never touches the live clock.
+    FLifeSession Trial(S);
+    const int Gain=Trial.Vitals.AddCap(Kind,Source);
+    if (Gain>0)
+        Summary=FString::Printf(TEXT("%s上限 +%d   ·   本周已用 %d/%d 次   ·   周成长 %d/%d"),
+            Read?TEXT("精力"):TEXT("体力"),Gain,Count,Entry.PerWeek,Week,Row.WeeklyGain);
+    else if (Life->Vitals.Get(Kind).Cap>=Row.Max) Summary=TEXT("已达到上限，今天可以做点别的。");
+    else if (Week>=Row.WeeklyGain) Summary=TEXT("本周成长额度已用完，下周再来。");
+    else if (Count>=Entry.PerWeek) Summary=TEXT("本周次数已用完，下周再来。");
+    else if (HalfTime(S)+(Stop==Park?1:2)>46) Summary=TEXT("今天剩余时间不够，明天再来。");
+    else Summary=Read?TEXT("精力不足，休息后再来。"):TEXT("体力不足，休息后再来。");
+    return Gain;
+}
+
+void AQuayWalker::Train(int32 Stop)
+{
+    if (Panel!=EQuayPanel::Action || (Stop!=Park && !IsBuilding(Room))) return;
+    const bool Read=Stop==Books;
+    const auto Kind=Read?EStatKind::Focus:EStatKind::Stamina;
+    const int Gain=Life->Vitals.AddCap(Kind,Exercise(Stop));
+    if (Gain<=0) { Inform(TrainingInfo); return; }
+    Show(EQuayPanel::Street);
+    const auto Stat=Life->Vitals.Get(Kind);
+    Inform(FString::Printf(TEXT("%s结束   ·   %s上限 +%d    当前 %d / %d"),
+        Read?TEXT("阅读"):Stop==Gym?TEXT("健身"):TEXT("晨练"),Read?TEXT("精力"):TEXT("体力"),Gain,Stat.Value,Stat.Cap));
+}
+
+void AQuayWalker::Walk(FVector Delta)
+{
+    const FVector P=BoundPoint(GetActorLocation()+Delta);
     if (!Delta.IsNearlyZero()) Body->SetRelativeRotation(Delta.Rotation());
     Phase+=FVector::Dist(P,GetActorLocation())*.035f;
     const float Swing=Delta.IsNearlyZero()?0.f:25.f*FMath::Sin(Phase);
@@ -272,13 +377,193 @@ void AQuayWalker::Walk(FVector Delta)
 
 void AQuayWalker::UpdateView()
 {
-    const FRotator Look(-39,Yaw,0);
-    View->SetRelativeLocationAndRotation(FVector(0,0,85)-Zoom*Look.Vector(),Look);
+    const bool Inside=IsBuilding(Room);
+    const FRotator Look=Inside?FRotator(-31,-8,0):FRotator(-39,Yaw,0);
+    const float Distance=Inside?(Room==Books?710.f:880.f):Zoom;
+    SideOffset=FMath::FInterpTo(SideOffset,Panel==EQuayPanel::Street?0.f:.26f,GetWorld()->GetDeltaSeconds(),12.f);
+    const FVector Target=Inside?Origin(Room)+FVector(0,0,90):GetActorLocation()+FVector(0,0,85);
+    const FVector Right=FRotator(0,Look.Yaw,0).RotateVector(FVector::RightVector);
+    View->SetWorldLocationAndRotation(Target+Distance*(SideOffset*Right-Look.Vector()),Look);
     const float T=HalfTime(Life->Snapshot())*.5f;
     const float Daylight=FMath::Clamp((20.f-T)/3.f,0.f,1.f);
     Sun->SetIntensity(1.4f+Daylight*4.6f);
     Sun->SetLightColor(FLinearColor::LerpUsingHSV(FLinearColor(.26f,.46f,1.f),FLinearColor(1,.83f,.65f),Daylight));
     Sun->SetWorldRotation(FRotator(-52+FMath::Abs(13-T)*2,-38+(T-13)*6,0));
+}
+
+FSaveSystem::FPath AQuayWalker::SlotPath(int32 Index) const
+{
+    const FString Folder=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("SaveGames"));
+    FString Name=bSmoke ? TEXT("QuaySmoke") : TEXT("Quay");
+    if (FParse::Param(FCommandLine::Get(),TEXT("QuayUITest"))) Name=TEXT("QuayUITest");
+    if (Index>0) Name+=FString::FromInt(Index+1);
+    return FSaveSystem::FPath(*Folder) / *(Name+TEXT(".ja9"));
+}
+
+void AQuayWalker::RefreshSlots()
+{
+    for (int32 I=0;I<3;++I)
+    {
+        auto& Info=Saves[I];
+        Info={};
+        JiangAn::FSaveGame S;
+        const auto Status=FSaveSystem::Resume(SlotPath(I),S);
+        Info.Exists=Status!=JiangAn::EResume::Fresh;
+        if (!Info.Exists) { Info.Summary=TEXT("空位  ·  可以在这里保存"); continue; }
+        Info.CanRead=Status!=JiangAn::EResume::Damaged && ValidQuayState(S);
+        Info.CanWrite=Info.CanRead;
+        if (!Info.CanRead) { Info.Summary=TEXT("无法读取，原文件已保护"); continue; }
+        Info.Summary=FString::Printf(TEXT("第 %d 天   %02d:%02d     %d 元%s"),S.Meta.Day,S.Meta.Hour,
+            30*S.Progress.HalfHour,S.Economy.Cash,Status==JiangAn::EResume::Current?TEXT(""):TEXT("  ·  备用档"));
+    }
+}
+
+void AQuayWalker::Show(EQuayPanel Screen)
+{
+    Panel=Screen;
+    if (Panel==EQuayPanel::Journal) JournalPage=0;
+    Destination=INDEX_NONE;
+    bWalking=false;
+    bOvernight=false;
+    if (Screen==EQuayPanel::Slots) RefreshSlots();
+    if (Screen==EQuayPanel::Action && (Nearby()==Park || IsBuilding(Room)))
+        TrainingGain=PreviewTraining(Nearby(),TrainingInfo);
+    if (LeftLeg && RightLeg)
+    {
+        LeftLeg->SetRelativeRotation(FRotator::ZeroRotator);
+        RightLeg->SetRelativeRotation(FRotator::ZeroRotator);
+    }
+}
+
+void AQuayWalker::StartWalk(FVector To,int32 Index)
+{
+    Show(EQuayPanel::Street);
+    Goal=BoundPoint(To);
+    Destination=Index;
+    bWalking=true;
+    NoticeTime=0;
+}
+
+void AQuayWalker::PointAt(float X,float Y)
+{
+    FVector From,Dir;
+    auto* PC=Cast<APlayerController>(GetController());
+    if (PC && PC->DeprojectScreenPositionToWorld(X,Y,From,Dir) && Dir.Z<-.01)
+    {
+        const FVector Point=From-Dir*(From.Z/Dir.Z);
+        StartWalk(Point);
+    }
+}
+
+void AQuayWalker::Act(EQuayAction Action,int32 Index)
+{
+    using A=EQuayAction;
+    using P=EQuayPanel;
+    switch (Action)
+    {
+    case A::Close: Show(Panel==P::Confirm && Pending!=A::Quit ? P::Slots : P::Street); break;
+    case A::Slots: Show(P::Slots); break;
+    case A::Journal: Show(P::Journal); break;
+    case A::JournalPage:
+        JournalPage=FMath::Clamp(JournalPage+Index,0,FMath::Max(0,(Journal.Num()-1)/7));
+        break;
+    case A::Train: Train(Nearby()); break;
+    case A::LeaveRoom: ChangeRoom(INDEX_NONE); break;
+    case A::Places:
+        if (IsBuilding(Room)) ChangeRoom(INDEX_NONE);
+        else Show(P::Places);
+        break;
+    case A::Menu: Show(P::Menu); break;
+    case A::Go:
+        if (Index<0 || Index>=UE_ARRAY_COUNT(Stops)) return;
+        if (IsBuilding(Room) && Index!=Room) ChangeRoom(INDEX_NONE);
+        if (Nearby()==Index) Show(P::Action);
+        else StartWalk(Stops[Index].Pos,Index);
+        break;
+    case A::Talk:
+        Act(A::Go,Nearby(false));
+        break;
+    case A::Ask:
+        StartWalk(Stops[Index].Pos,Index);
+        Inform(Index==Dock?TEXT("陈伯：沿江往货栈走，到门前问问。"):TEXT("陈伯：兰姨的面馆就在前头。"));
+        break;
+    case A::Do:
+    {
+        if (Panel!=P::Action || Nearby()==INDEX_NONE) return;
+        if (IsBuilding(Nearby()))
+        {
+            if (IsBuilding(Room)) Train(Room);
+            else if (Life->Snapshot().Meta.Hour<23) ChangeRoom(Nearby());
+            else Inform(TEXT("已经打烊，明天再来。"));
+            return;
+        }
+        const bool InnVisit=Nearby()==Inn;
+        if (Nearby()==Chen && (LastChat==Life->Snapshot().Meta.Day || Life->Snapshot().Vitals.Focus.Get(0)<2))
+        {
+            Inform(TEXT("今天先歇歇，改天再聊。"));
+            return;
+        }
+        if (InnVisit && !bOwnSlot)
+        {
+            RefreshSlots();
+            if (Saves[ActiveSlot].Exists)
+            {
+                Show(P::Slots);
+                Inform(TEXT("请先保存到一个空位，或读取已有旅程。"));
+                return;
+            }
+        }
+        Show(P::Street);
+        bOvernight=InnVisit;
+        Interact();
+        break;
+    }
+    case A::Wait:
+        Show(P::Street);
+        if (Life->AdvanceHalfHours(1)) Inform(TEXT("歇了半小时。"));
+        else Inform(TEXT("已到 23:00，请回旅社。"));
+        break;
+    case A::Load:
+    case A::Save:
+        if (Index<0 || Index>=3) return;
+        RefreshSlots();
+        if (Action==A::Load ? !Saves[Index].CanRead : !Saves[Index].CanWrite)
+        {
+            Inform(TEXT("此存档不可用，请选择其他位置。"));
+            Show(P::Slots);
+            return;
+        }
+        Pending=Action;
+        Selected=Index;
+        Show(P::Confirm);
+        break;
+    case A::Quit: Pending=A::Quit; Show(P::Confirm); break;
+    case A::Confirm:
+    {
+        if (Panel!=P::Confirm) return;
+        if (Pending==A::Quit)
+        {
+            if (auto* PC=Cast<APlayerController>(GetController())) PC->ConsoleCommand(TEXT("quit"));
+            return;
+        }
+        const FQuaySlot Preview=Saves[Selected];
+        RefreshSlots();
+        if (Preview.Summary!=Saves[Selected].Summary || !Saves[Selected].CanWrite)
+        {
+            Show(P::Slots);
+            Inform(TEXT("存档已变化，请重新选择。"));
+            return;
+        }
+        Slot=SlotPath(Selected);
+        const bool Ok=Pending==A::Load ? ReadSlot() : WriteSlot();
+        if (Pending==A::Save) Inform(Ok?TEXT("街区进度已保存。"):TEXT("无法写入，请检查存储空间。"));
+        if (Ok) ActiveSlot=Selected;
+        else Slot=SlotPath(ActiveSlot);
+        Show(Ok?P::Street:P::Slots);
+        break;
+    }
+    default: break;
+    }
 }
 
 void AQuayWalker::Tick(float Seconds)
@@ -289,21 +574,88 @@ void AQuayWalker::Tick(float Seconds)
     if (bSmoke) { SmokeStep(); UpdateView(); return; }
     auto* PC=Cast<APlayerController>(GetController());
     if (!PC) return;
+    if (!bCursorReady)
+    {
+        PC->SetShowMouseCursor(true);
+        PC->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false).SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock));
+        bCursorReady=true;
+    }
+    using A=EQuayAction;
+    using P=EQuayPanel;
     auto Key=[&](FKey K){return PC->WasInputKeyJustPressed(K);};
     auto Held=[&](FKey K){return PC->IsInputKeyDown(K)?1.f:0.f;};
-    if (Key(EKeys::F9)) ReadSlot();
-    else if (Key(EKeys::F5)) Inform(WriteSlot()?TEXT("街区进度已保存"):TEXT("保存失败，检查存储空间"));
-    else if (Key(EKeys::Q)) { bOvernight=false; NoticeTime=0; }
-    else if (Key(EKeys::E)) Interact();
-    else if (Key(EKeys::T) && !bOvernight)
+    const FKey Numbers[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five};
+    int32 Choice=INDEX_NONE;
+    for (int I=0;I<5;++I) if (Key(Numbers[I])) Choice=I;
+    const bool Accept=Key(EKeys::E) || Key(EKeys::Enter);
+    if (Key(EKeys::LeftMouseButton))
     {
-        if (!Life->AdvanceHalfHours(1)) Inform(TEXT("已到 23:00，请回旅社"));
+        float X,Y;
+        if (auto* HUD=Cast<AQuayHUD>(PC->GetHUD()); HUD && PC->GetMousePosition(X,Y)) HUD->Click(X,Y);
     }
+    else if (Key(EKeys::Q) || Key(EKeys::RightMouseButton) || Key(EKeys::Escape))
+        Act(Panel==P::Street && Key(EKeys::Escape) ? A::Menu : A::Close);
+    else if (Panel==P::Confirm)
+    {
+        if (Accept) Act(A::Confirm);
+    }
+    else if (Key(EKeys::F5)) Act(A::Save,ActiveSlot);
+    else if (Key(EKeys::F9)) Act(A::Load,ActiveSlot);
+    else if (Key(EKeys::J)) Act(Panel==P::Journal?A::Close:A::Journal);
+    else if (Panel==P::Journal)
+    {
+        if (Key(EKeys::MouseScrollDown) || Key(EKeys::Down)) Act(A::JournalPage,1);
+        if (Key(EKeys::MouseScrollUp) || Key(EKeys::Up)) Act(A::JournalPage,-1);
+    }
+    else if (Panel==P::Menu && Choice>=0 && Choice<4)
+    {
+        const A Menu[]={A::Close,A::Slots,A::Journal,A::Quit};
+        Act(Menu[Choice]);
+    }
+    else if (Panel==P::Places)
+    {
+        if (Choice>=0) Act(A::Go,Choice);
+        else if (Key(EKeys::Six)) Act(A::Go,Gym);
+        else if (Key(EKeys::Seven)) Act(A::Go,Books);
+    }
+    else if (Panel==P::Slots)
+    {
+        if (Choice>=0 && Choice<3) Act(A::Load,Choice);
+        else if (Choice>=3) Act(A::Save,Choice-3);
+        else if (Key(EKeys::Six)) Act(A::Save,2);
+    }
+    else if (Panel==P::Action)
+    {
+        if (Accept || Choice==0) Act(A::Do);
+        else if (Choice==1 || Key(EKeys::T)) Act(A::Wait);
+        else if (Nearby()==Park && Choice==2) Act(A::Train);
+        else if (IsBuilding(Room) && Choice==2) Act(A::LeaveRoom);
+        else if (Nearby()==Chen && (Choice==2 || Choice==3)) Act(A::Ask,Choice==2?Dock:Noodles);
+    }
+    else if (Panel==P::Street)
+    {
+        const A Actions[]={A::Talk,A::Places,A::Wait,A::Journal,A::Slots};
+        if (Choice>=0) Act(Actions[Choice]);
+        else if (Accept) Act(A::Talk);
+        else if (Key(EKeys::T)) Act(A::Wait);
+    }
+    if (Panel!=P::Street) { UpdateView(); return; }
     const float Dt=FMath::Min(Seconds,.1f);
-    Yaw=FMath::Clamp(Yaw+(Held(EKeys::Right)-Held(EKeys::Left))*90*Dt,-82.f,82.f);
-    Zoom=FMath::Clamp(Zoom+(Held(EKeys::Down)-Held(EKeys::Up))*650*Dt,600.f,1600.f);
+    float MX=0,MY=0;
+    if (PC->IsInputKeyDown(EKeys::MiddleMouseButton)) PC->GetInputMouseDelta(MX,MY);
+    if (!IsBuilding(Room)) Yaw=FMath::Clamp(Yaw+(Held(EKeys::Right)-Held(EKeys::Left))*90*Dt+MX*.35f,-82.f,82.f);
+    if (!IsBuilding(Room)) Zoom=FMath::Clamp(Zoom+(Held(EKeys::Down)-Held(EKeys::Up))*650*Dt+
+        (int(Key(EKeys::MouseScrollDown))-int(Key(EKeys::MouseScrollUp)))*100.f,600.f,1600.f);
     const FVector Input(Held(EKeys::W)-Held(EKeys::S),Held(EKeys::D)-Held(EKeys::A),0);
-    Walk(FRotator(0,Yaw,0).RotateVector(Input.GetSafeNormal())*Dt*(Held(EKeys::LeftShift)?560.f:340.f));
+    if (!Input.IsNearlyZero()) { bWalking=false; Destination=INDEX_NONE; }
+    if (bWalking)
+    {
+        const FVector Delta=Goal-GetActorLocation();
+        if ((Destination!=INDEX_NONE && Nearby()==Destination && Delta.Size2D()<140) || Delta.Size2D()<4)
+            Show(Destination==INDEX_NONE ? P::Street : P::Action);
+        else Walk(Delta.GetClampedToMaxSize(Dt*440));
+    }
+    else Walk(FRotator(0,IsBuilding(Room)?-8:Yaw,0).RotateVector(Input.GetSafeNormal())*Dt*(IsBuilding(Room)?180.f:Held(EKeys::LeftShift)?560.f:340.f));
     UpdateView();
 }
 
@@ -363,49 +715,4 @@ void AQuayWalker::SmokeStep()
         UE_LOG(LogTemp,Error,TEXT("QUAY SMOKE FAIL step=%d"),TestStep);
         FPlatformMisc::RequestExitWithStatus(false,1);
     }
-}
-
-void AQuayHUD::DrawHUD()
-{
-    Super::DrawHUD();
-    auto* P=Cast<AQuayWalker>(GetOwningPawn());
-    if (!Canvas || !P || !P->Life) return;
-    const auto& S=P->Life->Snapshot();
-    const float W=Canvas->SizeX, H=Canvas->SizeY, K=FMath::Min(W/1280.f,H/720.f);
-    const FLinearColor Ink(.012f,.045f,.061f,.92f), Paper(.98f,.94f,.82f), Mint(.32f,.91f,.78f), Gold(1,.66f,.22f);
-    auto Label=[&](const FString& Text,float X,float Y,FLinearColor C,float Scale=1.15f) {
-        DrawText(Text,C,X,Y,GEngine->GetMediumFont(),K*Scale);
-    };
-    DrawRect(Ink,22*K,20*K,332*K,152*K);
-    DrawRect(Gold,22*K,20*K,5*K,152*K);
-    Label(FString::Printf(TEXT("江岸   /   第 %d 天    %02d:%02d"),S.Meta.Day,S.Meta.Hour,S.Progress.HalfHour*30),42*K,33*K,Paper,1.32f);
-    Label(FString::Printf(TEXT("%d 元"),S.Economy.Cash),253*K,34*K,Gold,1.25f);
-    const TCHAR* Names[]={TEXT("体力"),TEXT("精力"),TEXT("心情"),TEXT("饱腹")};
-    for (int32 I=0;I<4;++I)
-    {
-        const auto Stat=P->Life->Vitals.Get(static_cast<EStatKind>(I));
-        const float X=(43+I%2*152)*K, Y=(71+I/2*44)*K;
-        Label(FString::Printf(TEXT("%s    %d"),Names[I],Stat.Value),X,Y,Paper);
-        DrawRect(FLinearColor(.1f,.18f,.18f),X,Y+26*K,126*K,5*K);
-        DrawRect(Stat.IsWarning()?FLinearColor(1,.18f,.12f):Mint,X,Y+26*K,126*K*Stat.Value/Stat.Cap,5*K);
-    }
-    const int32 Focus=P->Nearby();
-    for (int32 I=0;I<UE_ARRAY_COUNT(Stops);++I)
-    {
-        const FVector At=Project(Stops[I].Pos+FVector(0,0,I==Focus?254:(I==Chen?205:172)));
-        if (At.X<65*K || At.X>W-65*K || At.Y<80*K || At.Y>H-169*K || (At.X<417*K && At.Y<205*K)) continue;
-        DrawRect(Focus==I?Gold:Ink,At.X-58*K,At.Y-18*K,116*K,36*K);
-        Label(Stops[I].Title,At.X-(I==Chen?19:38)*K,At.Y-11*K,Focus==I?Ink:Paper);
-    }
-    DrawRect(Ink,W-362*K,20*K,340*K,81*K);
-    Label(TEXT("江边新客   /   滨江步道"),W-344*K,33*K,Mint);
-    Label(TEXT("货栈  ·  陈伯  ·  面馆  ·  公园  ·  旅社"),W-344*K,64*K,Paper,1.f);
-    if (P->NoticeTime>0)
-    {
-        DrawRect(Ink,W*.5f-315*K,H-161*K,630*K,41*K);
-        Label(P->Notice,W*.5f-300*K,H-152*K,Paper);
-    }
-    DrawRect(Ink,0,H-100*K,W,100*K);
-    Label(Focus==INDEX_NONE?TEXT("沿街探索    向左去货栈，向右去旅社"):FString::Printf(TEXT("[E]  %s    %s"),Stops[Focus].Title,*P->Prompt(Focus)),32*K,H-86*K,Gold,1.32f);
-    Label(TEXT("WASD 移动    Shift 快走    方向键 转镜头 / 缩放    E 互动    Q 取消    T 等半小时    F5 保存    F9 读档    Alt+F4 退出"),32*K,H-43*K,Paper,1.f);
 }
