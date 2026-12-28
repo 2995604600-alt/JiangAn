@@ -3,6 +3,8 @@
 #include "TestCase.h"
 #include <cstdio>
 
+bool TestItems();
+bool TestAssets();
 bool TestCore(const char* DataDir);
 bool TestLegacyCases();
 bool TestR2(const char* Report);
@@ -16,7 +18,7 @@ int main(int argc, char** argv)
     bool RecoveryOK = FLife::RecoveryTest();
     printf("RecoveryTest():%s\n", RecoveryOK ? "PASS" : "FAIL");
     bool CoreOK = argc == 3 && TestCore(argv[1]);
-    const bool Passed = SaveOK && RecoveryOK && CoreOK && TestLegacyCases() && TestR2(argv[2]);
+    const bool Passed = SaveOK && RecoveryOK && CoreOK && TestLegacyCases() && TestR2(argv[2]) && TestItems() && TestAssets();
     if (Passed)
     {
         for (const auto& Id : PassedCases) printf("PASS %s\n", Id.c_str());

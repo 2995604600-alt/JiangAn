@@ -12,6 +12,7 @@ public:
     static TUniquePtr<const FDataTable> Load(const FString& Directory, FString& Error);
     const FGameRules& Rules() const { return GameRules; }
 
+    const TArray<FName>& ItemIds() const { return Catalog; }
     const FItemRow* FindItem(FName Id) const { return Items.Find(Id); }
     const FFurnitureRow* FindFurniture(FName Id) const { return Furniture.Find(Id); }
     const FHouseRow* FindHouse(FName Id) const { return Houses.Find(Id); }
@@ -29,6 +30,7 @@ public:
 private:
     FDataTable() = default;
     FGameRules GameRules{};
+    TArray<FName> Catalog;
     TMap<FName, FItemRow> Items;
     TMap<FName, FFurnitureRow> Furniture;
     TMap<FName, FHouseRow> Houses;

@@ -177,7 +177,7 @@
     {
       "id": "I20",
       "name": "酒店客房",
-      "price": 80,
+      "price": 45,
       "effect": "体力+35、饱腹+20",
       "shop": "S25",
       "kind": "instant",

@@ -16,6 +16,7 @@ struct FWorkDay
     ECommission Commission = ECommission::None;
     bool AtStall = false;
     int32 AssetIncome = 0, Supplies = 0;
+    int32 EfficiencyPercent = 0; // Work-specific gear, before final wage rounding.
 };
 
 struct FDailyBill

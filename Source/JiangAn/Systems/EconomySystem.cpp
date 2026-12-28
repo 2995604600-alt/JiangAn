@@ -80,7 +80,7 @@ TOptional<FDailyBill> FEconomySystem::DailyIncome(const FWorkDay& Work) const
     const auto& E = State.Economy;
     const auto& P = State.Progress;
     const auto* Stall = Tables.FindStall(E.Stall);
-    if (!IsBank(Work.Bank) || Work.BaseWage < 0 || Work.Hours < 0 ||
+    if (!IsBank(Work.Bank) || Work.EfficiencyPercent<0 || Work.BaseWage < 0 || Work.Hours < 0 ||
         Work.Hours > FCalendar::LastHour - FCalendar::FirstHour || Work.AssetIncome < 0 ||
         Work.AssetIncome > MaxMoney - R.Dividend || Work.Supplies < 0 ||
         (Work.AtStall && !Stall) || (!Work.AtStall && Work.Supplies)) return {};
@@ -93,6 +93,7 @@ TOptional<FDailyBill> FEconomySystem::DailyIncome(const FWorkDay& Work) const
     double Mult = 1.0 + R.SkillRate * E.Skill;
     Mult *= 1.0 + R.ReputationRate * P.Reputation[static_cast<int32>(Work.Bank)];
     if (Work.AtStall) Mult *= Stall->Multiplier;
+    Mult *= 1.0 + Work.EfficiencyPercent / 100.0;
     if (V.Energy < R.LowEnergyThreshold || V.Focus.Get(R.InitialFocus) < R.LowFocusThreshold ||
         V.Mood < R.LowMoodThreshold) Mult *= R.LowEnergyMultiplier;
     if (P.Overworked) Mult *= R.OverworkMultiplier;

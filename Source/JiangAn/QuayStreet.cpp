@@ -71,6 +71,24 @@ void AQuayWalker::Street()
         Part(1,Paper,{-354,J*170.,116},{22,22,18});
         for (double H : {48.,96.}) Part(0,Timber,{-354,J*170.,H},{9,175,7});
     }
+    // Pop-up counters stand beyond the walkway, leaving both ends clear.
+    const double MarketY=-1240;
+    for (int J=-1; J<=1; ++J)
+    {
+        const double Y=MarketY+J*154.;
+        const uint32 Color=J==0?Jade:Red;
+        Part(0,Timber,{-343,Y,43},{69,146,86});
+        Part(0,Paper,{-342,Y,87},{78,150,8});
+        for (double Edge:{-69.,69.}) Part(0,Timber,{-364,Y+Edge,154},{6,6,171});
+        for (int N=-3;N<=3;++N)
+        {
+            const double At=Y+N*21.;
+            Part(0,N%2?Paper:Color,{-340,At,230},{134,21,7},FRotator(-9,0,0));
+            Part(0,N%2?Paper:Color,{-274,At,210},{5,21,21});
+            Part(0,Color,{-307,At,61},{5,20,39});
+            Part(J==0?0:1,N%2?0xed9c45:0x87ba70,{-331,At,103},{24,18,24});
+        }
+    }
     // Terraced silhouettes, ripples, stone piers and a moored skiff.
     FRandomStream Rand(427);
     for (int I=-12;I<=12;++I)
@@ -167,11 +185,13 @@ void AQuayWalker::Street()
     }
     for (int J=0;J<3;++J) Part(0,0xb97d47,{374,-1470.+J*99,45},{82,90,90});
     // Open-front rooms. Props sit beyond the walking rectangle used by RoomFloor.
-    for (const int32 RoomId : {Quay::Gym,Quay::Books})
+    for (const int32 RoomId : {int32(Quay::Gym),int32(Quay::Books),27,28,29,Quay::Terrace})
     {
         const bool Library=RoomId==Quay::Books;
         const FVector Center=Quay::Origin(RoomId);
-        const double X=Library?150:265,Y=Library?175:320;
+        const bool House=Quay::IsHome(RoomId);
+        const double X=House?(RoomId==27?200.:RoomId==28?225.:250.):Library?150:265;
+        const double Y=House?(RoomId==27?200.:225.):Library?175:320;
         const uint32 Oak=0x90543a, Honey=0xd79754, Green=0x21685e, Sand=0xffe4aa;
         auto Piece=[&](int Shape,uint32 C,double A,double B,double H,double D,double W,double Height,FRotator R=FRotator::ZeroRotator)
         {
@@ -223,6 +243,44 @@ void AQuayWalker::Street()
         for (int I : {-1,1}) Box(Oak,X-24,I*Width*.245,183,6,5,114);
         Box(Honey,X-22,0,121,20,Width+24,6);
         Box(Oak,X-22,0,237,16,Width+18,9);
+        if (House)
+        {
+            const bool Yard=RoomId==28, Upper=RoomId==Quay::Terrace;
+            const uint32 Tone=RoomId==27?0xb96039:Yard?0x427455:0x29516c;
+            // Bare shell, not placed furniture. Keep circulation on both floors.
+            Box(Tone,X-7,0,48,6,2*Y,84);
+            for (int Side:{-1,1})
+            {
+                Box(Oak,X-15,Side*(Y-33),131,18,17,261);
+                Box(Tone,X-25,Side*(Y-50),160,11,44,156);
+                Box(Honey,X-32,Side*(Y-50),105,8,47,7);
+                Box(Oak,0,Side*Y,20,2*X,14,26);
+            }
+            Box(Tone,-X+36,0,1.5,66,122,3);
+            for (int J=-3;J<=3;++J) Box(Sand,-X+36,14.*J,3.5,46,2,1);
+            if (Yard || Upper)
+            {
+                for (int I=-4;I<=4;++I)
+                    Box(Upper?0xb67842:0x83a464,I*38.,Y+52,0,37,100,8);
+                for (int I=-2;I<=2;++I)
+                    Box(Timber,84.*I,Y+103,36,8,8,83);
+                Box(Honey,0,Y+103,79,345,10,9);
+                for (int I=-1;I<=1;++I)
+                {
+                    const double A=I*108.;
+                    Box(Timber,A,Y-32,19,88,49,38);
+                    for (int J=-2;J<=2;++J)
+                        Piece(1,J%2?0x508849:0x87ad56,A+J*15,Y-32,48,25,35,32);
+                }
+            }
+            if (RoomId==29)
+            {
+                for (int I=0;I<9;++I)
+                    Box(I%2?Honey:Oak,164-I*32.,-Y+32,8+I*8.,32,64,16+I*16.);
+                Box(Oak,36,-Y+65,145,305,6,8);
+            }
+            continue;
+        }
         if (Library)
         {
             // Reading alcove, bindings and gold spine details.

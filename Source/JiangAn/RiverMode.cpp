@@ -30,12 +30,18 @@ bool ValidQuayState(const JiangAn::FSaveGame& State)
         const auto It=State.Assets.find(Key);
         return It==State.Assets.end()?0:It->second;
     };
+    if (!JiangAn::FItemSystem::Valid(State) || !JiangAn::FAssetSystem::Valid(State)) return false;
     const int32 Area=Read("quay.room");
     if (Area!=0)
     {
-        if (Area!=10 && Area!=11) return false;
+        if (Area!=10 && Area!=11)
+        {
+            if (!IsHome(Area)) return false;
+            FLifeSession Preview(State);
+            if (!Preview.Assets.CanEnter(UnitOf(Area))) return false;
+        }
         const FVector Local(Read("quay.x")-2001,Read("quay.y")-2001,0);
-        if (!Local.Equals(RoomFloor(Area==10?Gym:Books,Local))) return false;
+        if (!Local.Equals(RoomFloor(Area==10?Gym:Area==11?Books:Area,Local))) return false;
     }
     return FMath::IsWithinInclusive(Read("quay.x")-2001,int32(West),int32(East)) &&
         FMath::Abs(Read("quay.y")-2001)<=End && FMath::IsWithinInclusive(Read("quay.chen"),1,101) &&
@@ -100,7 +106,7 @@ void AQuayWalker::BeginPlay()
         Show(EQuayPanel::Slots);
     else
         Inform(TEXT("初到江岸，点地面行走，点地点牌前往。"));
-    UE_LOG(LogTemp, Display, TEXT("JiangAn QUAY READY: pawn=%s stops=7 day=1"), *GetName());
+    UE_LOG(LogTemp, Display, TEXT("JiangAn QUAY READY: pawn=%s stops=%d day=1"), *GetName(), int32(UE_ARRAY_COUNT(Stops)));
 }
 
 void AQuayWalker::Inform(const FString& Message)
@@ -125,7 +131,7 @@ bool AQuayWalker::Store(const JiangAn::FSaveGame& State,int32 Affinity)
     auto S=State;
     const FVector P = GetActorLocation()-Origin(Room);
     // Keep old JA9 files unchanged outdoors. The room key uses the stable B10/B11 IDs.
-    if (IsBuilding(Room)) S.Assets["quay.room"]=Room==Gym?10:11;
+    if (IsBuilding(Room)) S.Assets["quay.room"]=Room==Gym?10:Room==Books?11:Room;
     S.Assets["quay.x"] = FMath::RoundToInt(P.X) + 2001;
     S.Assets["quay.y"] = FMath::RoundToInt(P.Y) + 2001;
     S.Assets["quay.chen"] = Affinity + 1;
@@ -155,7 +161,7 @@ bool AQuayWalker::ReadSlot()
         return N;
     };
     const int32 Area=Take("quay.room");
-    Room=Area==10?Gym:Area==11?Books:INDEX_NONE;
+    Room=Area==10?Gym:Area==11?Books:IsHome(Area)?Area:INDEX_NONE;
     const int32 X = Take("quay.x")-2001, Y = Take("quay.y")-2001;
     const int32 Score = Take("quay.chen")-1, Visit = Take("quay.chat")-1;
     Life = MakeUnique<FLifeSession>(MoveTemp(S));
@@ -172,6 +178,7 @@ bool AQuayWalker::ReadSlot()
 
 int32 AQuayWalker::Nearby(bool WithinReach) const
 {
+    if (IsHome(Room)) return Inn;
     if (IsBuilding(Room)) return Room;
     int32 Best = INDEX_NONE;
     double Distance = WithinReach ? 258. : TNumericLimits<double>::Max();
@@ -181,6 +188,20 @@ int32 AQuayWalker::Nearby(bool WithinReach) const
         if (D < Distance) { Best = I; Distance = D; }
     }
     return Best;
+}
+
+JiangAn::FWorkDay AQuayWalker::EastOrder(bool Joint) const
+{
+    JiangAn::FWorkDay Work;
+    Work.Bank=JiangAn::EBank::East;
+    Work.Commission=JiangAn::ECommission::Physical;
+    Work.Hours=Joint?8:4;
+    if (Joint)
+    {
+        Work.BaseWage=ShiftRate(Life->Snapshot().Meta.Day);
+        Work.EfficiencyPercent=Life->Items.CarryBonus();
+    }
+    return Work;
 }
 
 bool AQuayWalker::ShiftClosed() const
@@ -196,17 +217,22 @@ FString AQuayWalker::Prompt(int32 Stop) const
 
     switch (Stop)
     {
+    case Bazaar: return TEXT("沿江逛集市  ·  选购装备和补给");
     case Gym: return Room==Gym?TEXT("健身 1 小时   ·   体力 -6   心情 +3"):TEXT("走进半坡健身房");
     case Books: return Room==Books?TEXT("读书 1 小时   ·   精力 -10"):TEXT("上二楼，去阅览区看看");
     case Dock:
         if (S.Progress.SettledDay==S.Meta.Day) return TEXT("今天已结工钱，明早再来");
         if (ShiftClosed()) return TEXT("今天已收工，明早再来");
         if (NeedsLightShift(S)) return TEXT("改接街头派单  ·  2 小时  /  底薪 32 元");
-        return FString::Printf(TEXT("搬货  4 小时  ·  底薪 %d 元"),ShiftRate(S.Meta.Day));
+        return FString::Printf(TEXT("搬货  4 小时  ·  底薪 %d 元%s"),ShiftRate(S.Meta.Day),
+            Life->Items.CarryBonus()?TEXT("  ·  工作服 +10%"):TEXT(""));
     case Chen: return FString::Printf(TEXT("和陈伯聊聊  ·  好感 %d"),Bond);
     case Noodles: return FString::Printf(TEXT("吃碗面  ·  %d 元  /  半小时"),JiangAn::FDataTable::Get().FindItem(TEXT("I01"))->Price);
     case Park: return TEXT("沿江散步  ·  半小时  /  心情 +5");
-    case Inn: return S.Economy.Cash < JiangAn::FDataTable::Get().Rules().InnPrice ?
+    case Inn:
+        if (IsHome(Room)) return TEXT("在家过夜  ·  不收房费");
+        if (Life->Assets.Current()==0) return TEXT("长租过夜  ·  已付租金");
+        return S.Economy.Cash < JiangAn::FDataTable::Get().Rules().InnPrice ?
         TEXT("免费借宿  ·  结束今天") : FString::Printf(TEXT("住店 %d 元  ·  结束今天"),JiangAn::FDataTable::Get().Rules().InnPrice);
     default: return TEXT("靠近街边地点互动");
     }
@@ -232,9 +258,10 @@ void AQuayWalker::Interact()
         const int32 Before = S.Economy.Cash;
         JiangAn::FWorkDay Work;
         Work.BaseWage = Light ? 32 : ShiftRate(S.Meta.Day);
+        if (!Light) Work.EfficiencyPercent=Life->Items.CarryBonus();
         Work.Hours = Light ? 2 : 4;
         if (!E.Settle(Work)) { Inform(TEXT("未能接班，未扣状态")); return; }
-        V.Adjust(EStatKind::Stamina,Light?-12:-16);
+        V.Adjust(EStatKind::Stamina,Light?-12:-Life->Items.CarryCost(16));
         if (!Light) V.Adjust(EStatKind::Focus,-8);
         V.Adjust(EStatKind::Mood,Light?-3:-2);
         V.Adjust(EStatKind::Hunger,-12);
@@ -258,13 +285,10 @@ void AQuayWalker::Interact()
     }
     case Noodles:
     {
-        const int32 Price = JiangAn::FDataTable::Get().FindItem(TEXT("I01"))->Price;
-        if (!E.Spend(Price)) { Inform(TEXT("钱不够，去码头看看有没活儿")); return; }
-        Life->AdvanceHalfHours(1);
-        V.Adjust(EStatKind::Hunger,30);
-        Inform(FString::Printf(TEXT("兰姨：趁热吃！  ·  花费 %d 元，饱腹 %d"),Price,S.Vitals.Food));
+        Inform(Life->Items.Buy("I01",JiangAn::ECounter::Noodles).Message);
         break;
     }
+    case Bazaar: Act(EQuayAction::Shop); break;
     case Park:
         Life->AdvanceHalfHours(1);
         V.Adjust(EStatKind::Mood,5);
@@ -275,10 +299,11 @@ void AQuayWalker::Interact()
         if (!bOvernight) { bOvernight=true; Inform(TEXT("再按 E 过夜并保存，按 Q 取消")); return; }
         bOvernight=false;
         const int32 Price=JiangAn::FDataTable::Get().Rules().InnPrice;
-        const bool Free=S.Economy.Cash<Price;
+        const bool Prepaid=IsHome(Room) || Life->Assets.Current()==0;
+        const bool Free=!Prepaid && S.Economy.Cash<Price;
         FLifeSession Next(S);
         if (Free) { Next.Vitals.Adjust(EStatKind::Stamina,16); Next.Vitals.Adjust(EStatKind::Focus,12); }
-        else { if (!Next.Economy.Spend(Price)) return; Next.Vitals.Sleep(); }
+        else { if (!Prepaid && !Next.Economy.Spend(Price)) return; Next.Vitals.Sleep(); }
         if (!Next.NextDay()) { Inform(TEXT("暂时无法换日，保留原进度")); return; }
         const int32 NextBond=(Next.Snapshot().Meta.Day-LastChat)%14==0 ? FMath::Max(0,Bond-5) : Bond;
         if (!Store(Next.Snapshot(),NextBond))
@@ -288,7 +313,12 @@ void AQuayWalker::Interact()
         }
         Life=MakeUnique<FLifeSession>(Next.Snapshot());
         Bond=NextBond;
-        Inform(Free?TEXT("借宿一夜  ·  次日清晨，进度已保存"):TEXT("一夜好眠  ·  次日清晨，进度已保存"));
+        const auto& Bill=Next.Assets.LastBill();
+        FString Morning=Free?TEXT("借宿一夜"):TEXT("一夜好眠");
+        if (Bill.Rent || Bill.Payments || Bill.Outstanding)
+            Morning+=FString::Printf(TEXT("  ·  收租 %d  还款 %d  欠 %d 期"),Bill.Rent,Bill.Payments,Bill.Outstanding);
+        Morning+=TEXT("  ·  次日已保存");
+        Inform(Morning);
         break;
     }
     }
@@ -307,13 +337,19 @@ FVector AQuayWalker::BoundPoint(FVector P) const
 void AQuayWalker::ChangeRoom(int32 Next)
 {
     if (Next==Room || (Next!=INDEX_NONE && !IsBuilding(Next))) return;
-    const int32 Previous=Room;
+    const int32 Previous=IsHome(Room)?Inn:Room;
     Room=Next;
     Show(EQuayPanel::Street);
     SetActorLocation(IsBuilding(Room)?Origin(Room)+FVector(-75,0,0):Stops[Previous].Pos);
     Body->SetRelativeRotation(FRotator(0,IsBuilding(Room)?20:160,0));
     SideOffset=0;
     UpdateView();
+    if (IsHome(Room))
+    {
+        Inform(Life->Assets.Contract(UnitOf(Room)).Row->Name+
+            (Room==Terrace?TEXT("   ·   二楼露台"):TEXT("   ·   点击住宅管理查看入住和休息选项")));
+        return;
+    }
     Inform(Room==Gym?TEXT("半坡健身房   ·   点击健身，查看训练安排"):
         Room==Books?TEXT("索道书局二楼   ·   点击读书，开始一小时阅读"):TEXT("已回到滨江步道"));
 }
@@ -352,7 +388,7 @@ int32 AQuayWalker::PreviewTraining(int32 Stop,FString& Summary) const
 
 void AQuayWalker::Train(int32 Stop)
 {
-    if (Panel!=EQuayPanel::Action || (Stop!=Park && !IsBuilding(Room))) return;
+    if (Panel!=EQuayPanel::Action || (Stop!=Park && Room!=Gym && Room!=Books)) return;
     const bool Read=Stop==Books;
     const auto Kind=Read?EStatKind::Focus:EStatKind::Stamina;
     const int Gain=Life->Vitals.AddCap(Kind,Exercise(Stop));
@@ -396,6 +432,7 @@ FSaveSystem::FPath AQuayWalker::SlotPath(int32 Index) const
     const FString Folder=FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("SaveGames"));
     FString Name=bSmoke ? TEXT("QuaySmoke") : TEXT("Quay");
     if (FParse::Param(FCommandLine::Get(),TEXT("QuayUITest"))) Name=TEXT("QuayUITest");
+    if (FParse::Param(FCommandLine::Get(),TEXT("QuayHomesTest"))) Name=TEXT("QuayHomesTest");
     if (Index>0) Name+=FString::FromInt(Index+1);
     return FSaveSystem::FPath(*Folder) / *(Name+TEXT(".ja9"));
 }
@@ -426,7 +463,22 @@ void AQuayWalker::Show(EQuayPanel Screen)
     bWalking=false;
     bOvernight=false;
     if (Screen==EQuayPanel::Slots) RefreshSlots();
-    if (Screen==EQuayPanel::Action && (Nearby()==Park || IsBuilding(Room)))
+    if (Screen==EQuayPanel::Action && Nearby()==Inn)
+    {
+        FLifeSession Preview(Life->Snapshot());
+        const auto Fee=JiangAn::FDataTable::Get().Rules().InnPrice;
+        if (!IsHome(Room) && Preview.Assets.Current()!=0 && Preview.Snapshot().Economy.Cash>=Fee)
+            Preview.Economy.Spend(Fee);
+        NightInfo=Preview.NextDay()?FString::Printf(TEXT("次日 07:00    余额 %d 元    存档 0%d"),
+            Preview.Snapshot().Economy.Cash,ActiveSlot+1):TEXT("暂时无法换日");
+    }
+    if (Screen==EQuayPanel::Action && IsHome(Room))
+    {
+        HomeChoice=UnitOf(Room);
+        HomePending=EQuayAction::None;
+        Panel=EQuayPanel::Housing;
+    }
+    if (Screen==EQuayPanel::Action && (Nearby()==Park || Room==Gym || Room==Books))
         TrainingGain=PreviewTraining(Nearby(),TrainingInfo);
     if (LeftLeg && RightLeg)
     {
@@ -461,7 +513,24 @@ void AQuayWalker::Act(EQuayAction Action,int32 Index)
     using P=EQuayPanel;
     switch (Action)
     {
-    case A::Close: Show(Panel==P::Confirm && Pending!=A::Quit ? P::Slots : P::Street); break;
+    case A::EastJob: EastJob(Index!=0); break;
+    case A::Housing: case A::Unit: case A::Lease: case A::Downpayment: case A::Outright:
+    case A::MoveIn: case A::Let: case A::PayDue: case A::HomeConfirm: case A::Visit:
+    case A::Rest: case A::Stairs: case A::Locker: case A::Transfer:
+        ManageHome(Action,Index);
+        break;
+    case A::Close:
+        if (Panel==P::Locker) { Act(A::Housing); break; }
+        if (Panel==P::Housing && HomePending!=A::None) { HomePending=A::None; break; }
+        if (Browsing() && bConfirmDrop) bConfirmDrop=false;
+        else if (Panel==P::Catalog) Act(A::Bag);
+        else if (Panel==P::Shop) Show(P::Action);
+        else Show(Panel==P::Confirm && Pending!=A::Quit ? P::Slots : P::Street);
+        break;
+    case A::Bag: case A::Shop: case A::Catalog: case A::Category: case A::Pick:
+    case A::Page: case A::Transact: case A::Drop: case A::Expand:
+        Trade(Action,Index);
+        break;
     case A::Slots: Show(P::Slots); break;
     case A::Journal: Show(P::Journal); break;
     case A::JournalPage:
@@ -476,7 +545,7 @@ void AQuayWalker::Act(EQuayAction Action,int32 Index)
     case A::Menu: Show(P::Menu); break;
     case A::Go:
         if (Index<0 || Index>=UE_ARRAY_COUNT(Stops)) return;
-        if (IsBuilding(Room) && Index!=Room) ChangeRoom(INDEX_NONE);
+        if (IsBuilding(Room) && Index!=Room && !(IsHome(Room) && Index==Inn)) ChangeRoom(INDEX_NONE);
         if (Nearby()==Index) Show(P::Action);
         else StartWalk(Stops[Index].Pos,Index);
         break;
@@ -489,7 +558,11 @@ void AQuayWalker::Act(EQuayAction Action,int32 Index)
         break;
     case A::Do:
     {
-        if (Panel!=P::Action || Nearby()==INDEX_NONE) return;
+        if (Panel==P::Housing)
+        {
+            if (!IsHome(Room) || Life->Assets.Current()!=UnitOf(Room)) return;
+        }
+        else if (Panel!=P::Action || Nearby()==INDEX_NONE) return;
         if (IsBuilding(Nearby()))
         {
             if (IsBuilding(Room)) Train(Room);
@@ -601,7 +674,24 @@ void AQuayWalker::Tick(float Seconds)
     }
     else if (Key(EKeys::F5)) Act(A::Save,ActiveSlot);
     else if (Key(EKeys::F9)) Act(A::Load,ActiveSlot);
+    else if (Key(EKeys::Tab)) Act(Panel==P::Bag?A::Close:A::Bag);
+    else if (Browsing())
+    {
+        if (Key(EKeys::MouseScrollDown)) Act(A::Page,1);
+        else if (Key(EKeys::MouseScrollUp)) Act(A::Page,-1);
+        else if (Key(EKeys::Left)) Act(A::Pick,Cursor-1);
+        else if (Key(EKeys::Right)) Act(A::Pick,Cursor+1);
+        else if (Key(EKeys::Up)) Act(A::Pick,Cursor-4);
+        else if (Key(EKeys::Down)) Act(A::Pick,Cursor+4);
+        else if (Accept) Act(A::Transact);
+    }
     else if (Key(EKeys::J)) Act(Panel==P::Journal?A::Close:A::Journal);
+    else if (Panel==P::Housing)
+    {
+        if (Accept && HomePending!=A::None) Act(A::HomeConfirm);
+        else if (Choice>=0 && Choice<=3 && !IsHome(Room)) Act(A::Unit,Choice==0?0:26+Choice);
+        else if (Choice==0 && IsHome(Room)) Act(A::Do);
+    }
     else if (Panel==P::Journal)
     {
         if (Key(EKeys::MouseScrollDown) || Key(EKeys::Down)) Act(A::JournalPage,1);
@@ -617,6 +707,7 @@ void AQuayWalker::Tick(float Seconds)
         if (Choice>=0) Act(A::Go,Choice);
         else if (Key(EKeys::Six)) Act(A::Go,Gym);
         else if (Key(EKeys::Seven)) Act(A::Go,Books);
+        else if (Key(EKeys::Eight)) Act(A::Go,Bazaar);
     }
     else if (Panel==P::Slots)
     {
@@ -628,6 +719,10 @@ void AQuayWalker::Tick(float Seconds)
     {
         if (Accept || Choice==0) Act(A::Do);
         else if (Choice==1 || Key(EKeys::T)) Act(A::Wait);
+        else if (Choice==2 && Nearby()==Inn) Act(A::Housing);
+        else if (Choice==2 && Nearby()==Dock) Act(A::EastJob);
+        else if (Choice==3 && Nearby()==Dock) Act(A::EastJob,1);
+        else if (Choice==3 && Nearby()!=Chen) Act(A::Shop);
         else if (Nearby()==Park && Choice==2) Act(A::Train);
         else if (IsBuilding(Room) && Choice==2) Act(A::LeaveRoom);
         else if (Nearby()==Chen && (Choice==2 || Choice==3)) Act(A::Ask,Choice==2?Dock:Noodles);
@@ -648,14 +743,15 @@ void AQuayWalker::Tick(float Seconds)
         (int(Key(EKeys::MouseScrollDown))-int(Key(EKeys::MouseScrollUp)))*100.f,600.f,1600.f);
     const FVector Input(Held(EKeys::W)-Held(EKeys::S),Held(EKeys::D)-Held(EKeys::A),0);
     if (!Input.IsNearlyZero()) { bWalking=false; Destination=INDEX_NONE; }
+    const float Pace=static_cast<float>(Life->Items.WalkSpeed());
     if (bWalking)
     {
         const FVector Delta=Goal-GetActorLocation();
         if ((Destination!=INDEX_NONE && Nearby()==Destination && Delta.Size2D()<140) || Delta.Size2D()<4)
             Show(Destination==INDEX_NONE ? P::Street : P::Action);
-        else Walk(Delta.GetClampedToMaxSize(Dt*440));
+        else Walk(Delta.GetClampedToMaxSize(Dt*440*Pace));
     }
-    else Walk(FRotator(0,IsBuilding(Room)?-8:Yaw,0).RotateVector(Input.GetSafeNormal())*Dt*(IsBuilding(Room)?180.f:Held(EKeys::LeftShift)?560.f:340.f));
+    else Walk(FRotator(0,IsBuilding(Room)?-8:Yaw,0).RotateVector(Input.GetSafeNormal())*Dt*Pace*(IsBuilding(Room)?180.f:Held(EKeys::LeftShift)?560.f:340.f));
     UpdateView();
 }
 

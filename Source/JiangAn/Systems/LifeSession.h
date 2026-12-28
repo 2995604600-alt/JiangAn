@@ -2,6 +2,8 @@
 
 #include "EconomySystem.h"
 #include "VitalsSystem.h"
+#include "ItemSystem.h"
+#include "AssetSystem.h"
 
 namespace JiangAn
 {
@@ -26,5 +28,7 @@ public:
     FEventBus Events;
     FVitalsSystem Vitals;
     FEconomySystem Economy;
+    FItemSystem Items;
+    FAssetSystem Assets;
 };
 }

@@ -11,10 +11,13 @@ class UCameraComponent;
 class UMaterialInterface;
 class UDirectionalLightComponent;
 
-enum class EQuayPanel { Street, Places, Action, Journal, Slots, Confirm, Menu };
+enum class EQuayPanel { Street, Places, Action, Journal, Slots, Confirm, Menu, Bag, Shop, Catalog, Housing, Locker };
 enum class EQuayAction
 {
-    None, Close, Places, Journal, Slots, Menu, Go, Talk, Do, Wait, Ask, Save, Load, Confirm, Quit, JournalPage, LeaveRoom, Train
+    None, Close, Places, Journal, Slots, Menu, Go, Talk, Do, Wait, Ask, Save, Load, Confirm, Quit, JournalPage, LeaveRoom, Train,
+    Bag, Shop, Catalog, Category, Pick, Page, Transact, Drop, Expand,
+    EastJob, Housing, Unit, Lease, Downpayment, Outright, MoveIn, Let, PayDue,
+    HomeConfirm, Visit, Rest, Stairs, Locker, Transfer
 };
 struct FQuayButton
 {
@@ -93,6 +96,22 @@ private:
     bool Store(const JiangAn::FSaveGame& State, int32 Affinity);
     bool ReadSlot();
     void SmokeStep();
+    int32 Category=0, Cursor=0;
+    bool bConfirmDrop=false;
+    struct FListing { const JiangAn::FProduct* Product; int32 Quantity; };
+    TArray<FListing> Listings;
+    JiangAn::ECounter Counter() const;
+    void RefreshGoods();
+    void Trade(EQuayAction Action,int32 Index);
+    bool Browsing() const;
+    void ManageHome(EQuayAction Action,int32 Index);
+    void EastJob(bool Joint);
+    JiangAn::FWorkDay EastOrder(bool Joint=false) const;
+    FString NightInfo;
+    int32 HomeChoice=0;
+    EQuayAction HomePending=EQuayAction::None;
+    bool bWithdraw=false;
+
 };
 
 UCLASS()
@@ -108,4 +127,5 @@ private:
     FBox2D StreetBounds;
     int32 UITestStep=0, UIFrames=0;
     void TestUI(AQuayWalker* P);
+    void TestHomes(AQuayWalker* P);
 };

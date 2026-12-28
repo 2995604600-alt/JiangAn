@@ -253,7 +253,7 @@ bool MatchesSchema(const FJson& Row, const FJson& Spec)
 
 template<class Key, class Row>
 bool LoadTable(const FString& Directory, const FJson& Schema, const char* Name,
-               TMap<Key, Row>& Out, TMap<FString, int32>& Counts, FString& Error)
+               TMap<Key, Row>& Out, TMap<FString, int32>& Counts, FString& Error, TArray<Key>* Order = nullptr)
 {
     const FString TableName = UTF8_TO_TCHAR(Name);
     rapidjson::Document Doc;
@@ -284,6 +284,7 @@ bool LoadTable(const FString& Directory, const FJson& Schema, const char* Name,
             Error = FString::Printf(TEXT("%s[%d]: invalid field type or duplicate key"), *TableName, Out.Num());
             return false;
         }
+        if (Order) Order->Add(Id);
         Out.Add(Id, MoveTemp(Value));
     }
     Counts.Add(TableName, Out.Num());
@@ -301,7 +302,7 @@ TUniquePtr<const FDataTable> FDataTable::Load(const FString& Directory, FString&
     auto Read = [&](const char* Name, auto& Rows) {
         return LoadTable(Directory, Schema, Name, Rows, Result->RowCounts, Error);
     };
-    if (!Read("items", Result->Items) || !Read("furniture", Result->Furniture) ||
+    if (!LoadTable(Directory, Schema, "items", Result->Items, Result->RowCounts, Error, &Result->Catalog) || !Read("furniture", Result->Furniture) ||
         !Read("houses", Result->Houses) || !Read("stall", Result->Stalls) ||
         !Read("cars", Result->Cars) || !Read("pets", Result->Pets) ||
         !Read("renovation", Result->Renovations) || !Read("display", Result->Displays) ||

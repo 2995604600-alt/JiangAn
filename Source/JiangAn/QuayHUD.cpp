@@ -50,7 +50,8 @@ void AQuayHUD::DrawHUD()
     const int32 Focus=P->Nearby();
     const bool Main=Drawn==Pnl::Street, Late=S.Meta.Hour>=23;
     const bool Interior=IsBuilding(P->Room);
-    const TCHAR* Location=P->Room==Books?TEXT("索道书局  /  二楼阅览区"):P->Room==Gym?TEXT("半坡健身房"):TEXT("滨江步道");
+    const bool AtHome=IsHome(P->Room);
+    const TCHAR* Location=AtHome?(P->Room==Terrace?TEXT("云栖阁楼  /  二楼露台"):*P->Life->Assets.House(UnitOf(P->Room))->Name):P->Room==Books?TEXT("索道书局  /  二楼阅览区"):P->Room==Gym?TEXT("半坡健身房"):TEXT("滨江步道");
     float MouseX=-1,MouseY=-1;
     if (auto* PC=GetOwningPlayerController()) PC->GetMousePosition(MouseX,MouseY);
     const FVector2D Mouse(MouseX,MouseY);
@@ -114,15 +115,17 @@ void AQuayHUD::DrawHUD()
 
     if (Main)
     {
-        const float Span=(W-36)/5;
+        const float Span=(W-36)/6;
         const int Closest=P->Nearby(false);
-        const FString Talk=Interior?(P->Room==Gym?TEXT("1   健身训练"):TEXT("1   阅览区读书")):Focus!=INDEX_NONE?FString::Printf(TEXT("1   %s  ·  互动"),Stops[Focus].Title):
+        const FString Talk=AtHome?TEXT("1   住宅管理"):Interior?(P->Room==Gym?TEXT("1   健身训练"):TEXT("1   阅览区读书")):Focus!=INDEX_NONE?FString::Printf(TEXT("1   %s  ·  互动"),Stops[Focus].Title):
             FString::Printf(TEXT("1   前往%s"),Stops[Closest].Title);
         Button(24,Bottom+58,Span-12,52,Talk,A::Talk,0,true);
         Button(24+Span,Bottom+58,Span-12,52,Interior?TEXT("2   返回街道"):TEXT("2   街区导览"),A::Places);
         Button(24+Span*2,Bottom+58,Span-12,52,Late?TEXT("3   已到 23 点"):TEXT("3   等半小时"),A::Wait,0,false,!Late);
         Button(24+Span*3,Bottom+58,Span-12,52,TEXT("4   消息与提示"),A::Journal);
         Button(24+Span*4,Bottom+58,Span-12,52,TEXT("5   存档与读档"),A::Slots);
+
+        Button(24+Span*5,Bottom+58,Span-12,52,TEXT("Tab   我的背包"),A::Bag);
 
         // Draw the nearest sign first, then cull overlaps before registering hit areas.
         TArray<FBox2D> Signs;
@@ -155,6 +158,265 @@ void AQuayHUD::DrawHUD()
             Rect(W*.5f-305,Bottom-51,4,32,Mint);
         }
     }
+    else if (Drawn==Pnl::Housing)
+    {
+        const auto& Assets=P->Life->Assets;
+        const auto& Rules=JiangAn::FDataTable::Get().Rules();
+        const int32 Unit=P->HomeChoice;
+        const auto C=Assets.Contract(Unit);
+        const int32 Cash=S.Economy.Cash;
+        const float X=AtHome?W-555:(W-948)/2,Y=(Bottom-482+72)/2;
+        const float Width=AtHome?534:948;
+        const float L=X+(AtHome?24:304), Span=Width-24-(L-X);
+        const float Half=(Span-12)/2;
+        const bool HasLease=Assets.LeaseActive();
+        const auto Pending=P->HomePending;
+        if (!AtHome) Rect(0,72,W,Bottom-72,Hue(0x030607,.46f));
+        Card(X,Y,Width,482,Tile);
+        Rect(X,Y+19,4,31,Mint);
+        Label(AtHome?TEXT("我的住宅"):TEXT("吴姐  /  江湾旅社"),X+23,Y+35,25,Paper);
+        Label(FString::Printf(TEXT("对岸声望    %d / %d"),S.Progress.Reputation[1],Rules.ReputationCap),
+              X+Width-142,Y+35,17,Mint,180,1);
+        Button(X+Width-115,Y+13,93,44,TEXT("返回"),A::Close);
+        Rect(X+22,Y+68,Width-44,1,Rule);
+        if (!AtHome)
+        {
+            Button(X+22,Y+87,250,64,TEXT("1    长租与储物"),A::Unit,0,!Unit);
+            for (int I=27;I<=29;++I)
+            {
+                const auto CardInfo=Assets.Contract(I);
+                const auto Status=CardInfo.Occupied?TEXT("自住"):CardInfo.Let?TEXT("出租中"):CardInfo.Bought?TEXT("空置"):TEXT("在售");
+                Button(X+22,Y+87+(I-26)*79,250,64,FString::Printf(TEXT("%d    %s    ·    %s"),I-25,
+                    *CardInfo.Row->Name,Status),A::Unit,I,I==Unit);
+            }
+            Button(X+22,Y+406,250,54,TEXT("前往码头接对岸委托"),A::Go,Dock);
+        }
+        if (Pending!=A::None)
+        {
+            int32 Cost=0;
+            FString Description,Note;
+            if (Pending==A::Lease)
+            {
+                Cost=Rules.MonthlyRent+Rules.Utilities;
+                Description=TEXT("签订江湾旅社长租合同");
+                Note=FString::Printf(TEXT("租金 %d 元，水电 %d 元，共 %d 天。"),Rules.MonthlyRent,Rules.Utilities,Rules.RentDays);
+            }
+            else if (Pending==A::MoveIn)
+            {
+                Description=C.Occupied?TEXT("搬离当前自住房？"):TEXT("确认变更当前住处？");
+                Note=TEXT("原自住房变为空置。当天短休次数不重置。");
+            }
+            else if (Pending==A::Let)
+            {
+                Description=C.Let?TEXT("收回这套住宅？"):TEXT("开始出租这套住宅？");
+                Note=C.Let?TEXT("停止收租，未满一元的余额保留。"):
+                    FString::Printf(TEXT("月租 %d 元，次日开始按天入账。出租时不可进入。"),C.Row->Rent);
+            }
+            else if (Pending==A::PayDue)
+            {
+                Description=TEXT("补交一期到期月供？");
+                Cost=C.Row->Monthly;
+                Note=TEXT("按原合同扣款，不收罚息。");
+            }
+            else if (C.Row)
+            {
+                const bool Full=Pending==A::Outright;
+                Cost=Full?C.Row->Full:C.Row->Downpay;
+                Description=C.Row->Name+(Full?TEXT("  ·  全款购入"):TEXT("  ·  签订分期合同"));
+                Note=Full?TEXT("支付后结清，无后续月供。"):FString::Printf(TEXT("第 %d 天起每 %d 天扣 %d 元，共 %d 期。"),
+                    S.Meta.Day+Rules.RentDays,Rules.RentDays,C.Row->Monthly,C.Row->Months);
+            }
+            Label(Description,L,Y+130,24,Gold,Span);
+            Label(Note,L,Y+196,18,Paper,Span);
+            Label(FString::Printf(TEXT("本次支付 %d 元     ·     余额 %d 元"),Cost,Cash-Cost),L,Y+270,22,Mint,Span);
+            Button(L,Y+363,Half,60,TEXT("取消"),A::Close);
+            Button(L+Half+12,Y+363,Half,60,TEXT("确认办理"),A::HomeConfirm,0,true);
+        }
+        else if (!Unit)
+        {
+            const int32 Total=Rules.MonthlyRent+Rules.Utilities;
+            const bool Here=Assets.Current()==0;
+            Label(TEXT("山顶长租   /   江湾旅社"),L,Y+110,25,Paper);
+            Label(FString::Printf(TEXT("%d 天   ·   租金 %d 元   +   水电 %d 元"),Rules.RentDays,Rules.MonthlyRent,Rules.Utilities),L,Y+157,19,Mint);
+            Label(HasLease?FString::Printf(TEXT("有效至第 %d 天（含当天）  ·  %s"),S.Progress.RentUntil,Here?TEXT("当前住处"):TEXT("可搬回")):
+                Assets.Current()>0?TEXT("已入住自住房"):FString::Printf(TEXT("签约需 %d 元  ·  还差 %d 元"),Total,FMath::Max(0,Total-Cash)),L,Y+202,18,Dim,Span);
+            Label(TEXT("短休 1 小时   ·   体力 +20   饱腹 +10   每天限一次"),L,Y+251,17,Paper);
+            Button(L,Y+288,Half,54,HasLease?(Here?TEXT("长租生效中"):TEXT("搬回旅社")):TEXT("办理长租"),
+                HasLease?A::MoveIn:A::Lease,0,true,HasLease?!Here:Assets.Current()<0 && Cash>=Total);
+            Button(L+Half+12,Y+288,Half,54,TEXT("回房短休"),A::Rest,0,false,Assets.CanRest(0));
+            Button(L,Y+359,Span,55,FString::Printf(TEXT("打开储物柜     %d / 30 格"),P->Life->Items.LockerUsed()),A::Locker,0,false,HasLease || P->Life->Items.LockerUsed()>0);
+            Label(TEXT("租期内可存取，退租后仍可在前台取回物品。"),L,Y+446,16,Dim);
+        }
+        else if (C.Row)
+        {
+            const auto& Row=*C.Row;
+            Label(Row.Name,L,Y+109,25,Paper);
+            Label(FString::Printf(TEXT("月租  %d 元"),Row.Rent),L+Span,Y+109,18,Mint,162,1);
+            if (!C.Bought)
+            {
+                const bool Qualified=S.Progress.Reputation[1]>=Assets.RequiredRep;
+                Label(Unit==27?TEXT("朝东  ·  单层民居"):Unit==28?TEXT("带院落  ·  半山台地"):TEXT("两层  ·  临江露台"),L,Y+156,18,Dim);
+                Label(FString::Printf(TEXT("首付 %d 元    +    月供 %d 元 × %d 期"),Row.Downpay,Row.Monthly,Row.Months),L,Y+214,22,Paper,Span);
+                Label(FString::Printf(TEXT("分期合计 %d 元    /    全款 %d 元"),Row.Downpay+Row.Monthly*Row.Months,Row.Full),L,Y+254,18,Mint);
+                Label(FString::Printf(TEXT("需对岸声望 %d    ·    首付还差 %d 元"),Assets.RequiredRep,FMath::Max(0,Row.Downpay-Cash)),
+                      L,Y+312,18,Qualified && Cash>=Row.Downpay?Mint:Gold);
+                Button(L,Y+365,Half,58,TEXT("支付首付"),A::Downpayment,0,true,Qualified && Cash>=Row.Downpay);
+                Button(L+Half+12,Y+365,Half,58,TEXT("全款购房"),A::Outright,0,false,Qualified && Cash>=Row.Full);
+            }
+            else
+            {
+                Label(C.Full?TEXT("全款  ·  房款已结清"):FString::Printf(TEXT("第 %d 天购入   ·   月供 %d 元   ·   已还 %d / %d 期"),
+                    C.Bought,Row.Monthly,C.Paid,Row.Months),L,Y+152,18,Paper,Span);
+                Label(C.Due?FString::Printf(TEXT("欠 %d 期  ·  换日重试，不收罚息"),C.Due):
+                    C.Next?FString::Printf(TEXT("下期扣款    第 %d 天"),C.Next):TEXT("无待还月供"),L,Y+193,18,C.Due?Gold:Mint,Span);
+                if (AtHome)
+                {
+                    Button(L,Y+234,Span,53,C.Occupied?TEXT("1    在家过夜并保存"):TEXT("设为当前住处"),C.Occupied?A::Do:A::MoveIn,0,true);
+                    Button(L,Y+298,Half,51,TEXT("短休 1 小时"),A::Rest,0,false,Assets.CanRest(Unit));
+                    if (Unit==29) Button(L+Half+12,Y+298,Half,51,P->Room==Terrace?TEXT("回到一楼"):TEXT("上二楼露台"),A::Stairs);
+                    Button(L,Y+360,Span,50,TEXT("返回江湾旅社门前"),A::LeaveRoom);
+                    Label(C.Occupied?P->NightInfo:TEXT("毛坯房可入住。自宅储物柜需简装。"),L,Y+446,16,Dim,Span);
+                }
+                else
+                {
+                    Button(L,Y+242,Half,53,TEXT("进入住宅"),A::Visit,0,true,!C.Let);
+                    Button(L+Half+12,Y+242,Half,53,C.Occupied?TEXT("搬离自宅"):TEXT("搬入自住"),A::MoveIn,0,false,!C.Let);
+                    Button(L,Y+311,Half,53,C.Let?TEXT("收回住宅"):TEXT("出租住宅"),A::Let,0,false,!C.Occupied);
+                    Button(L+Half+12,Y+311,Half,53,TEXT("补交一期"),A::PayDue,0,false,C.Due>0 && Cash>=Row.Monthly);
+                    Label(C.Occupied?TEXT("搬离后可出租。短休和在家过夜请进入住宅。"):TEXT("出租按天结算，收回后可再次入住。"),L,Y+420,17,Dim,Span);
+                }
+            }
+        }
+        Label(P->NoticeTime>0?P->Notice:TEXT("右键或 Q 返回    ·    购房和变更合同需确认"),28,Bottom+86,19,P->NoticeTime>0?Mint:Dim,W-60);
+    }
+    else if (P->Browsing())
+    {
+        using namespace JiangAn;
+        const bool Shop=Drawn==Pnl::Shop, Bag=Drawn==Pnl::Bag;
+        const bool Fair=Shop && Focus==Bazaar, Locker=Drawn==Pnl::Locker;
+        const auto& Items=P->Life->Items;
+        const float X=(W-1160)/2,Y=(Bottom-488+72)/2;
+        const int32 Page=P->Cursor/12, Pages=FMath::Max(1,(P->Listings.Num()+11)/12);
+        const TCHAR* Types[]={TEXT("全部"),TEXT("即用"),TEXT("携带"),TEXT("装备"),TEXT("凭证"),TEXT("材料")};
+        const TCHAR* Shops[]={TEXT("山茶衣舍"),TEXT("轮渡车行"),TEXT("商场服务"),TEXT("材料铺"),TEXT("洗浴前台"),TEXT("咖啡店"),TEXT("餐厅")};
+        const auto Header=Locker?(P->bWithdraw?TEXT("储物柜取出"):TEXT("背包存入")):Shop?(Focus==Park?TEXT("江边办证点"):Stops[Focus].Title):Bag?TEXT("我的背包"):TEXT("商品图鉴");
+        Rect(0,72,W,Bottom-72,Hue(0x01080b,.44f));
+        Card(X,Y,1160,488,Tile);
+        Rect(X,Y+17,5,30,Mint);
+        Label(Header,X+22,Y+32,26,Paper,164);
+        const bool Full=Items.Used()>=Items.Capacity();
+        Label(FString::Printf(TEXT("背包   %d / %d 格"),Items.Used(),Items.Capacity()),X+198,Y+32,20,Full?Gold:Mint);
+        if (Locker)
+            Label(FString::Printf(TEXT("旅社储物柜   %d / %d 格"),Items.LockerUsed(),Items.LockerCapacity),X+370,Y+32,17,Dim,213);
+        else if (Shop && Focus==Books)
+        {
+            const auto It=S.Assets.find("r3.books");
+            Label(Items.HasPermit("V06")?TEXT("已获借阅证"):FString::Printf(TEXT("书局消费   %d / 50 元"),It==S.Assets.end()?0:It->second),
+                X+374,Y+32,16,Dim,194);
+        }
+        else Label(Shop?TEXT("选择商品后在下方购买"):Bag?TEXT("每格最多 9 件"):TEXT("100 种  ·  书名、花种分列"),X+370,Y+32,16,Dim,208);
+        Button(X+596,Y+12,96,40,TEXT("上一页"),A::Page,-1,false,Page>0);
+        Label(FString::Printf(TEXT("%d / %d"),Page+1,Pages),X+742,Y+32,17,Paper,80,.5f);
+        Button(X+792,Y+12,96,40,TEXT("下一页"),A::Page,1,false,Page+1<Pages);
+        if (Locker)
+            Button(X+906,Y+12,124,40,P->bWithdraw?TEXT("切到存入"):TEXT("切到取出"),A::Locker,P->bWithdraw?0:1,false,!P->bWithdraw || P->Life->Assets.LeaseActive());
+        else Button(X+906,Y+12,124,40,Bag?TEXT("商品图鉴"):TEXT("我的背包"),Bag?A::Catalog:A::Bag);
+        Button(X+1042,Y+12,98,40,TEXT("返回"),A::Close);
+        Rect(X+20,Y+62,1120,1,Rule);
+        for (int32 I=0;I<(Fair?7:6);++I)
+            Button(X+20,Y+74+I*39,148,35,Fair?Shops[I]:Types[I],A::Category,I,I==P->Category);
+        for (int32 I=0;I<12;++I)
+        {
+            const int32 At=Page*12+I;
+            const float L=X+184+(I%4)*241,T=Y+74+(I/4)*91;
+            if (!P->Listings.IsValidIndex(At)) { Card(L,T,232,82,Ink); continue; }
+            const auto& Entry=P->Listings[At];
+            const auto& Product=*Entry.Product;
+            const auto& Key=Product.Key;
+            const bool Worn=Items.Equipped(Key), Picked=At==P->Cursor;
+            const int32 Cost=Items.Price(Product);
+            const FBox2D Bounds(FVector2D(L*K,T*K),FVector2D((L+232)*K,(T+82)*K));
+            const bool Hot=Bounds.IsInsideOrOn(Mouse);
+            Card(L,T,232,82,Picked?Hue(0x2e443f):Hot?Hover:Raised);
+            Buttons.Add({Bounds,A::Pick,At});
+            if (Picked) Rect(L,T+5,4,72,Gold);
+            const auto Color=Picked?Gold:Paper;
+            Label(Product.Name,L+13,T+23,19,Color,130);
+            if (Bag || Locker)
+                Label(Worn?TEXT("已装备"):FString::Printf(TEXT("× %d"),Entry.Quantity),L+218,T+23,17,Mint,75,1);
+            else
+                Label(FString::Printf(TEXT("%d 元"),Cost),L+218,T+23,17,Shop && Cost>S.Economy.Cash?Hue(0xff8574):Mint,72,1);
+            Label(Product.Detail,L+13,T+57,16,Dim,207);
+        }
+        if (P->Listings.IsEmpty())
+            Label(Locker?TEXT("这栏还没有可转移的物品"):Bag?(P->Category==1?TEXT("即用商品当场生效，不占背包格。"):TEXT("这里还没有物品。打开商品图鉴看看吧。")):TEXT("这个分类暂无商品"),
+                X+660,Y+205,20,Dim,680,.5f);
+        Rect(X+20,Y+353,1120,1,Rule);
+        if (P->Listings.IsValidIndex(P->Cursor))
+        {
+            const auto& Product=*P->Listings[P->Cursor].Product;
+            const auto& R=*Product.Row;
+            const auto& Key=Product.Key;
+            const auto Qty=Items.Count(Key);
+            const int32 Cost=Items.Price(Product);
+            const auto Type=R.KindName;
+            Label(FString::Printf(TEXT("%s   /   %s     ·     持有 %d"),*Product.Name,*Type,Qty),X+24,Y+380,21,Paper,590);
+            Label(Product.Detail,X+24,Y+415,18,Mint,606);
+            FString Hint;
+            if (Locker)
+            {
+                Hint=FString::Printf(TEXT("背包 %d 件    ·    柜中 %d 件    ·    到期仍可取回"),Qty,Items.Stored(Key));
+                Button(X+891,Y+370,247,51,P->bWithdraw?TEXT("取回一件"):TEXT("存入一件"),A::Transfer,0,true);
+            }
+            else if (Shop)
+            {
+                const auto Offer=Items.CanBuy(Key,P->Counter());
+                Hint=Offer.Ok?FString::Printf(TEXT("购买后还剩 %d 元    ·    %s"),S.Economy.Cash-Cost,
+                    Product.HalfHours==1?TEXT("耗时半小时"):Product.HalfHours==2?TEXT("耗时一小时"):TEXT("不耗时")):Offer.Message;
+                const bool Later=Product.Kind==EItemKind::Material || Key=="V07" || Key=="V08" ||
+                    (Product.Kind==EItemKind::Carry && Key!="C01" && Key!="C06" && Key!="C07" && Key!="C08" && Key!="C09" &&
+                        R.UseWhen!=TEXT("任何人") && R.Id!=FName(TEXT("C14"))) ||
+                    Key=="E02" || Key=="E03" || Key=="E04" || Key=="E05" || Key=="E07" || Key=="E14" || Key=="E15";
+                if (Offer.Ok && Later) Hint+=TEXT("   ·   对应活动未开放，可先备货");
+                Button(X+891,Y+370,247,51,Offer.Ok?FString::Printf(TEXT("%s    %d 元"),Product.HalfHours?TEXT("当场消费"):TEXT("买一件"),Cost):Offer.Message,
+                    A::Transact,0,true,Offer.Ok);
+                if (P->Counter()==ECounter::Market)
+                    Button(X+640,Y+370,238,51,Items.Expanded()?TEXT("背包已扩容"):FString::Printf(TEXT("扩到 12 格  ·  %d 元"),Items.ExpansionPrice()),
+                        A::Expand,0,false,!Items.Expanded() && S.Economy.Cash>=Items.ExpansionPrice() && !Late);
+            }
+            else if (Bag)
+            {
+                const bool Wear=Product.Kind==EItemKind::Gear;
+                const bool Gift=R.UseWhen==TEXT("任何人");
+                const bool Book=R.Id==FName(TEXT("C14"));
+                const bool Direct=Key=="C01" || Key=="C06" || Key=="C07" || Key=="C08" || Key=="C09";
+                const auto Verb=Wear?(Items.Equipped(Key)?TEXT("卸下"):TEXT("装备")):Book?TEXT("读完这本书"):
+                    Gift?TEXT("送给陈伯"):Product.Kind==EItemKind::Material?TEXT("这是材料"):
+                    Product.Kind==EItemKind::Permit?TEXT("自动核验"):Direct?TEXT("使用一件"):TEXT("情境使用");
+                const bool Ready=Wear || Book || Direct || (Gift && Focus==Chen && !Late);
+                Button(X+891,Y+370,247,51,Verb,A::Transact,0,true,Ready && !P->bConfirmDrop);
+                if (Product.InBag())
+                    Button(X+665,Y+370,211,51,P->bConfirmDrop?TEXT("确认丢弃一件"):TEXT("丢弃一件"),A::Drop,0,P->bConfirmDrop);
+                Hint=P->bConfirmDrop?TEXT("丢弃后无法找回，右键取消"):Book?TEXT("阅读一小时，消耗该本。上限成长与书局训练共用周额度。"):
+                    Gift?TEXT("白天在陈伯身边可以送礼"):Wear?TEXT("同栏替换，卸下后保留装备"):Product.Kind==EItemKind::Material?
+                    TEXT("需要加工，不可直接使用"):Direct?TEXT("条件不足时不消耗"):TEXT("在对应活动中生效，未开放的活动暂不可用");
+            }
+            else
+            {
+                const auto Where=Product.Counter==ECounter::Noodles?TEXT("兰姨面馆"):Product.Counter==ECounter::Books?TEXT("索道书局"):
+                    Product.Counter==ECounter::River?TEXT("滨江公园"):Product.Counter==ECounter::None?TEXT("仅供查阅，当前街区不出售"):TEXT("江畔集市");
+                Hint=R.Id.ToString()+TEXT("     /     ")+Where;
+            }
+            Label(Hint,X+24,Y+455,16,Gold,605);
+        }
+        if (Full && !Locker)
+        {
+            if (Bag && Focus==Inn && !Interior && P->Life->Assets.LeaseActive())
+                Button(X+830,Y+429,308,46,TEXT("背包已满  ·  打开储物柜"),A::Housing,0,true);
+            else Label(TEXT("背包已满  ·  旅社长租后可储物"),X+1140,Y+457,16,Gold,455,1);
+        }
+        Label(P->NoticeTime>0?P->Notice:TEXT("单击选中    ·    方向键移动    ·    滚轮翻页    ·    右键返回"),28,Bottom+87,19,P->NoticeTime>0?Mint:Dim,W-60);
+    }
     else
     {
         const float X=W-544,L=X+24,Y=84;
@@ -171,13 +433,13 @@ void AQuayHUD::DrawHUD()
         if (Drawn==Pnl::Places)
         {
             Label(TEXT("选一个目的地，步行到达后选择行动。"),L,181,17,Dim);
-            const TCHAR* Kind[]={TEXT("接班"),TEXT("闲聊"),TEXT("吃面"),TEXT("游园与晨练"),TEXT("住宿"),TEXT("健身"),TEXT("二楼读书")};
+            const TCHAR* Kind[]={TEXT("接班"),TEXT("闲聊"),TEXT("吃面"),TEXT("游园与晨练"),TEXT("住宿与房产"),TEXT("健身"),TEXT("读书与选购"),TEXT("装备与补给")};
             static_assert(UE_ARRAY_COUNT(Kind)==UE_ARRAY_COUNT(Stops));
             for (int I=0;I<UE_ARRAY_COUNT(Stops);++I)
             {
                 const auto D=FVector::Dist2D(P->GetActorLocation(),Stops[I].Pos);
                 const FString Distance=Focus==I?TEXT("已到达"):FString::Printf(TEXT("%.1f 米"),D/100);
-                Button(L,202+I*52,472,46,FString::Printf(TEXT("%d    %s     /     %s      ·      %s"),I+1,Stops[I].Title,Kind[I],*Distance),A::Go,I);
+                Button(L,199+I*46,472,41,FString::Printf(TEXT("%d    %s     /     %s      ·      %s"),I+1,Stops[I].Title,Kind[I],*Distance),A::Go,I);
             }
         }
         else if (Drawn==Pnl::Slots)
@@ -225,15 +487,17 @@ void AQuayHUD::DrawHUD()
         else if (Drawn==Pnl::Action && Focus!=INDEX_NONE)
         {
             const int Price=JiangAn::FDataTable::Get().FindItem(TEXT("I01"))->Price;
-            const int Rent=JiangAn::FDataTable::Get().Rules().InnPrice;
             const TCHAR* MainChoice[]={TEXT("接下这班活"),TEXT("和陈伯闲聊"),TEXT("点一碗面"),TEXT("沿江散步"),TEXT("确认过夜并保存"),
-                Interior?TEXT("开始健身"):TEXT("进入健身房"),Interior?TEXT("开始阅读"):TEXT("进入书局二楼")};
+                Interior?TEXT("开始健身"):TEXT("进入健身房"),Interior?TEXT("开始阅读"):TEXT("进入书局二楼"),TEXT("逛逛各家摊位")};
             static_assert(UE_ARRAY_COUNT(MainChoice)==UE_ARRAY_COUNT(Stops));
             FString Details;
             bool Enabled=!Late || Focus==Inn;
+            if (Focus==Bazaar) Details=TEXT("衣舍 / 车行 / 商场 / 材料 / 洗浴 / 咖啡 / 餐厅");
             if (Focus==Dock)
             {
                 Details=TEXT("工资当天到账，每天只结算一班。");
+                if (P->Life->Items.CarryCost(16)!=16 && P->Prompt(Focus).StartsWith(TEXT("搬货")))
+                    Details=FString::Printf(TEXT("装备生效  ·  本次搬货消耗 %d 体力"),P->Life->Items.CarryCost(16));
                 if (S.Progress.SettledDay==S.Meta.Day || P->ShiftClosed()) Enabled=false;
             }
             if (Focus==Chen)
@@ -253,8 +517,7 @@ void AQuayHUD::DrawHUD()
                 if (Interior && P->TrainingGain<=0) Enabled=false;
             }
             if (Focus==Park) Details=FString(TEXT("晨练   /   "))+P->TrainingInfo;
-            if (Focus==Inn) Details=FString::Printf(TEXT("次日 07:00    余额 %d 元    存档 0%d"),
-                S.Economy.Cash-(S.Economy.Cash>=Rent?Rent:0),P->ActiveSlot+1);
+            if (Focus==Inn) Details=P->NightInfo;
             if (Late && Focus!=Inn) Details=TEXT("已停止营业，请前往江湾旅社。");
             Label(P->Prompt(Focus),L,193,21,Paper,471);
             Label(Details,L,235,17,Mint,470);
@@ -269,10 +532,27 @@ void AQuayHUD::DrawHUD()
                 Button(L,402,472,50,TEXT("3    晨练   ·   半小时   /   体力 -4"),A::Train,0,false,P->TrainingGain>0);
             else if (Interior)
                 Button(L,402,472,50,TEXT("3    返回街道"),A::LeaveRoom);
+            else if (Focus==Dock && !Late)
+            {
+                const auto Offer=P->Life->Economy.DailyIncome(P->EastOrder());
+                const bool Ready=Offer.IsSet() && S.Progress.SettledDay!=S.Meta.Day && 2*S.Meta.Hour+S.Progress.HalfHour<=38;
+                Button(L,402,472,50,FString::Printf(TEXT("3    对岸交货  ·  4 小时  /  %d 元    声望 %d / 5"),
+                    Offer.IsSet()?Offer.GetValue().Commission:JiangAn::FDataTable::Get().Rules().DailyCommission,S.Progress.Reputation[1]),A::EastJob,0,false,Ready);
+            }
             else if (Focus!=Inn)
                 Button(L,402,472,50,Late?TEXT("前往旅社"):TEXT("去别的地方"),Late?A::Go:A::Places,Inn);
-            else Button(L,402,472,50,TEXT("另选存档位置"),A::Slots);
-            Button(L,481,472,50,Interior?TEXT("继续在室内走走"):TEXT("离开"),A::Close);
+            else Button(L,402,472,50,TEXT("3    吴姐  ·  长租、储物与房产"),A::Housing);
+            if ((Focus==Noodles || Focus==Books || Focus==Park) && !Late)
+                Button(L,481,472,50,Focus==Park?TEXT("4    办理钓鱼证"):Focus==Books?TEXT("4    选书、花与礼物"):TEXT("4    查看菜单与打包食品"),A::Shop);
+            else if (Focus==Dock && !Late)
+            {
+                const auto Both=P->Life->Economy.DailyIncome(P->EastOrder(true));
+                const bool Ready=Both.IsSet() && S.Progress.SettledDay!=S.Meta.Day && 2*S.Meta.Hour+S.Progress.HalfHour<=30;
+                Button(L,481,472,50,Ready?FString::Printf(TEXT("4    对岸搬货与交货   ·   8 小时  /  共 %d 元"),
+                    int32(Both.GetValue().Net())):TEXT("对岸联班  ·  今日不可接"),A::EastJob,1,false,Ready);
+            }
+            else if (Focus==Inn) Button(L,481,472,50,TEXT("另选存档位置"),A::Slots);
+            else Button(L,481,472,50,Interior?TEXT("继续在室内走走"):TEXT("离开"),A::Close);
         }
         else
         {
@@ -285,7 +565,8 @@ void AQuayHUD::DrawHUD()
             Button(L,496,472,52,TEXT("退出游戏"),A::Quit);
         }
     }
-    if (FParse::Param(FCommandLine::Get(),TEXT("QuayUITest"))) TestUI(P);
+    if (FParse::Param(FCommandLine::Get(),TEXT("QuayHomesTest"))) TestHomes(P);
+    else if (FParse::Param(FCommandLine::Get(),TEXT("QuayUITest"))) TestUI(P);
 }
 
 // Replay the rendered button hit regions against an isolated set of slots.
@@ -323,7 +604,9 @@ void AQuayHUD::TestUI(AQuayWalker* P)
         const TCHAR* Name=UITestStep==0?TEXT("Street"):UITestStep==2?TEXT("Work"):
             UITestStep==8?TEXT("Slots"):UITestStep==12?TEXT("Journal"):UITestStep==15?TEXT("Chen"):UITestStep==19?TEXT("Inn"):
             UITestStep==29?TEXT("Guide"):UITestStep==30?TEXT("Park"):UITestStep==34?TEXT("Gym"):
-            UITestStep==40?TEXT("Library"):UITestStep==53?TEXT("Quota"):nullptr;
+            UITestStep==40?TEXT("Library"):UITestStep==53?TEXT("Quota"):
+            UITestStep==72?TEXT("Market"):UITestStep==74?TEXT("Gear"):UITestStep==84?TEXT("Food"):
+            UITestStep==86?TEXT("Bag"):UITestStep==93?TEXT("Books"):UITestStep==104?TEXT("Catalog"):nullptr;
         if (Name) FScreenshotRequest::RequestScreenshot(FString(TEXT("QuayUI"))+Name,false,false);
     }
     if (UIFrames<28) return;
@@ -434,8 +717,165 @@ void AQuayHUD::TestUI(AQuayWalker* P)
         break;
     case 66:
         Check(S.Vitals.Energy==78 && S.Meta.Hour==12 && S.Progress.HalfHour==1 && S.Progress.Training[1]==1);
-        UE_LOG(LogTemp,Display,TEXT("QUAY UI PASS: day=%d cash=%d rooms=2 stamina=106 focus=104"),S.Meta.Day,S.Economy.Cash);
+        Press(A::Shop); break;
+    case 67: Press(A::Transact); break;
+    case 68: Check(P->Life->Items.HasPermit("V07") && S.Economy.Cash==74); Press(A::Close); break;
+    case 69: Press(A::Close); break;
+    case 70: Press(A::Places); break;
+    case 71: Press(A::Go,Bazaar); break;
+    case 72: Press(A::Do); break;
+    case 73: Press(A::Page,1); break;
+    case 74:
+        if (P->Listings[P->Cursor].Product->Key!="E12")
+        {
+            const int32 Waist=P->Listings.IndexOfByPredicate([](const auto& L){return L.Product->Key=="E12";});
+            Press(A::Pick,Waist);
+            --UITestStep;
+            break;
+        }
+        Press(A::Transact); break;
+    case 75: Check(S.Economy.Cash==49); Press(A::Bag); break;
+    case 76: Press(A::Category,3); break;
+    case 77: Press(A::Transact); break;
+    case 78: Check(P->Life->Items.Capacity()==10); Press(A::Close); break;
+    case 79: Press(A::Places); break;
+    case 80: Press(A::Go,Noodles); break;
+    case 81: Press(A::Shop); break;
+    case 82: Press(A::Category,2); break;
+    case 83: Press(A::Pick,2); break;
+    case 84: Press(A::Transact); break;
+    case 85: Check(S.Economy.Cash==45 && P->Life->Items.Count("C08")==1); Press(A::Bag); break;
+    case 86: Press(A::Transact); break;
+    case 87: Check(!P->Life->Items.Used() && S.Vitals.Focus.Get(0)==88); Press(A::Close); break;
+    case 88: Press(A::Places); break;
+    case 89: Press(A::Go,Books); break;
+    case 90: Press(A::Shop); break;
+    case 91: Press(A::Category,2); break;
+    case 92: Press(A::Pick,6); break;
+    case 93: Check(P->Listings[P->Cursor].Product->Key=="C14.3"); Press(A::Transact); break;
+    case 94: Press(A::Close); break;
+    case 95: Press(A::Close); break;
+    case 96: Press(A::Slots); break;
+    case 97: Press(A::Save,2); break;
+    case 98: Press(A::Confirm); break;
+    case 99: Press(A::Slots); break;
+    case 100: Press(A::Load,2); break;
+    case 101: Press(A::Confirm); break;
+    case 102: Check(P->Life->Items.Count("C14.3")==1 && P->Life->Items.Capacity()==10 && S.Economy.Cash==37);
+        Press(A::Bag); break;
+    case 103: Press(A::Catalog); break;
+    case 104: Press(A::Page,1); break;
+    case 105:
+        Check(P->Cursor==12 && P->Life->Items.HasPermit("V07"));
+        UE_LOG(LogTemp,Display,TEXT("QUAY UI PASS: day=%d cash=%d rooms=2 stamina=106 focus=104 bag=1/10"),S.Meta.Day,S.Economy.Cash);
         FPlatformMisc::RequestExit(false);
         break;
+    }
+}
+
+// Runs on dedicated slots only. The fixture supplies savings, not property.
+void AQuayHUD::TestHomes(AQuayWalker* P)
+{
+    auto Fail=[&]{
+        UE_LOG(LogTemp,Error,TEXT("QUAY HOMES FAIL step=%d panel=%d room=%d"),UITestStep,int32(Drawn),P->Room);
+        FPlatformMisc::RequestExitWithStatus(false,1);
+    };
+    if (P->bWalking)
+    {
+        if (++UIFrames>500) Fail();
+        return;
+    }
+    if (++UIFrames<18) return;
+    UIFrames=0;
+    auto Press=[&](A Action,int32 Index=0)
+    {
+        for (const auto& Hit:Buttons)
+            if (Hit.Action==Action && Hit.Index==Index)
+            {
+                const auto At=Hit.Bounds.GetCenter();
+                Click(At.X,At.Y);
+                return;
+            }
+        Fail();
+    };
+    auto Check=[&](bool Ok){ if (!Ok) Fail(); };
+    if (UITestStep==0 && Drawn==Pnl::Slots) { Press(A::Close); return; }
+    if (FParse::Param(FCommandLine::Get(),TEXT("QuayCapture")))
+    {
+        const auto* Name=UITestStep==11?TEXT("Lease"):UITestStep==14?TEXT("Locker"):
+            UITestStep==19?TEXT("Contract"):UITestStep==23?TEXT("First"):
+            UITestStep==33?TEXT("Yard"):UITestStep==41?TEXT("Loft"):
+            UITestStep==46?TEXT("Terrace"):UITestStep==47?TEXT("HomeMenu"):nullptr;
+        if (Name) FScreenshotRequest::RequestScreenshot(FString(TEXT("QuayUI"))+Name,false,false);
+    }
+    const auto& S=P->Life->Snapshot();
+    auto& Assets=P->Life->Assets;
+    switch (UITestStep++)
+    {
+    case 0:
+    {
+        JiangAn::FSaveGame Seed;
+        Seed.Economy.Cash=12000;
+        Seed.Progress.Reputation[1]=2;
+        P->Life=MakeUnique<JiangAn::FLifeSession>(Seed);
+        P->Life->Items.Take("C14.3");
+        Press(A::Slots); break;
+    }
+    case 1: Press(A::Save,1); break;
+    case 2: Press(A::Confirm); break;
+    case 3: Press(A::Places); break;
+    case 4: Press(A::Go,Dock); break;
+    case 5: Press(A::EastJob); break;
+    case 6: Check(S.Progress.Reputation[1]==3 && S.Economy.Cash==12062); Press(A::Places); break;
+    case 7: Press(A::Go,Inn); break;
+    case 8: Press(A::Housing); break;
+    case 9: Press(A::Lease); break;
+    case 10: Press(A::HomeConfirm); break;
+    case 11: Check(Assets.Current()==0 && S.Economy.Cash==11422); Press(A::Locker); break;
+    case 12: Press(A::Transfer); break;
+    case 13: Press(A::Locker,1); break;
+    case 14: Check(P->Life->Items.Stored("C14.3")==1); Press(A::Close); break;
+    case 15: Press(A::Rest); break;
+    case 16: Press(A::Talk); break;
+    case 17: Press(A::Housing); break;
+    case 18: Press(A::Unit,27); break;
+    case 19: Press(A::Downpayment); break;
+    case 20: Press(A::HomeConfirm); break;
+    case 21: Check(S.Economy.Cash==8922); Press(A::Visit); break;
+    case 22: Check(P->Room==27); break;
+    case 23: Press(A::Places); break;
+    case 24: Press(A::Talk); break;
+    case 25: Press(A::Housing); break;
+    case 26: Press(A::Unit,27); break;
+    case 27: Press(A::Let); break;
+    case 28: Press(A::HomeConfirm); break;
+    case 29: Check(!Assets.CanEnter(27)); Press(A::Unit,28); break;
+    case 30: Press(A::Outright); break;
+    case 31: Press(A::HomeConfirm); break;
+    case 32: Press(A::Visit); break;
+    case 33: Check(P->Room==28 && Assets.Contract(28).Full); Press(A::Places); break;
+    case 34: Press(A::Talk); break;
+    case 35: Press(A::Housing); break;
+    case 36: Press(A::Unit,29); break;
+    case 37: Press(A::Downpayment); break;
+    case 38: Press(A::HomeConfirm); break;
+    case 39: Press(A::Visit); break;
+    case 40: Check(P->Room==29); break;
+    case 41: Press(A::Talk); break;
+    case 42: Press(A::MoveIn); break;
+    case 43: Press(A::HomeConfirm); break;
+    case 44: Check(Assets.Current()==29 && !Assets.CanRest(29)); Press(A::Stairs); break;
+    case 45: Check(P->Room==Terrace); break;
+    case 46: Press(A::Talk); break;
+    case 47: Press(A::Do); break;
+    case 48: Check(S.Meta.Day==2 && S.Economy.Cash==2326); Press(A::Places); break;
+    case 49: Press(A::Slots); break;
+    case 50: Press(A::Load,1); break;
+    case 51: Press(A::Confirm); break;
+    case 52:
+        Check(P->Room==Terrace && Assets.Current()==29 && Assets.Contract(27).Let &&
+            S.Economy.Cash==2326 && P->Life->Items.Stored("C14.3")==1 && Assets.CanRest(29));
+        UE_LOG(LogTemp,Display,TEXT("QUAY HOMES PASS: day=%d cash=%d home=%d"),S.Meta.Day,S.Economy.Cash,Assets.Current());
+        FPlatformMisc::RequestExit(false); break;
     }
 }
