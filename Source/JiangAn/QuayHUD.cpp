@@ -49,9 +49,10 @@ void AQuayHUD::DrawHUD()
     const float W=Canvas->SizeX/K,H=Canvas->SizeY/K, Bottom=H-128;
     const int32 Focus=P->Nearby();
     const bool Main=Drawn==Pnl::Street, Late=S.Meta.Hour>=23;
+    const auto& Config=JiangAn::FDataTable::Get().Rules();
     const bool Interior=IsBuilding(P->Room);
     const bool AtHome=IsHome(P->Room);
-    const TCHAR* Location=AtHome?(P->Room==Terrace?TEXT("云栖阁楼  /  二楼露台"):*P->Life->Assets.House(UnitOf(P->Room))->Name):P->Room==Books?TEXT("索道书局  /  二楼阅览区"):P->Room==Gym?TEXT("半坡健身房"):TEXT("滨江步道");
+    const TCHAR* Location=P->bRoad?TEXT("滨江环线"):AtHome?(P->Room==Terrace?TEXT("云栖阁楼  /  二楼露台"):*P->Life->Assets.House(UnitOf(P->Room))->Name):P->Room==Books?TEXT("索道书局  /  二楼阅览区"):P->Room==Gym?TEXT("半坡健身房"):TEXT("滨江步道");
     float MouseX=-1,MouseY=-1;
     if (auto* PC=GetOwningPlayerController()) PC->GetMousePosition(MouseX,MouseY);
     const FVector2D Mouse(MouseX,MouseY);
@@ -94,7 +95,8 @@ void AQuayHUD::DrawHUD()
     Label(FString::Printf(TEXT("第 %d 天"),S.Meta.Day),246,36,20,Paper,112);
     Label(FString::Printf(TEXT("%02d:%02d"),S.Meta.Hour,S.Progress.HalfHour*30),368,36,28,Mint);
     Label(S.Meta.Hour<12?TEXT("早晨"):S.Meta.Hour<18?TEXT("白天"):TEXT("夜晚"),478,36,17,Dim);
-    Label(FString::Printf(TEXT("%d 元"),S.Economy.Cash),W-165,36,29,Paper,234,1);
+    Label(FString::Printf(TEXT("%d 元"),S.Economy.Cash),W-165,36,29,Paper,Main?156:234,1);
+    if (Main) Button(W-442,13,132,46,TEXT("V  车与宠物"),A::Travel);
     if (Main) Button(W-136,13,112,46,TEXT("菜单"),A::Menu);
     Label(Location,W*.55f,36,18,Dim,243,.5f);
     Rect(0,Bottom,W,128,Ink);
@@ -113,7 +115,148 @@ void AQuayHUD::DrawHUD()
         Label(FString::Printf(TEXT("/ %d"),Stat.Cap),X+Span-68,Bottom+28,15,Dim);
     }
 
-    if (Main)
+    if (Main && P->bRoad)
+    {
+        const auto& Assets=P->Life->Assets;
+        const auto Car=Assets.Car();
+        const bool North=P->RoadAt<=150,South=P->RoadAt>=Assets.RoadLength-150;
+        const float Span=(W-36)/7,Y=Bottom+58;
+        const bool Drive=P->bDriving;
+        Button(24,Y,Span-12,52,Drive?TEXT("E  停车下车"):TEXT("E  上车"),A::Board,0,true,Drive || P->AtVehicle());
+        Button(24+Span,Y,Span-12,52,TEXT("北桥头 · 装货"),A::HeadTo,1);
+        Button(24+Span*2,Y,Span-12,52,TEXT("南桥头 · 交付"),A::HeadTo,2);
+        Button(24+Span*3,Y,Span-12,52,TEXT("空格  停下"),A::HeadTo,0);
+        Button(24+Span*4,Y,Span-12,52,Drive?TEXT("R  掉头"):TEXT("找到我的车"),Drive?A::UTurn:A::HeadTo,Drive?0:3,false,Car.Row!=nullptr);
+        Button(24+Span*5,Y,Span-12,52,TEXT("存档与读档"),A::Slots);
+        Button(24+Span*6,Y,Span-12,52,TEXT("返回街区"),A::BackToStreet,0,false,!Drive && (North || South));
+        Card(24,90,344,93,Tile);
+        Label(Drive?FString::Printf(TEXT("%s    载货 %d / %d 箱"),*Car.Row->Name,Car.Cargo,Car.Capacity()):TEXT("沿江步行    两端可返回街区"),42,115,20,Paper,310);
+        Label(TEXT("北"),42,154,16,Mint);
+        Rect(72,152,244,4,Raised);
+        if (Car.Row) Rect(70+244.f*Car.Distance/Assets.RoadLength,147,5,14,Gold);
+        Rect(68+244.f*P->RoadAt/Assets.RoadLength,150,9,8,Mint);
+        Label(TEXT("南"),328,154,16,Mint);
+        if (Drive && North)
+        {
+            Button(W-236,91,212,48,P->bCargo?TEXT("收起"):TEXT("货栈  /  调整货物"),A::Freight,0,true);
+            if (P->bCargo)
+            {
+                const float X=W-376;
+                Card(X,150,352,224,Tile);
+                Label(FString::Printf(TEXT("选装箱数    本车限载 %d 箱"),Car.Capacity()),X+18,175,18,Paper);
+                for (int I=0;I<8;++I)
+                    Button(X+16+81*(I%4),198+49*(I/4),76,43,FString::FromInt(I+1),A::Cargo,I+1,I+1==Car.Cargo,I<Car.Capacity());
+                Button(X+16,300,320,44,TEXT("退回全部货物"),A::Cargo,0,false,Car.Cargo>0);
+            }
+        }
+        if (Drive && South && Car.Cargo)
+            Button(W-274,91,250,52,FString::Printf(TEXT("交货结算    ·    %.1f 小时"),Assets.DeliveryTime(Config.DeliveryHalfHours)*.5),A::DropOff,0,true);
+        Card(W*.5f-344,Bottom-60,688,46,Tile);
+        Label(P->NoticeTime>0?P->Notice:Drive?TEXT("W / S 前进与倒车    A / D 换道    点击桥头自动行驶，靠近尽头请减速"):
+              TEXT("点击桥头自动步行    ·    在车旁按 E 上车    ·    V 查看车行与宠物"),
+              W*.5f,Bottom-37,18,P->NoticeTime>0?Gold:Paper,654,.5f);
+    }
+    else if (Drawn==Pnl::Travel)
+    {
+        const auto& Assets=P->Life->Assets;
+        const auto Car=Assets.Car();
+        const auto Pet=Assets.Pet();
+        const int Tab=P->TravelTab, Pick=P->TravelPick;
+        const bool Cars=Tab==0,Care=Tab==2 && Pet.Row;
+        const float X=W-588,Y=(Bottom-492+72)*.5f,L=X+20;
+        const bool Open=!P->bRoad && Focus==Bazaar && !Late;
+        Card(X,Y,564,492,Tile);
+        if (!P->bConfirmDeal)
+        {
+            Button(L,Y+16,139,44,TEXT("1  轮渡车行"),A::Travel,0,Cars);
+            Button(L+147,Y+16,152,44,TEXT("2  尾巴宠物店"),A::Travel,1,Tab==1);
+            Button(L+307,Y+16,119,44,TEXT("3  照料"),A::Travel,2,Care,Pet.Row && !P->bDriving);
+            Button(L+434,Y+16,90,44,TEXT("返回"),A::Close);
+        }
+        if (Care)
+        {
+            Label(Pet.Row->Name,L,Y+100,27,Paper,290);
+            Label(Pet.Following?TEXT("已开启跟随"):TEXT("在家休息"),L+524,Y+100,19,Mint,215,1);
+            const int Values[]={Pet.Trust,Pet.Food,Pet.Mood};
+            const TCHAR* VNames[]={TEXT("亲密度"),TEXT("饱食度"),TEXT("心情")};
+            for (int I=0;I<3;++I)
+            {
+                const float Top=Y+151+42*I;
+                Label(VNames[I],L,Top,18,Dim);
+                Rect(L+92,Top-4,356,8,Raised);
+                Rect(L+92,Top-4,3.56f*Values[I],8,Values[I]<20?Gold:Mint);
+                Label(FString::FromInt(Values[I]),L+516,Top,20,Paper,58,1);
+            }
+            Label(Pet.Fed?TEXT("今天已喂过"):FString::Printf(TEXT("今天还没喂    ·    此前连续 %d 天未喂"),Pet.Missed),L,Y+284,18,Pet.Fed?Mint:Gold);
+            Label(FString::Printf(TEXT("连续 %d 天未喂会消沉，%d 天会走失。进屋或乘车时在外等候。"),Config.PetNeglectDays,Config.PetLostDays),L,Y+317,16,Dim,522);
+            Button(L,Y+355,256,52,FString::Printf(TEXT("摸摸   %d / %d"),Pet.Pats,Config.PetPats),A::PetCare,0,false,Pet.Pats<Config.PetPats && Pet.Trust<100);
+            Button(L+268,Y+355,256,52,FString::Printf(TEXT("喂食   %d 元"),Pet.FeedPrice()),A::PetCare,1,true,Pet.Food<100);
+            Button(L,Y+419,256,52,TEXT("一起玩   半小时"),A::PetCare,2,false,!Pet.Played && !Late);
+            Button(L+268,Y+419,256,52,Pet.Following?TEXT("回家休息"):TEXT("带出门"),A::PetCare,3);
+        }
+        else
+        {
+            const auto* Model=Cars?Assets.Model(Pick):nullptr;
+            const auto* Breed=Cars?nullptr:Assets.Breed(Pick);
+            const int Owned=Cars?Car.Id:Pet.Id;
+            const bool Mine=Owned==Pick;
+            const FString Title=Cars?Model->Name:Breed->Name;
+            const int Price=Cars?Model->Price:Breed->Price;
+            const int Amount=Mine?Price/2-(Cars?Car.Fees:0):-Price;
+            const FString Verb=Mine?(Cars?TEXT("出售"):TEXT("送养")):TEXT("购买");
+            if (P->bConfirmDeal)
+            {
+                Label(Verb+TEXT("  /  ")+Title,L,Y+68,27,Paper,518);
+                Label(FString::Printf(TEXT("本次收支    %+d 元"),Amount),L,Y+153,25,Gold);
+                Label(FString::Printf(TEXT("预计余额    %d 元"),S.Economy.Cash+Amount),L,Y+203,20,Paper);
+                Label(Mine?(Cars?TEXT("原价一半回收，先扣欠费。车钥匙将一起收回。"):TEXT("方嫂将接手照料，返还原价一半。亲密度不保留。")):
+                      (Cars?TEXT("车辆停在北桥头，停车期间照常收取维护费。"):TEXT("记得每天喂食。口粮在喂食时付款。")),L,Y+283,18,Dim,518);
+                Button(L,Y+394,255,62,TEXT("取消"),A::Close);
+                Button(L+268,Y+394,256,62,TEXT("确认")+Verb,A::ConfirmDeal,0,true);
+            }
+            else
+            {
+                for (int I=0;I<(Cars?9:12);++I)
+                {
+                    FString Name=Cars?Assets.Model(I+1)->Name:Assets.Breed(I+1)->Name;
+                    if (Owned==I+1) Name+=TEXT(" · 我的");
+                    else if (!Cars && Assets.Met(I+1)) Name+=TEXT(" · 见过");
+                    Button(L+177*(I%3),Y+82+53*(I/3),170,46,Name,A::Inspect,I+1,Pick==I+1);
+                }
+                if (Cars)
+                {
+                    const FString Trait=Pick==4?TEXT("按时维护，心情每天 +2"):Pick==9?TEXT("按时维护，心情每天 +5"):
+                        Pick==6?TEXT("购入时北岸声望 +1"):Pick==7?TEXT("购入时北岸声望 +2"):
+                        Model->CargoBonus?FString::Printf(TEXT("超过 %d 箱，每多一箱加 %d 元"),Config.BaseCargo,Config.ExtraBoxPay):TEXT("北桥头取车，南桥头可交货");
+                    Label(Trait,L,Y+230,16,Dim,354);
+                }
+                if (Cars && Car.Row)
+                {
+                    Label(FString::Printf(TEXT("%s    距北桥头 %.1f 米    欠 %d 元"),*Car.Row->Name,Car.Distance*.01,Car.Fees),L,Y+264,17,Mint,370);
+                    if (Car.Fees) Button(L+380,Y+242,144,44,TEXT("补齐欠费"),A::PayCar);
+                    else if (!Car.Ready(S.Meta.Day)) Label(TEXT("维修中"),L+522,Y+264,18,Gold,140,1);
+                }
+                Label(Title+FString::Printf(TEXT("    /    %d 元"),Price),L,Y+321,23,Paper,520);
+                Label(Cars?FString::Printf(TEXT("速度 +%.0f%%    载货 %d 箱    维护 %d 元 / 天"),100*Model->SpeedBonus,Model->CargoBonus+Config.BaseCargo,Model->MaintPerDay):
+                      FString::Printf(TEXT("口粮 %d 元 / 份    品种心情 +%d    %s"),Breed->FoodPerDay+(Pick==8?Config.OrangeExtra:0),Breed->MoodBonus,*Breed->Special),L,Y+360,18,Mint,520);
+                const bool Later=!Cars && (Pick==7 || Pick==12);
+                Label(Owned && !Mine?TEXT("同时限一只宠物和一辆车，请先选中已有的办理转让。"):
+                      S.Meta.Day<23 && !Mine?(Later?TEXT("建议第 23 天后再买，该特殊效果暂未开放。"):TEXT("前期资金紧张，建议第 23 天后再买。请预留生活费。")):
+                      Later?TEXT("仓储损耗、约会相关特性待对应玩法开放。"):
+                      Open?TEXT("交易需再次确认"):TEXT("在集市办理交易，23 点打烊"),L,Y+397,17,Gold,520);
+                if (!P->bRoad && Focus!=Bazaar) Button(L,Y+427,524,48,TEXT("前往集市"),A::Go,Bazaar,true);
+                else Button(L,Y+427,524,48,Verb+TEXT("  ")+Title,A::Deal,0,true,Open && (!Owned || Mine));
+            }
+        }
+        if (!P->bConfirmDeal && !P->bRoad && !Interior)
+        {
+            Button(24,Bottom+60,177,48,TEXT("步行至北桥头"),A::Access,0);
+            Button(211,Bottom+60,177,48,TEXT("步行至南桥头"),A::Access,1);
+        }
+        Label(P->NoticeTime>0?P->Notice:P->bRoad?TEXT("返回桥头后下车，回街区再办理交易。"):
+              Interior?TEXT("出门后可前往桥头。"):TEXT("北桥头装货，南桥头交货。右键返回。"),414,Bottom+84,18,P->NoticeTime>0?Mint:Dim,W-446);
+    }
+    else if (Main)
     {
         const float Span=(W-36)/6;
         const int Closest=P->Nearby(false);
@@ -133,7 +276,7 @@ void AQuayHUD::DrawHUD()
         {
             if ((J==-1 && Focus==INDEX_NONE) || (J>=0 && J==Focus)) continue;
             const int I=J==-1?Focus:J;
-            const FVector At=Project(Stops[I].Pos+FVector(0,0,I==Focus?250:195),true);
+            const FVector At=Project(I==Focus?P->GetActorLocation()+FVector(0,0,280):Stops[I].Pos+FVector(0,0,195),true);
             const float X=At.X/K-65,Y=At.Y/K-23;
             if (X<12 || X>W-142 || Y<82 || Y>Bottom-114) continue;
             FBox2D Box(FVector2D(X-4,Y-4),FVector2D(X+134,Y+50));
@@ -157,6 +300,140 @@ void AQuayHUD::DrawHUD()
             Button(W*.5f-305,Bottom-58,610,46,Text,Moving?A::Close:Message?A::Journal:A::Go,To);
             Rect(W*.5f-305,Bottom-51,4,32,Mint);
         }
+    }
+    else if (Drawn==Pnl::Decor || Drawn==Pnl::Outing)
+    {
+        const auto& Home=P->Life->Home;
+        const int R=AtHome?UnitOf(P->Room):0;
+        const float X=W-587,Y=(Bottom-490+72)/2,L=X+20;
+        const int Tab=P->DecorTab,Id=P->PartId,Level=Home.Level(R);
+        Card(X,Y,568,490,Tile);
+        Rect(X,Y+17,4,28,Mint);
+        Button(X+458,Y+11,90,42,TEXT("返回"),A::Close);
+        if (!AtHome)
+        {
+            Label(TEXT("集市代办   /   留一份纪念"),L,Y+33,23,Paper);
+            Label(TEXT("照相馆布景   ·   免费拍摄，原片存入背包"),L,Y+81,17,Mint);
+            for (int I=1;I<=6;++I)
+            {
+                const auto& Name=P->Life->Items.Find(Home.Exhibit(I)->Key)->Name;
+                const auto It=S.Assets.find("quay.chapter.completed");
+                const int Chapter=It==S.Assets.end()?0:It->second;
+                const int Need=I<4?0:I==4?5:6;
+                Button(L+179*((I-1)%3),Y+101+49*((I-1)/3),170,42,Name+(Need>Chapter?
+                    FString::Printf(TEXT("  ·  第 %d 章"),Need):TEXT("  /  拍摄")),A::Photo,I,false,Need<=Chapter && !Late);
+            }
+            const auto* Ticket=JiangAn::FDataTable::Get().FindItem(TEXT("I23"));
+            Label(FString::Printf(TEXT("影院   /   %d 元   ·   等到开场后观影 2 小时，留票根"),Ticket->Price),L,Y+231,18,Gold);
+            for (int I=0;I<4;++I)
+                for (int Hall=1;Hall<=2;++Hall)
+                {
+                    const int Hour=10+I*3;
+                    const auto& Film=P->Life->Items.Find(Home.Exhibit(Home.Showing(Hour,Hall))->Key)->Name;
+                    Button(L+269*(Hall-1),Y+255+55*I,259,47,FString::Printf(TEXT("%d:00   %d 厅   %s"),Hour,Hall,*Film),
+                        A::Movie,Hour*10+Hall,false,2*Hour>=2*S.Meta.Hour+S.Progress.HalfHour && S.Economy.Cash>=Ticket->Price);
+                }
+        }
+        else
+        {
+            Label(P->Life->Assets.House(R)->Name+TEXT("  /  ")+Home.Tier(Level).Level,L,Y+32,23,Paper,240);
+            Label(FString::Printf(TEXT("自住心情  +%d / 日"),Home.DailyMood(R)),L+422,Y+33,17,Mint,176,1);
+            const TCHAR* Tabs[]={TEXT("装修与风格"),TEXT("家具店与布置"),TEXT("收藏陈列")};
+            for (int I=0;I<3;++I) Button(L+179*I,Y+66,170,46,Tabs[I],A::Decor,I,Tab==I);
+            if (!Tab)
+            {
+                if (Level<3)
+                {
+                    for (int I=1;I<=3;++I)
+                    {
+                        const auto& T=Home.Tier(I);
+                        const float Top=Y+130+66*(I-1);
+                        const int Fee=T.CumCost-Home.Tier(Level).CumCost;
+                        Button(L,Top,188,55,T.Level+(I<=Level?TEXT("  ·  已有"):FString::Printf(TEXT("  +%d 元"),Fee)),A::SelectPart,I,Id==I,I>Level);
+                        Label(FString::Printf(TEXT("心情 +%d    %s"),T.Mood,*T.Unlock),L+208,Top+28,17,Id==I?Gold:Paper,315);
+                    }
+                    const int Cost=Home.Tier(Id).CumCost-Home.Tier(Level).CumCost;
+                    Button(L,Y+337,528,54,Id?FString::Printf(TEXT("确认装修   ·   支付 %d 元"),Cost):TEXT("选择装修档位"),
+                        A::ApplyPart,0,true,Id && S.Economy.Cash>=Cost);
+                }
+                else
+                {
+                    Label(TEXT("室内配色   /   随时切换，不影响加成"),L,Y+152,18,Dim);
+                    const TCHAR* Styles[]={TEXT("江畔民居"),TEXT("老城洋房"),TEXT("简约"),TEXT("复古")};
+                    const uint32 Tints[]={0xe3af76,0xbd5441,0xb8cbd5,0xad8847};
+                    for (int I=0;I<4;++I)
+                    {
+                        const float A0=L+(I%2)*269,B0=Y+182+69*(I/2);
+                        Button(A0,B0,259,55,Styles[I],A::Style,I,Home.Style(R)==I);
+                        Rect(A0+15,B0+15,22,25,Hue(Tints[I]));
+                    }
+                    Label(Home.Invited()?TEXT("已约好陈伯明天来访，来访前请保留住处。"):
+                        TEXT("入住后可在街上邀请交情达到 4 的陈伯次日来访。"),L,Y+350,18,Mint,523);
+                }
+                Button(L,Y+412,528,55,Level?FString::Printf(TEXT("本宅储物柜   ·   %d / %d 格"),P->Life->Items.LockerUsed(R),Home.LockerSize(S,R)):
+                    TEXT("简装后开放本宅储物柜"),A::Locker,0,false,Level>0);
+            }
+            else
+            {
+                const auto List=P->Available();
+                const int Page=P->DecorPage,Per=Tab==1?8:4,Pages=FMath::Max(1,(List.Num()+Per-1)/Per);
+                Label(Tab==1?TEXT("购买后摆放到固定位置，收起可再摆"):
+                    FString::Printf(TEXT("在架 %d / %d   ·   陈列心情 +%d"),Home.Shown(R),Home.Slots(R),Home.DisplayMood(R)),L,Y+142,16,Mint,291);
+                Button(L+301,Y+123,75,37,TEXT("上页"),A::DecorPage,-1,false,Page>0);
+                Label(FString::Printf(TEXT("%d / %d"),Page+1,Pages),L+414,Y+142,16,Paper,69,.5f);
+                Button(L+453,Y+123,75,37,TEXT("下页"),A::DecorPage,1,false,Page+1<Pages);
+                if (Tab==2)
+                {
+                    for (int I=1;I<=Home.Slots(R);++I)
+                    {
+                        const int Code=Home.At(R,I);
+                        const auto Name=Code?P->Life->Items.Find(Home.Exhibit(Code)->Key)->Name:FString::Printf(TEXT("空位 %d"),I);
+                        Button(L+89*((I-1)%6),Y+171+46*((I-1)/6),83,40,Name,A::SelectSlot,I,P->ShelfSlot==I);
+                    }
+                    if (!Home.Slots(R)) Label(TEXT("精装后购买并摆好收藏架，每座开放 6 位。"),L,Y+211,18,Gold);
+                    if (!List.Num()) Label(TEXT("背包还没有藏品。可去书局买书或花。"),L,Y+312,18,Dim);
+                }
+                for (int I=0;I<Per && List.IsValidIndex(Page*Per+I);++I)
+                {
+                    const int N=List[Page*Per+I];
+                    FString Name;
+                    if (Tab==1)
+                    {
+                        const auto& F=*Home.Piece(N);
+                        const int State=Home.Status(R,N);
+                        Name=(N==21?FString(TEXT("第二座收藏架")):F.Name)+(State==2?TEXT("   /   已摆"):State?
+                            TEXT("   /   已购"):FString::Printf(TEXT("   /   %d 元"),F.Price));
+                    }
+                    else
+                    {
+                        const auto& Key=Home.Exhibit(N)->Key;
+                        Name=P->Life->Items.Find(Key)->Name+FString::Printf(TEXT("   × %d"),P->Life->Items.Count(Key));
+                    }
+                    Button(L+269*(I%2),Y+(Tab==1?171:269)+49*(I/2),259,43,Name,A::SelectPart,N,N==Id);
+                }
+                Rect(L,Y+374,528,1,Rule);
+                if (Tab==1)
+                {
+                    const int State=Home.Status(R,Id);
+                    const auto* F=Home.Piece(Id);
+                    const bool Locked=!State && ((Id==16 && Level<2) || (Id==21 && !Home.Status(R,16)));
+                    Label(F?F->Group+TEXT("  /  ")+F->Effect:TEXT("选择家具查看作用"),L,Y+397,18,Dim,524);
+                    Button(L,Y+423,528,48,!F?TEXT("尚未选择"):Locked?(Id==16?TEXT("精装后可购买"):TEXT("需先购第一座")):State==2?
+                        TEXT("收起家具"):State?TEXT("摆放到房间"):FString::Printf(TEXT("确认购买  ·  %d 元"),F->Price),
+                        A::ApplyPart,0,true,F && !Locked && (State || S.Economy.Cash>=F->Price));
+                }
+                else
+                {
+                    const int Current=Home.At(R,P->ShelfSlot);
+                    const auto* E=Home.Exhibit(Current?Current:Id);
+                    Label(E?FString::Printf(TEXT("%s   /   %s   ·   心情 +%d    %s"),*E->Row->Name,*E->Row->Needs,E->Row->Mood,
+                        Home.Awarded(Current?Current:Id)?TEXT("首摆已领"):TEXT("首摆可提升上限")):TEXT("上方选位置，下方选背包藏品"),L,Y+398,17,Dim,526);
+                    Button(L,Y+423,257,48,TEXT("取回选中藏品"),A::TakeBack,0,false,Current!=0);
+                    Button(L+269,Y+423,259,48,TEXT("摆到选中空位"),A::ApplyPart,0,true,Home.Slots(R)>0 && Id && !Current);
+                }
+            }
+        }
+        Label(P->NoticeTime>0?P->Notice:TEXT("右键或 Q 返回   ·   选择后再确认操作"),28,Bottom+86,19,P->NoticeTime>0?Mint:Dim,W-60);
     }
     else if (Drawn==Pnl::Housing)
     {
@@ -274,8 +551,9 @@ void AQuayHUD::DrawHUD()
                     Button(L,Y+234,Span,53,C.Occupied?TEXT("1    在家过夜并保存"):TEXT("设为当前住处"),C.Occupied?A::Do:A::MoveIn,0,true);
                     Button(L,Y+298,Half,51,TEXT("短休 1 小时"),A::Rest,0,false,Assets.CanRest(Unit));
                     if (Unit==29) Button(L+Half+12,Y+298,Half,51,P->Room==Terrace?TEXT("回到一楼"):TEXT("上二楼露台"),A::Stairs);
-                    Button(L,Y+360,Span,50,TEXT("返回江湾旅社门前"),A::LeaveRoom);
-                    Label(C.Occupied?P->NightInfo:TEXT("毛坯房可入住。自宅储物柜需简装。"),L,Y+446,16,Dim,Span);
+                    Button(L,Y+360,Half,50,TEXT("2    装修与布置"),A::Decor);
+                    Button(L+Half+12,Y+360,Half,50,TEXT("返回旅社门前"),A::LeaveRoom);
+                    Label(C.Occupied?P->NightInfo:TEXT("入住后可在家过夜和短休。"),L,Y+446,16,Dim,Span);
                 }
                 else
                 {
@@ -293,6 +571,7 @@ void AQuayHUD::DrawHUD()
     {
         using namespace JiangAn;
         const bool Shop=Drawn==Pnl::Shop, Bag=Drawn==Pnl::Bag;
+        const int Cabinet=AtHome?UnitOf(P->Room):0;
         const bool Fair=Shop && Focus==Bazaar, Locker=Drawn==Pnl::Locker;
         const auto& Items=P->Life->Items;
         const float X=(W-1160)/2,Y=(Bottom-488+72)/2;
@@ -307,7 +586,7 @@ void AQuayHUD::DrawHUD()
         const bool Full=Items.Used()>=Items.Capacity();
         Label(FString::Printf(TEXT("背包   %d / %d 格"),Items.Used(),Items.Capacity()),X+198,Y+32,20,Full?Gold:Mint);
         if (Locker)
-            Label(FString::Printf(TEXT("旅社储物柜   %d / %d 格"),Items.LockerUsed(),Items.LockerCapacity),X+370,Y+32,17,Dim,213);
+            Label(FString::Printf(TEXT("%s柜   %d / %d 格"),AtHome?TEXT("本宅"):TEXT("旅社"),Items.LockerUsed(Cabinet),AtHome?P->Life->Home.LockerSize(S,Cabinet):Items.LockerCapacity),X+370,Y+32,17,Dim,213);
         else if (Shop && Focus==Books)
         {
             const auto It=S.Assets.find("r3.books");
@@ -319,7 +598,7 @@ void AQuayHUD::DrawHUD()
         Label(FString::Printf(TEXT("%d / %d"),Page+1,Pages),X+742,Y+32,17,Paper,80,.5f);
         Button(X+792,Y+12,96,40,TEXT("下一页"),A::Page,1,false,Page+1<Pages);
         if (Locker)
-            Button(X+906,Y+12,124,40,P->bWithdraw?TEXT("切到存入"):TEXT("切到取出"),A::Locker,P->bWithdraw?0:1,false,!P->bWithdraw || P->Life->Assets.LeaseActive());
+            Button(X+906,Y+12,124,40,P->bWithdraw?TEXT("切到存入"):TEXT("切到取出"),A::Locker,P->bWithdraw?0:1,false,AtHome || !P->bWithdraw || P->Life->Assets.LeaseActive());
         else Button(X+906,Y+12,124,40,Bag?TEXT("商品图鉴"):TEXT("我的背包"),Bag?A::Catalog:A::Bag);
         Button(X+1042,Y+12,98,40,TEXT("返回"),A::Close);
         Rect(X+20,Y+62,1120,1,Rule);
@@ -365,7 +644,7 @@ void AQuayHUD::DrawHUD()
             FString Hint;
             if (Locker)
             {
-                Hint=FString::Printf(TEXT("背包 %d 件    ·    柜中 %d 件    ·    到期仍可取回"),Qty,Items.Stored(Key));
+                Hint=FString::Printf(TEXT("背包 %d 件    ·    柜中 %d 件"),Qty,Items.Stored(Key,Cabinet));
                 Button(X+891,Y+370,247,51,P->bWithdraw?TEXT("取回一件"):TEXT("存入一件"),A::Transfer,0,true);
             }
             else if (Shop)
@@ -391,14 +670,14 @@ void AQuayHUD::DrawHUD()
                 const bool Book=R.Id==FName(TEXT("C14"));
                 const bool Direct=Key=="C01" || Key=="C06" || Key=="C07" || Key=="C08" || Key=="C09";
                 const auto Verb=Wear?(Items.Equipped(Key)?TEXT("卸下"):TEXT("装备")):Book?TEXT("读完这本书"):
-                    Gift?TEXT("送给陈伯"):Product.Kind==EItemKind::Material?TEXT("这是材料"):
+                    Gift?TEXT("送给陈伯"):R.KindName==TEXT("藏品")?TEXT("在家陈列"):Product.Kind==EItemKind::Material?TEXT("这是材料"):
                     Product.Kind==EItemKind::Permit?TEXT("自动核验"):Direct?TEXT("使用一件"):TEXT("情境使用");
                 const bool Ready=Wear || Book || Direct || (Gift && Focus==Chen && !Late);
                 Button(X+891,Y+370,247,51,Verb,A::Transact,0,true,Ready && !P->bConfirmDrop);
                 if (Product.InBag())
                     Button(X+665,Y+370,211,51,P->bConfirmDrop?TEXT("确认丢弃一件"):TEXT("丢弃一件"),A::Drop,0,P->bConfirmDrop);
                 Hint=P->bConfirmDrop?TEXT("丢弃后无法找回，右键取消"):Book?TEXT("阅读一小时，消耗该本。上限成长与书局训练共用周额度。"):
-                    Gift?TEXT("白天在陈伯身边可以送礼"):Wear?TEXT("同栏替换，卸下后保留装备"):Product.Kind==EItemKind::Material?
+                    Gift?TEXT("白天在陈伯身边可以送礼"):Wear?TEXT("同栏替换，卸下后保留装备"):R.KindName==TEXT("藏品")?TEXT("进入住宅，在布置页选择陈列"):Product.Kind==EItemKind::Material?
                     TEXT("需要加工，不可直接使用"):Direct?TEXT("条件不足时不消耗"):TEXT("在对应活动中生效，未开放的活动暂不可用");
             }
             else
@@ -551,6 +830,16 @@ void AQuayHUD::DrawHUD()
                 Button(L,481,472,50,Ready?FString::Printf(TEXT("4    对岸搬货与交货   ·   8 小时  /  共 %d 元"),
                     int32(Both.GetValue().Net())):TEXT("对岸联班  ·  今日不可接"),A::EastJob,1,false,Ready);
             }
+            else if (Focus==Chen && !Late)
+            {
+                Button(L,481,230,50,FString::Printf(TEXT("宴请  ·  %d 元 / 半小时"),Config.HostMeal),A::Dine,0,false,S.Meta.Hour>=10 && S.Meta.Hour<22);
+                Button(L+242,481,230,50,P->Life->Home.Invited()?TEXT("明日来访"):FString::Printf(TEXT("邀请来访  ·  交情 %d / 5"),P->Life->Home.Friendship()),A::Invite);
+            }
+            else if (Focus==Bazaar && !Late)
+            {
+                Button(L,481,230,50,TEXT("照相馆与电影院"),A::Outing);
+                Button(L+242,481,230,50,TEXT("车行与宠物店"),A::Travel);
+            }
             else if (Focus==Inn) Button(L,481,472,50,TEXT("另选存档位置"),A::Slots);
             else Button(L,481,472,50,Interior?TEXT("继续在室内走走"):TEXT("离开"),A::Close);
         }
@@ -565,7 +854,9 @@ void AQuayHUD::DrawHUD()
             Button(L,496,472,52,TEXT("退出游戏"),A::Quit);
         }
     }
-    if (FParse::Param(FCommandLine::Get(),TEXT("QuayHomesTest"))) TestHomes(P);
+    if (FParse::Param(FCommandLine::Get(),TEXT("QuayTravelTest"))) TestTravel(P);
+    else if (FParse::Param(FCommandLine::Get(),TEXT("QuayDecorTest")) || FParse::Param(FCommandLine::Get(),TEXT("QuayR3Test"))) TestDecor(P);
+    else if (FParse::Param(FCommandLine::Get(),TEXT("QuayHomesTest"))) TestHomes(P);
     else if (FParse::Param(FCommandLine::Get(),TEXT("QuayUITest"))) TestUI(P);
 }
 
@@ -878,4 +1169,171 @@ void AQuayHUD::TestHomes(AQuayWalker* P)
         UE_LOG(LogTemp,Display,TEXT("QUAY HOMES PASS: day=%d cash=%d home=%d"),S.Meta.Day,S.Economy.Cash,Assets.Current());
         FPlatformMisc::RequestExit(false); break;
     }
+}
+
+void AQuayHUD::TestDecor(AQuayWalker* P)
+{
+    struct FPress { A Action; int Index=0; const TCHAR* Capture=nullptr; };
+    static const FPress Steps[]={
+        {A::Slots},{A::Save,2},{A::Confirm},{A::Places},{A::Go,Bazaar},{A::Outing},
+        {A::Photo,1,TEXT("Tickets")},{A::Movie,101},{A::Close},{A::Close},
+        {A::Places},{A::Go,Inn},{A::Housing},{A::Unit,29},{A::Visit},{A::Talk},{A::Decor},
+        {A::SelectPart,3,TEXT("Renovate")},{A::ApplyPart},{A::Style,1},{A::Decor,1},
+        {A::SelectPart,1},{A::ApplyPart},{A::ApplyPart},{A::SelectPart,6},{A::ApplyPart},{A::ApplyPart},
+        {A::DecorPage,1},{A::SelectPart,14},{A::ApplyPart},{A::ApplyPart},
+        {A::SelectPart,16},{A::ApplyPart},{A::ApplyPart},{A::DecorPage,1, TEXT("Furniture")},
+        {A::SelectPart,19},{A::ApplyPart},{A::ApplyPart},{A::SelectPart,21},{A::ApplyPart},{A::ApplyPart},
+        {A::Decor,2},{A::SelectPart,1},{A::ApplyPart},{A::SelectPart,7},{A::ApplyPart},
+        {A::SelectSlot,7},{A::SelectPart,17},{A::ApplyPart,0,TEXT("Display")},{A::Decor},
+        {A::Locker},{A::Transfer},{A::Close},{A::Close},{A::LeaveRoom},
+        {A::Places},{A::Go,Chen},{A::Invite},{A::Places},{A::Go,Inn},{A::Housing},{A::Unit,29},{A::Visit},
+        {A::Talk},{A::Do},{A::Slots},{A::Load,2},{A::Confirm},{A::None,0,TEXT("Furnished")}
+    };
+    // Extend the same household, locker and active slot into a driving day.
+    static const FPress Continue[]={
+        {A::Places,0,TEXT("R3Loft")},{A::Places},{A::Go,Bazaar},{A::Travel},{A::Inspect,2},{A::Deal},{A::ConfirmDeal},
+        {A::Travel,1},{A::Inspect,2},{A::Deal},{A::ConfirmDeal},{A::PetCare},{A::PetCare,1},{A::PetCare,2},
+        {A::Close},{A::Travel},{A::Access},{A::Board},{A::Freight},{A::Cargo,4},{A::HeadTo,2},
+        {A::DropOff,0,TEXT("R3Arrival")},{A::Board},{A::BackToStreet},{A::Talk},{A::Housing},{A::Unit,29},
+        {A::Visit},{A::Talk},{A::Do},{A::Slots},{A::Load,2},{A::Confirm},{A::None,0,TEXT("R3Morning")}
+    };
+    const bool Full=FParse::Param(FCommandLine::Get(),TEXT("QuayR3Test"));
+    constexpr int Split=UE_ARRAY_COUNT(Steps)-1;
+    auto Fail=[&]{
+        UE_LOG(LogTemp,Error,TEXT("QUAY DECOR FAIL step=%d panel=%d room=%d"),UITestStep,int32(Drawn),P->Room);
+        FPlatformMisc::RequestExitWithStatus(false,1);
+    };
+    if (P->bWalking || P->RoadGoal>=0) { if (++UIFrames>1700) Fail(); return; }
+    if (++UIFrames<15) return;
+    UIFrames=0;
+    if (!UITestStep && Drawn==Pnl::Slots) { P->Act(A::Close); return; }
+    if (!UITestStep)
+    {
+        JiangAn::FSaveGame Seed;
+        Seed.Economy.Cash=18000;
+        Seed.Progress.Reputation[1]=3;
+        Seed.Assets["r3.friend.chen"]=4;
+        P->Life=MakeUnique<JiangAn::FLifeSession>(Seed);
+        P->Life->Assets.Buy(29,true);
+        P->Life->Assets.MoveIn(29);
+        P->Life->Items.Take("C14.1");
+        P->Life->Items.Take("C08");
+    }
+    if (UITestStep>=Split+(Full?UE_ARRAY_COUNT(Continue):1)) return;
+    const auto& Step=Full && UITestStep>=Split?Continue[UITestStep-Split]:Steps[UITestStep];
+    if (Step.Capture && FParse::Param(FCommandLine::Get(),TEXT("QuayCapture")))
+        FScreenshotRequest::RequestScreenshot(FString(TEXT("QuayUI"))+Step.Capture,false,false);
+    if (UITestStep==Split)
+    {
+        const auto& H=P->Life->Home;
+        const auto& S=P->Life->Snapshot();
+        if (P->Room!=29 || H.Level(29)!=3 || H.Style(29)!=1 || H.Slots(29)!=12 || H.At(29,1)!=1 ||
+            H.At(29,2)!=7 || H.At(29,7)!=17 || H.VisitToday()!=2 || H.Friendship()!=5 ||
+            P->Life->Items.Stored("C08",29)!=1 || S.Meta.Day!=2 || S.Vitals.MoodCap!=113 ||
+            S.Economy.Cash!=9045) { Fail(); return; }
+        UE_LOG(LogTemp,Display,TEXT("QUAY DECOR PASS day=%d cash=%d moodCap=%d"),S.Meta.Day,S.Economy.Cash,S.Vitals.MoodCap);
+    }
+    if (Step.Action==A::None)
+    {
+        if (Full)
+        {
+            const auto& L=*P->Life;
+            const auto& S=L.Snapshot();
+            const auto Car=L.Assets.Car();
+            const auto Pet=L.Assets.Pet();
+            if (P->Room!=29 || P->ActiveSlot!=2 || S.Meta.Day!=3 || S.Economy.Cash!=8380 || S.Vitals.MoodCap!=113 ||
+                L.Assets.Current()!=29 || !L.Items.HasPermit("V03") || !L.Items.HasPermit("V04") ||
+                L.Home.Shown(29)!=3 || L.Home.At(29,7)!=17 || L.Items.Stored("C08",29)!=1 ||
+                L.Home.Friendship()!=5 || Car.Id!=2 || Car.Distance!=L.Assets.RoadLength || Car.Cargo ||
+                Pet.Id!=2 || Pet.Trust!=2 || Pet.Food!=70 || Pet.Fed) { Fail(); return; }
+            UE_LOG(LogTemp,Display,TEXT("QUAY R3 PASS slot=3 day=%d cash=%d home=29 shown=3 locker=1 parked=%d pet=%d"),
+                S.Meta.Day,S.Economy.Cash,Car.Distance,Pet.Id);
+        }
+        ++UITestStep;
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    for (const auto& Button:Buttons)
+    {
+        if (Button.Action!=Step.Action || Button.Index!=Step.Index) continue;
+        auto Center=Button.Bounds.GetCenter();
+        Click(Center.X,Center.Y);
+        ++UITestStep;
+        return;
+    }
+    Fail();
+}
+
+void AQuayHUD::TestTravel(AQuayWalker* P)
+{
+    struct FPress { A Action; int Index=0; const TCHAR* Capture=nullptr; };
+    static const FPress Steps[]={
+        {A::Places},{A::Go,Bazaar},{A::Travel},{A::Inspect,2},{A::Deal,0,TEXT("Garage")},{A::ConfirmDeal},
+        {A::Travel,1},{A::Inspect,2},{A::Deal,0,TEXT("Puppy")},{A::ConfirmDeal},{A::PetCare},{A::PetCare,1},
+        {A::PetCare,2},{A::Close,0,TEXT("Buddy")},{A::Travel,0,TEXT("WalkDog")},{A::Access},{A::Board},
+        {A::Freight},{A::Cargo,4,TEXT("LoadCar")},{A::HeadTo,2},{A::HeadTo,0},{A::Slots,0,TEXT("Ride")},
+        {A::Save,0},{A::Confirm},{A::Board},{A::Slots},{A::Load,0},{A::Confirm},{A::HeadTo,2},
+        {A::DropOff,0,TEXT("South")},{A::Board},{A::BackToStreet},{A::Talk},{A::Do},
+        {A::Slots},{A::Load,0},{A::Confirm},{A::Travel},{A::Access},{A::HeadTo,3},{A::Board},{A::UTurn},
+        {A::HeadTo,1},{A::None}
+    };
+    if (UITestStep>=UE_ARRAY_COUNT(Steps)) return;
+    const auto& Step=Steps[UITestStep];
+    auto Fail=[&]{
+        const auto& S=P->Life->Snapshot();
+        UE_LOG(LogTemp,Error,TEXT("QUAY TRAVEL FAIL step=%d panel=%d day=%d cash=%d pos=%.1f drive=%d cargo=%d food=%d"),
+            UITestStep,int32(Drawn),S.Meta.Day,S.Economy.Cash,P->RoadAt,P->bDriving,P->Life->Assets.Car().Cargo,P->Life->Assets.Pet().Food);
+        FPlatformMisc::RequestExitWithStatus(false,1);
+    };
+    const bool Brake=Step.Action==A::HeadTo && !Step.Index;
+    if (P->bWalking || (P->RoadGoal>=0 && (!Brake || P->RoadAt<4400))) { if (++UIFrames>1700) Fail(); return; }
+    if (++UIFrames<10) return;
+    UIFrames=0;
+    if (!UITestStep && Drawn==Pnl::Slots) { P->Act(A::Close); return; }
+    if (!UITestStep)
+    {
+        JiangAn::FSaveGame Seed;
+        Seed.Meta.Day=23;
+        Seed.Economy.Cash=5000;
+        P->Life=MakeUnique<JiangAn::FLifeSession>(Seed);
+    }
+    if (Step.Capture && FParse::Param(FCommandLine::Get(),TEXT("QuayCapture")))
+        FScreenshotRequest::RequestScreenshot(FString(TEXT("QuayUI"))+Step.Capture,false,false);
+    const auto Car=P->Life->Assets.Car();
+    const auto Pet=P->Life->Assets.Pet();
+    if (Step.Action==A::HeadTo && Step.Index==2 && (!P->bDriving || P->Nearby(false)!=INDEX_NONE ||
+        Car.Cargo!=4 || (UITestStep>20 && (Car.Distance<4400 || Car.Distance>4500 || P->WaitAt!=0 || P->WaitLane!=115 || !P->Buddy || FVector::Dist(P->Buddy->GetActorLocation(),P->GetActorLocation())<2000)))) { Fail(); return; }
+    if (Step.Action==A::Travel && UITestStep>20)
+    {
+        const auto& S=P->Life->Snapshot();
+        if (P->bRoad || P->bDriving || P->Nearby()!=Inn || Car.Id!=2 || Car.Cargo || Car.Distance!=P->Life->Assets.RoadLength ||
+            Pet.Id!=2 || Pet.Food!=70 || Pet.Trust!=2 || Pet.Fed || S.Meta.Day!=24 || S.Economy.Cash!=4315)
+            { Fail(); return; }
+        UE_LOG(LogTemp,Display,TEXT("QUAY TRAVEL RELOAD day=%d cash=%d parked=%d food=%d trust=%d"),
+            S.Meta.Day,S.Economy.Cash,Car.Distance,Pet.Food,Pet.Trust);
+    }
+    if (Step.Action==A::None)
+    {
+        if (!P->bDriving || Car.Distance || Car.Heading!=-1) { Fail(); return; }
+        // Reverse away from the abutment, change lane, then test a manual impact.
+        for (int I=0;I<27;++I) P->RoadTick(1.f/30,-1,1);
+        if (P->RoadAt<250 || P->RoadLane!=-146) { Fail(); return; }
+        for (int I=0;I<85 && P->bDriving;++I) P->RoadTick(1.f/30,1,0);
+        P->Act(A::Board);
+        if (P->bDriving || P->Life->Assets.Car().Ready(24) || P->Life->Snapshot().Economy.Cash!=4295 ||
+            !P->WriteSlot() || !P->ReadSlot() || P->Life->Assets.Car().RepairDay!=24) { Fail(); return; }
+        UE_LOG(LogTemp,Display,TEXT("QUAY TRAVEL PASS return=1 repair=20 parked=0 day=24 cash=4295"));
+        ++UITestStep;
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    for (const auto& Button:Buttons)
+    {
+        if (Button.Action!=Step.Action || Button.Index!=Step.Index) continue;
+        const auto Center=Button.Bounds.GetCenter();
+        Click(Center.X,Center.Y);
+        ++UITestStep;
+        return;
+    }
+    Fail();
 }

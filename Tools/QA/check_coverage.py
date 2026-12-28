@@ -28,10 +28,12 @@ def build(log):
     require(sorted(map(int, r1)) == list(range(1, 42)), "36 的 R1 编号不完整")
     r2 = re.findall(r"^\| R2-(\d+) \|", check, re.M)
     require(sorted(map(int, r2)) == list(range(1, 23)), "36 的 R2 编号不完整")
+    r3 = re.findall(r"^\| R3-(\d+) \|", check, re.M)
+    require(sorted(map(int, r3)) == list(range(1, 18)), "36 的 R3 编号不完整")
     evidence = {}
     for source in sorted((ROOT / "Tools/LogicHarness").glob("test_*.cpp")):
         for line, code in enumerate(source.read_text(encoding="utf-8").splitlines(), 1):
-            match = re.search(r'^\s*CASE\("(T-[A-Z]+-\d{3})",', code)
+            match = re.search(r'\bCASE\("(T-[A-Z]+-\d{3})",', code)
             if match:
                 key = match[1]
                 require(key in ids, f"{source.name}:{line} 未登记的编号 {key}")
@@ -47,6 +49,8 @@ def build(log):
     require({f"T-SAV-{n:03}" for n in range(1, 16)} <= core, "缺少存档验收")
     require({f"T-VIT-{n:03}" for n in range(1, 10)} <= core, "缺少状态验收")
     require({case for case in ids if PHASE[case.split("-")[1]] == "R2"} <= actual, "缺少 R2 回归")
+    cases_r3 = {case for case in ids if PHASE[case.split("-")[1]] == "R3"}
+    require(len(cases_r3) == 23 and cases_r3 <= core, "缺少 R3 商品、资产或家居的实测编号")
     lines = [
         "# 用例覆盖矩阵",
         "",
@@ -56,7 +60,7 @@ def build(log):
         f"未完整覆盖 {len(ids - actual)} 条。未执行项不计入通过。",
         "",
         "原型用例按 37 第一至五节单列。正式经济交易见 [R2 验收](R2-验收.md)。"
-        "T-VIT-009 已验证警戒标记，HUD 实际变色留待表现层。T-ACT-002、004 及 T-REL-004 需先核定数据来源。",
+        "商品、资产与家居的同档联调见 [R3 验收](R3-验收.md)。T-ACT-002、004 及 T-REL-004 需先核定数据来源。",
         "",
         "| 编号 | 批次 | 核对目标 | 原型 | 新代码 | 断言位置 |",
         "|---|---|---|---|---|---|",

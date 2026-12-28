@@ -34,12 +34,16 @@ void AQuayWalker::RefreshGoods()
     const bool Bag=Panel==EQuayPanel::Bag, Shop=Panel==EQuayPanel::Shop;
     const bool Locker=Panel==EQuayPanel::Locker;
     const auto Desk=Counter();
-    for (const auto& Item:FItemSystem::Products())
+    const int Unit=IsHome(Room)?UnitOf(Room):0;
+    for (const auto* List : {&FItemSystem::Products(),&FItemSystem::Keepsakes()})
     {
+      if (!Bag && !Locker && List==&FItemSystem::Keepsakes()) continue;
+      for (const auto& Item:*List)
+      {
         if (Shop && (Desk==ECounter::None || Item.Counter!=Desk)) continue;
         if ((!Shop || Nearby()!=Bazaar) && Category && int32(Item.Kind)!=Category) continue;
         if (Locker && !Item.InBag()) continue;
-        const auto Qty=Locker && bWithdraw?Life->Items.Stored(Item.Key):Life->Items.Count(Item.Key);
+        const auto Qty=Locker && bWithdraw?Life->Items.Stored(Item.Key,Unit):Life->Items.Count(Item.Key);
         if ((Locker || Bag) && !Qty) continue;
         if ((Bag || Locker) && Item.InBag())
         {
@@ -47,6 +51,7 @@ void AQuayWalker::RefreshGoods()
                 Listings.Add({&Item,FMath::Min(N,FItemSystem::StackLimit)});
         }
         else Listings.Add({&Item,Qty});
+      }
     }
     Cursor=FMath::Clamp(Cursor,0,FMath::Max(0,Listings.Num()-1));
 }
@@ -91,8 +96,8 @@ void AQuayWalker::Trade(EQuayAction Action,int32 Index)
     if (!Listings.IsValidIndex(Cursor)) return;
     const auto& Product=*Listings[Cursor].Product;
     const auto& Key=Product.Key;
-    if (Action==A::Transact && Panel==P::Locker && Nearby()==Inn && !IsHome(Room))
-        Inform(Items.Transfer(Key,!bWithdraw).Message);
+    if (Action==A::Transact && Panel==P::Locker && Nearby()==Inn)
+        Inform(Items.Transfer(Key,!bWithdraw,IsHome(Room)?UnitOf(Room):0).Message);
     else if (Action==A::Drop && Panel==P::Bag && Product.InBag())
     {
         if (!bConfirmDrop) { bConfirmDrop=true; return; }
@@ -103,6 +108,8 @@ void AQuayWalker::Trade(EQuayAction Action,int32 Index)
     else if (Action==A::Transact && Panel==P::Bag && !bConfirmDrop)
     {
         const auto Result=Items.Use(Key,!IsBuilding(Room),Nearby()==Chen && Life->Snapshot().Meta.Hour<23);
+        if (Result.Ok && IsHome(Room) && (Key=="C07" || Key=="C08"))
+            Life->Vitals.Adjust(JiangAn::EStatKind::Mood,Life->Home.Bonus(UnitOf(Room),2));
         Bond=FMath::Min(100,Bond+Result.Affinity);
         Inform(Result.Message);
     }

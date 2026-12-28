@@ -106,6 +106,12 @@ def main():
         "innPrice": 20, "monthlyRent": 600, "utilities": 40, "rentDays": 30,
         "contractSkill": 6, "contractPay": 90, "contractFine": 60,
         "investmentSkill": 9, "investmentCost": 8000, "dividend": 40,
+        "baseCargo": 2, "extraBoxPay": 5, "carRepair": 20, "deliveryHalfHours": 8,
+        "petTrustMid": 50, "petTrustHigh": 80, "petMoodLow": 1, "petMoodMid": 5,
+        "petMoodHigh": 8, "orangeExtra": 1, "petMeal": 30, "petPats": 3,
+        "petPatTrust": 2, "petPlayMood": 3, "petNeglectDays": 3, "petLostDays": 7,
+        "petTrustLoss": 20, "petHungerLimit": 20, "petHungerLoss": 5, "hostMeal": 40,
+        "hostFriendship": 2, "shelfSlots": 6,
     }
     for key, value in expected.items():
         if type(rules.get(key)) is not type(value) or rules[key] != value:

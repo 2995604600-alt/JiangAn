@@ -21,19 +21,6 @@ int32 Value(const std::map<std::string,int32>& Entries,const std::string& Key)
     return It==Entries.end()?0:It->second;
 }
 
-// The published table stores signed integer modifiers as text. Only read the
-// named attribute, never the first number in a compound description.
-int32 Modifier(const FString& Effect,const FString& Prefix)
-{
-    const auto Text=Bytes(Effect), Token=Bytes(Prefix);
-    auto Pos=Text.find(Token);
-    if (Pos==std::string::npos) return 0;
-    Pos+=Token.size();
-    int32 Amount=0;
-    const auto Parsed=std::from_chars(Text.data()+Pos,Text.data()+Text.size(),Amount);
-    return Parsed.ec==std::errc{}?Amount:0;
-}
-
 C CounterFor(const FItemRow& Row,const std::string& Id)
 {
     if (Row.Kind==TEXT("material")) return C::Supplies;
@@ -92,11 +79,15 @@ std::vector<FProduct> BuildProducts()
 }
 
 const std::string BagKey="r3.bag.", WornKey="r3.worn.", LockerKey="r3.locker.";
+std::string Locker(int32 Room)
+{
+    return Room?"r3.cab."+std::to_string(Room)+".":LockerKey;
+}
 int32 Limit(const FSaveGame& S)
 {
     if (S.Assets.count("r3.expanded")) return FItemSystem::MaxSize;
     return FItemSystem::BaseSize+(S.Assets.count(WornKey+"E12")?
-        Modifier(FItemSystem::Find("E12")->Row->Effect,TEXT("背包+")):0);
+        FItemSystem::Modifier(FItemSystem::Find("E12")->Row->Effect,TEXT("背包+")):0);
 }
 
 int64 Occupied(const FSaveGame& S,const std::string& Prefix=BagKey)
@@ -112,9 +103,46 @@ int64 Occupied(const FSaveGame& S,const std::string& Prefix=BagKey)
 }
 }
 
+// The published table stores signed integer modifiers as text. Only read the
+// named attribute, never the first number in a compound description.
+int32 FItemSystem::Modifier(const FString& Effect,const FString& Prefix)
+{
+    const auto Text=Bytes(Effect), Token=Bytes(Prefix);
+    auto Pos=Text.find(Token);
+    if (Pos==std::string::npos) return 0;
+    Pos+=Token.size();
+    int32 Amount=0;
+    const auto Parsed=std::from_chars(Text.data()+Pos,Text.data()+Text.size(),Amount);
+    return Parsed.ec==std::errc{}?Amount:0;
+}
+
 const std::vector<FProduct>& FItemSystem::Products()
 {
     static const auto List=BuildProducts();
+    return List;
+}
+
+// Retained items use bag and locker space, but are not new shop products.
+const std::vector<FProduct>& FItemSystem::Keepsakes()
+{
+    static const auto Row=[] {
+        FItemRow R{};
+        R.KindName=TEXT("藏品");
+        return R;
+    }();
+    static const auto List=[] {
+        const TCHAR* Names[]={TEXT("船厂"),TEXT("江景"),TEXT("茶坊"),TEXT("山顶"),TEXT("索道"),TEXT("桥"),
+            TEXT("清晨的汽笛"),TEXT("坡上的邮局"),TEXT("末班缆车"),TEXT("江边修理铺"),
+            TEXT("鲫鱼"),TEXT("鲤鱼"),TEXT("草鱼"),TEXT("鲶鱼"),TEXT("江团"),
+            TEXT("娃娃 01"),TEXT("娃娃 02"),TEXT("纪念品 01")};
+        std::vector<FProduct> Result;
+        for (int32 I=0;I<18;++I)
+        {
+            const auto& E=*FHomeSystem::Exhibit(I<10?I+1:I+11);
+            Result.push_back({E.Key,&Row,Names[I],E.Row->Name+TEXT("  ·  ")+E.Row->Needs,K::Material,C::None,0});
+        }
+        return Result;
+    }();
     return List;
 }
 
@@ -123,6 +151,7 @@ const FProduct* FItemSystem::Find(const std::string& Key)
     static const auto Index=[] {
         std::map<std::string,const FProduct*> Lookup;
         for (const auto& Item:Products()) Lookup.emplace(Item.Key,&Item);
+        for (const auto& Item:Keepsakes()) Lookup.emplace(Item.Key,&Item);
         return Lookup;
     }();
     const auto It=Index.find(Key);
@@ -133,6 +162,19 @@ bool FItemSystem::Valid(const FSaveGame& Save)
 {
     for (const auto& Pair:Save.Inventory)
     {
+        if (Pair.first.rfind("r3.cab.",0)==0)
+        {
+            bool Found=false;
+            for (int32 R=27;R<=29;++R)
+            {
+                auto Prefix=Locker(R);
+                if (Pair.first.rfind(Prefix,0)!=0) continue;
+                const auto* Product=Find(Pair.first.substr(Prefix.size()));
+                Found=Product && Product->InBag() && Pair.second>0;
+            }
+            if (!Found) return false;
+            continue;
+        }
         if (Pair.first.rfind(LockerKey,0)==0)
         {
             const auto* StoredItem=Find(Pair.first.substr(LockerKey.size()));
@@ -153,30 +195,35 @@ bool FItemSystem::Valid(const FSaveGame& Save)
         if (!Item || Item->Kind!=K::Gear || Pair.second!=1 || !Save.Inventory.count(BagKey+Key) ||
             !Slots.emplace(Bytes(Item->Row->Slot),true).second) return false;
     }
+    for (int32 R=27;R<=29;++R)
+        if (Occupied(Save,Locker(R))>FHomeSystem::LockerSize(Save,R)) return false;
     return Occupied(Save,LockerKey)<=LockerCapacity && Occupied(Save)<=Limit(Save) && Value(Save.Assets,"r3.expanded")<=1 &&
         Value(Save.Assets,"r3.books")<=Find("V06")->Row->Price;
 }
 
 void FItemSystem::ExpireLease() { State.Inventory.erase(BagKey+"V01"); }
 
-int32 FItemSystem::Stored(const std::string& Key) const { return Value(State.Inventory,LockerKey+Key); }
-int32 FItemSystem::LockerUsed() const { return static_cast<int32>(Occupied(State,LockerKey)); }
+int32 FItemSystem::Stored(const std::string& Key,int32 Room) const { return Value(State.Inventory,Locker(Room)+Key); }
+int32 FItemSystem::LockerUsed(int32 Room) const { return static_cast<int32>(Occupied(State,Locker(Room))); }
 
-FItemResult FItemSystem::Transfer(const std::string& Key,bool Deposit)
+FItemResult FItemSystem::Transfer(const std::string& Key,bool Deposit,int32 Room)
 {
+    const auto Size=Room?FHomeSystem::LockerSize(State,Room):LockerCapacity;
+    if (Room && (!Size || !Life.Assets.CanEnter(Room))) return No(TEXT("此住宅的储物柜暂不可用"));
+    const auto Prefix=Locker(Room);
     const auto* Item=Find(Key);
     if (!Item || !Item->InBag()) return No(TEXT("只能存取携带品和材料"));
     if (Deposit)
     {
-        if (!Life.Assets.LeaseActive()) return No(TEXT("长租已到期，仅可取回"));
+        if (!Room && !Life.Assets.LeaseActive()) return No(TEXT("长租已到期，仅可取回"));
         if (!Count(Key)) return No(TEXT("背包中没有此物品"));
-        if (Stored(Key)%StackLimit==0 && LockerUsed()>=LockerCapacity) return No(TEXT("储物柜已满"));
-        ++State.Inventory[LockerKey+Key];
+        if (Stored(Key,Room)%StackLimit==0 && LockerUsed(Room)>=Size) return No(TEXT("储物柜已满"));
+        ++State.Inventory[Prefix+Key];
         Remove(Key);
     }
     else
     {
-        auto It=State.Inventory.find(LockerKey+Key);
+        auto It=State.Inventory.find(Prefix+Key);
         if (It==State.Inventory.end()) return No(TEXT("柜中没有此物品"));
         const auto Result=Take(Key);
         if (!Result.Ok) return Result;

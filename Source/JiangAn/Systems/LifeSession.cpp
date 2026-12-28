@@ -2,15 +2,18 @@
 
 namespace JiangAn
 {
-FLifeSession::FLifeSession(FSaveGame Save) : State(std::move(Save)), Vitals(State, Events), Economy(State, Events), Items(State, *this), Assets(State, *this)
+FLifeSession::FLifeSession(FSaveGame Save) : State(std::move(Save)), Vitals(State, Events), Economy(State, Events), Items(State, *this), Assets(State, *this), Home(State, *this)
 {
     Clock.Restore(State.Meta.Day, State.Meta.Hour);
     Events.Subscribe(EGameEvent::DayChanged, [this](const FEventPayload& Event) {
         Vitals.OnDay(Event.Day);
         Economy.OnDay(Event.Day);
         Assets.OnDay();
+        Home.OnDay();
     });
     Events.Subscribe(EGameEvent::HourChanged, [this](const FEventPayload& Event) {
+        if (Event.Hour==19 && State.Meta.Hour<19 && Assets.Pet().Id==10 && Assets.Pet().Mood)
+            Vitals.Adjust(EStatKind::Mood,2);
         Vitals.OnHour(Event.Hour);
     });
     Events.Subscribe(EGameEvent::TrainingElapsed, [this](const FEventPayload& Event) {

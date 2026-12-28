@@ -107,7 +107,15 @@ bool DecodeRules(const FJson& Object, const FStallRow* First, FGameRules& Rules)
              R.Int("basicMeal"), R.Int("regularMeal"), R.Int("premiumMeal"),
              R.Int("innPrice"), R.Int("monthlyRent"), R.Int("utilities"), R.Int("rentDays"),
              R.Int("contractSkill"), R.Int("contractPay"), R.Int("contractFine"),
-             R.Int("investmentSkill"), R.Int("investmentCost"), R.Int("dividend")};
+             R.Int("investmentSkill"), R.Int("investmentCost"), R.Int("dividend"),
+             R.Int("baseCargo"), R.Int("extraBoxPay"), R.Int("carRepair"),
+             R.Int("deliveryHalfHours"), R.Int("petTrustMid"), R.Int("petTrustHigh"),
+             R.Int("petMoodLow"), R.Int("petMoodMid"), R.Int("petMoodHigh"),
+             R.Int("orangeExtra"), R.Int("petMeal"), R.Int("petPats"),
+             R.Int("petPatTrust"), R.Int("petPlayMood"), R.Int("petNeglectDays"),
+             R.Int("petLostDays"), R.Int("petTrustLoss"), R.Int("petHungerLimit"),
+             R.Int("petHungerLoss"), R.Int("hostMeal"), R.Int("hostFriendship"),
+             R.Int("shelfSlots")};
     for (double Rate : {Rules.WarningRatio, Rules.HungryRecovery, Rules.LowMoodCommission, Rules.SupplyRate,
                         Rules.SickMultiplier, Rules.OverworkMultiplier})
         if (!(Rate > 0 && Rate <= 1)) return false;
@@ -117,13 +125,24 @@ bool DecodeRules(const FJson& Object, const FStallRow* First, FGameRules& Rules)
                         Rules.OpenSkill, Rules.CanopySkill, Rules.CabinetSkill, Rules.DoubleStallSkill,
                         Rules.BasicMeal, Rules.RegularMeal, Rules.PremiumMeal, Rules.InnPrice, Rules.MonthlyRent,
                         Rules.Utilities, Rules.RentDays, Rules.ContractSkill, Rules.ContractPay, Rules.ContractFine,
-                        Rules.InvestmentSkill, Rules.InvestmentCost, Rules.Dividend})
+                        Rules.InvestmentSkill, Rules.InvestmentCost, Rules.Dividend,
+                        Rules.BaseCargo, Rules.ExtraBoxPay, Rules.CarRepair,
+                        Rules.DeliveryHalfHours, Rules.PetTrustMid, Rules.PetTrustHigh,
+                        Rules.PetMoodLow, Rules.PetMoodMid, Rules.PetMoodHigh,
+                        Rules.OrangeExtra, Rules.PetMeal, Rules.PetPats,
+                        Rules.PetPatTrust, Rules.PetPlayMood, Rules.PetNeglectDays,
+                        Rules.PetLostDays, Rules.PetTrustLoss, Rules.PetHungerLimit,
+                        Rules.PetHungerLoss, Rules.HostMeal, Rules.HostFriendship,
+                        Rules.ShelfSlots})
         if (Value <= 0 || Value > 1000000) return false;
     for (int32 Value : {Rules.InitialEnergy, Rules.InitialFocus, Rules.InitialMood, Rules.InitialFood,
                         Rules.LowEnergyThreshold, Rules.LowFocusThreshold, Rules.LowMoodThreshold,
                         Rules.HungerThreshold, Rules.PhysicalThreshold})
         if (Value < 0 || Value > 100) return false;
-    return R.Valid && Rules.WorkHoursBase <= Rules.WorkHoursTrained && Rules.WorkHoursTrained <= Rules.WorkHoursMax &&
+    return R.Valid && Rules.PetTrustMid < Rules.PetTrustHigh && Rules.PetTrustHigh <= 100 &&
+           Rules.PetNeglectDays < Rules.PetLostDays && Rules.PetMeal <= 100 && Rules.ShelfSlots == 6 &&
+           Rules.BaseCargo + 6 <= 8 && Rules.DeliveryHalfHours <= 32 &&
+           Rules.WorkHoursBase <= Rules.WorkHoursTrained && Rules.WorkHoursTrained <= Rules.WorkHoursMax &&
            Rules.InitialCash >= 0 && Rules.InitialCash <= 1000000000 &&
            Rules.DaysPerSeason > 0 && Rules.SkillCap >= 5 && Rules.SecondSkillCap >= Rules.SkillCap &&
            Rules.SkillRate > 0 && Rules.ReputationRate > 0 &&

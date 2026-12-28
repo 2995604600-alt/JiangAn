@@ -40,6 +40,15 @@ void AQuayWalker::ManageHome(EQuayAction Action,int32 Index)
         Show(P::Housing);
         return;
     }
+    if (Action==A::Locker && Inside && (Panel==P::Decor || Panel==P::Locker))
+    {
+        if (!Life->Home.Level(UnitOf(Room))) return;
+        bWithdraw=Index!=0;
+        Category=Cursor=0;
+        Show(P::Locker);
+        RefreshGoods();
+        return;
+    }
     if (Action==A::Locker && !Inside && HomeChoice==0 && (Panel==P::Housing || Panel==P::Locker))
     {
         if (!Assets.LeaseActive() && !Life->Items.LockerUsed()) return;
@@ -111,7 +120,11 @@ void AQuayWalker::ManageHome(EQuayAction Action,int32 Index)
         Result=TEXT("已补交一期月供"); break;
     default: return;
     }
-    if (!Ok) { Inform(TEXT("条件不足，未更改合同或扣款。")); return; }
+    if (!Ok)
+    {
+        Inform(Deal==A::MoveIn && Life->Home.Invited()?TEXT("陈伯明天来访，请来访后再搬家"):TEXT("条件不足，未更改合同或扣款。"));
+        return;
+    }
     const int32 Spent=Before-Life->Snapshot().Economy.Cash;
     if (Spent) Result+=FString::Printf(TEXT("  ·  支付 %d 元"),Spent);
     Inform(Result);

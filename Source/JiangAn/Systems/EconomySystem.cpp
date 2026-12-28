@@ -92,7 +92,12 @@ TOptional<FDailyBill> FEconomySystem::DailyIncome(const FWorkDay& Work) const
     FDailyBill Bill;
     double Mult = 1.0 + R.SkillRate * E.Skill;
     Mult *= 1.0 + R.ReputationRate * P.Reputation[static_cast<int32>(Work.Bank)];
-    if (Work.AtStall) Mult *= Stall->Multiplier;
+    if (Work.AtStall)
+    {
+        Mult *= Stall->Multiplier;
+        const auto Cat=State.Assets.find("r3.pet.id");
+        if (Cat!=State.Assets.end() && Cat->second==9 && State.Assets.count("r3.pet.mood")) Mult*=1.02;
+    }
     Mult *= 1.0 + Work.EfficiencyPercent / 100.0;
     if (V.Energy < R.LowEnergyThreshold || V.Focus.Get(R.InitialFocus) < R.LowFocusThreshold ||
         V.Mood < R.LowMoodThreshold) Mult *= R.LowEnergyMultiplier;

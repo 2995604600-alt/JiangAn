@@ -11,13 +11,17 @@ class UCameraComponent;
 class UMaterialInterface;
 class UDirectionalLightComponent;
 
-enum class EQuayPanel { Street, Places, Action, Journal, Slots, Confirm, Menu, Bag, Shop, Catalog, Housing, Locker };
+enum class EQuayPanel { Street, Places, Action, Journal, Slots, Confirm, Menu, Bag, Shop, Catalog, Housing, Locker, Decor, Outing, Travel };
 enum class EQuayAction
 {
     None, Close, Places, Journal, Slots, Menu, Go, Talk, Do, Wait, Ask, Save, Load, Confirm, Quit, JournalPage, LeaveRoom, Train,
     Bag, Shop, Catalog, Category, Pick, Page, Transact, Drop, Expand,
     EastJob, Housing, Unit, Lease, Downpayment, Outright, MoveIn, Let, PayDue,
-    HomeConfirm, Visit, Rest, Stairs, Locker, Transfer
+    HomeConfirm, Visit, Rest, Stairs, Locker, Transfer,
+    Decor, SelectPart, DecorPage, ApplyPart, Style, SelectSlot, TakeBack,
+    Outing, Photo, Movie, Invite, Dine,
+    Travel, Inspect, Deal, ConfirmDeal, PetCare, PayCar, Access, Board, HeadTo, BackToStreet,
+    Freight, Cargo, DropOff, UTurn
 };
 struct FQuayButton
 {
@@ -111,6 +115,34 @@ private:
     int32 HomeChoice=0;
     EQuayAction HomePending=EQuayAction::None;
     bool bWithdraw=false;
+    int32 DecorTab=0, PartId=1, DecorPage=0, ShelfSlot=1;
+    UPROPERTY() TObjectPtr<AActor> Contents;
+    FVector2D AisleMin, AisleMax;
+    int32 ClockStamp=-1;
+    void Furnish();
+    void Decorate(EQuayAction Action,int32 Index);
+    TArray<int32> Available() const;
+    UPROPERTY() TObjectPtr<AActor> Vehicle;
+    UPROPERTY() TObjectPtr<AActor> Buddy;
+    UPROPERTY() TObjectPtr<AActor> DisplayModel;
+    UPROPERTY() TObjectPtr<AActor> Showcase;
+    int32 TravelTab=0, TravelPick=0, ShownCar=0, ShownPet=0, PreviewCode=0;
+    bool bConfirmDeal=false, bRoad=false, bDriving=false, bCargo=false;
+    double RoadAt=0, RoadLane=0, RoadGoal=-1, RoadSpeed=0;
+    int32 RoadSign=1;
+    int32 WaitAt=0, WaitLane=0;
+    UPROPERTY() TObjectPtr<USceneComponent> MarketRoof;
+    void Travel(EQuayAction Action,int32 Index);
+    void UpdateTravel();
+    void RoadTick(float Dt,double Forward,double Side);
+    void PlaceOnRoad();
+    bool AtVehicle() const;
+    void TransferToStreet();
+    void BuildRoad();
+    AActor* BuildModel(bool Car,int32 Id);
+    void UpdateShowcase();
+    bool OnRamp() const;
+    bool Raining() const;
 
 };
 
@@ -128,4 +160,6 @@ private:
     int32 UITestStep=0, UIFrames=0;
     void TestUI(AQuayWalker* P);
     void TestHomes(AQuayWalker* P);
+    void TestDecor(AQuayWalker* P);
+    void TestTravel(AQuayWalker* P);
 };

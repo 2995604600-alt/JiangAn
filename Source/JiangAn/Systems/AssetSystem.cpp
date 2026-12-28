@@ -91,6 +91,7 @@ bool FAssetSystem::Buy(int32 Room,bool Full)
 bool FAssetSystem::MoveIn(int32 Room)
 {
     if (!CanEnter(Room) || Current()==Room) return false;
+    if (Life.Home.Invited()) return false;
     if (Room) State.Assets[Residence]=Room;
     else State.Assets.erase(Residence);
     return true;
@@ -98,7 +99,7 @@ bool FAssetSystem::MoveIn(int32 Room)
 
 bool FAssetSystem::MoveOut()
 {
-    if (Current()<=0) return false;
+    if (Current()<=0 || Life.Home.Invited()) return false;
     State.Assets.erase(Residence);
     return true;
 }
@@ -115,6 +116,7 @@ bool FAssetSystem::Rest(int32 Room)
     State.Assets[RestDay]=State.Meta.Day;
     Life.Vitals.Adjust(EStatKind::Stamina,20);
     Life.Vitals.Adjust(EStatKind::Hunger,10);
+    Life.Vitals.Adjust(EStatKind::Mood,Life.Home.Bonus(Room,11));
     return true;
 }
 
@@ -163,10 +165,12 @@ void FAssetSystem::OnDay()
             Bill.Payments+=C.Row->Monthly;
         }
     }
+    TravelDay();
 }
 
 bool FAssetSystem::Valid(const FSaveGame& Save)
 {
+    if (!ValidTravel(Save)) return false;
     const int32 Home=ReadAsset(Save,Residence);
     if ((Home && !House(Home)) || ReadAsset(Save,RestDay)>Save.Meta.Day) return false;
     bool HasProperty=false;

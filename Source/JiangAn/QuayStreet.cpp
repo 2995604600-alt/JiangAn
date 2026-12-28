@@ -72,6 +72,9 @@ void AQuayWalker::Street()
         for (double H : {48.,96.}) Part(0,Timber,{-354,J*170.,H},{9,175,7});
     }
     // Pop-up counters stand beyond the walkway, leaving both ends clear.
+    MarketRoof=NewObject<USceneComponent>(Anchor);
+    MarketRoof->SetupAttachment(Ground);
+    MarketRoof->RegisterComponent();
     const double MarketY=-1240;
     for (int J=-1; J<=1; ++J)
     {
@@ -83,8 +86,8 @@ void AQuayWalker::Street()
         for (int N=-3;N<=3;++N)
         {
             const double At=Y+N*21.;
-            Part(0,N%2?Paper:Color,{-340,At,230},{134,21,7},FRotator(-9,0,0));
-            Part(0,N%2?Paper:Color,{-274,At,210},{5,21,21});
+            Part(0,N%2?Paper:Color,{-340,At,230},{134,21,7},FRotator(-9,0,0),MarketRoof);
+            Part(0,N%2?Paper:Color,{-274,At,210},{5,21,21},FRotator::ZeroRotator,MarketRoof);
             Part(0,Color,{-307,At,61},{5,20,39});
             Part(J==0?0:1,N%2?0xed9c45:0x87ba70,{-331,At,103},{24,18,24});
         }
@@ -100,11 +103,7 @@ void AQuayWalker::Street()
         for (int K=0;K<6;++K)
             Part(0,0x93c6b8,{-Rand.FRandRange(520,3650),I*295.+Rand.FRandRange(-130,130),-92},{8,Rand.FRandRange(45,230),2});
     }
-    for (int Side : {-1,1})
-    {
-        Part(0,0x69797d,{-1000,Side*2400.,72},{4200,420,90});
-        for (int K=0;K<6;++K) Part(0,0x576970,{700.-K*650.,Side*2400.,-55},{110,260,220});
-    }
+    BuildRoad();
     Part(1,Timber,{-715,-580,-60},{224,670,96});
     Part(0,Paper,{-715,-560,-7},{148,320,38});
     Part(0,Jade,{-715,-560,46},{170,282,28});

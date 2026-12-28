@@ -28,6 +28,11 @@ struct FGameRules
     int32 InnPrice, MonthlyRent, Utilities, RentDays;
     int32 ContractSkill, ContractPay, ContractFine;
     int32 InvestmentSkill, InvestmentCost, Dividend;
+    int32 BaseCargo, ExtraBoxPay, CarRepair, DeliveryHalfHours, PetTrustMid,
+          PetTrustHigh, PetMoodLow, PetMoodMid, PetMoodHigh, OrangeExtra,
+          PetMeal, PetPats, PetPatTrust, PetPlayMood, PetNeglectDays,
+          PetLostDays, PetTrustLoss, PetHungerLimit, PetHungerLoss, HostMeal,
+          HostFriendship, ShelfSlots;
 };
 
 // JSON 字段原样保留。效果和条件为策划文本，核心层不解析玩法。

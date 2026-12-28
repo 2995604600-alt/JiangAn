@@ -4,6 +4,7 @@
 #include "VitalsSystem.h"
 #include "ItemSystem.h"
 #include "AssetSystem.h"
+#include "HomeSystem.h"
 
 namespace JiangAn
 {
@@ -30,5 +31,6 @@ public:
     FEconomySystem Economy;
     FItemSystem Items;
     FAssetSystem Assets;
+    FHomeSystem Home;
 };
 }

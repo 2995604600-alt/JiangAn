@@ -34,6 +34,8 @@ public:
     FItemSystem(FSaveGame& Save, FLifeSession& Session) : State(Save), Life(Session) {}
     static const std::vector<FProduct>& Products();
     static const FProduct* Find(const std::string& Key);
+    static const std::vector<FProduct>& Keepsakes();
+    static int32 Modifier(const FString& Effect,const FString& Prefix);
     static bool Valid(const FSaveGame& Save);
     static constexpr int32 StackLimit=9, BaseSize=8, MaxSize=12, UpgradePrice=80;
 
@@ -57,12 +59,13 @@ public:
     int32 CarryCost(int32 Base) const;
     int32 CarryBonus() const;
     static constexpr int32 LockerCapacity=30;
-    int32 Stored(const std::string& Key) const;
-    int32 LockerUsed() const;
-    FItemResult Transfer(const std::string& Key,bool Deposit);
+    int32 Stored(const std::string& Key,int32 Room=0) const;
+    int32 LockerUsed(int32 Room=0) const;
+    FItemResult Transfer(const std::string& Key,bool Deposit,int32 Room=0);
     void ExpireLease();
 
 private:
+    friend class FHomeSystem;
     FSaveGame& State;
     FLifeSession& Life;
     FItemResult CanTake(const FProduct& Item) const;
