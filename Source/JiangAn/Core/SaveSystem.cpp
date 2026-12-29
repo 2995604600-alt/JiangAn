@@ -295,6 +295,8 @@ bool Validate(const FSaveGame& S)
         !InRange(B.Recommended, 0, 63) || (B.BookHelp >> ((B.BookStep + 1) / 3)) ||
         (B.BookStep < 9 && (B.BookDay || B.GroupDay)) || (!B.BookDay && B.Recommended) ||
         (!E.Stall && (E.PartsPaid || B.GroupDay))) return false;
+    const auto Cross=S.Assets.find("r4.cross");
+    if (Cross!=S.Assets.end() && Cross->second>FDataTable::Get().Contacts().Story.Crossings) return false;
     return ValidProgress(S) && ValidReceipts(S) && ValidFreight(S) && ValidEntries(S.Assets) && ValidEntries(S.Inventory);
 }
 

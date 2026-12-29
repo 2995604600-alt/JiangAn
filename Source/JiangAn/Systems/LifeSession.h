@@ -5,6 +5,9 @@
 #include "ItemSystem.h"
 #include "AssetSystem.h"
 #include "HomeSystem.h"
+#include "ActivitySystem.h"
+#include "RelationSystem.h"
+#include "StorySystem.h"
 
 namespace JiangAn
 {
@@ -32,5 +35,8 @@ public:
     FItemSystem Items;
     FAssetSystem Assets;
     FHomeSystem Home;
+    FActivitySystem Activities;
+    FRelationSystem Relations;
+    FStorySystem Story;
 };
 }

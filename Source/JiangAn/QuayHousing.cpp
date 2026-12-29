@@ -4,18 +4,21 @@
 
 using namespace Quay;
 
-void AQuayWalker::EastJob(bool Joint)
+void AQuayWalker::Delivery(bool Joint,bool North)
 {
     using namespace JiangAn;
     if (Nearby()!=Dock || Panel!=EQuayPanel::Action) return;
     const auto& S=Life->Snapshot();
-    const auto Order=EastOrder(Joint);
+    auto Order=EastOrder(Joint);
+    if (North) Order.Bank=EBank::North;
     const auto Before=S.Economy.Cash;
     if ((23-S.Meta.Hour)*2-S.Progress.HalfHour<2*Order.Hours || !Life->Economy.Settle(Order))
     {
         Inform(TEXT("已结工、状态不足或剩余时间不够，未接单。"));
         return;
     }
+    if (!North) Life->Story.EastWork();
+    Life->Story.Work(TEXT("dock"));
     const int32 Jobs=Joint?2:1;
     Life->Vitals.Adjust(EStatKind::Stamina,-Jobs*Life->Items.CarryCost(16));
     Life->Vitals.Adjust(EStatKind::Focus,-8*Jobs);
@@ -23,7 +26,7 @@ void AQuayWalker::EastJob(bool Joint)
     Life->Vitals.Adjust(EStatKind::Hunger,-12*Jobs);
     Life->AdvanceHalfHours(2*Order.Hours);
     Show(EQuayPanel::Street);
-    Inform(FString::Printf(TEXT("对岸交货  ·  到手 %d 元    对岸声望 %d"),S.Economy.Cash-Before,S.Progress.Reputation[1]));
+    Inform(FString::Printf(TEXT("%s交货  ·  到手 %d 元    声望 %d"),North?TEXT("北岸"):TEXT("对岸"),S.Economy.Cash-Before,S.Progress.Reputation[North?0:1]));
 }
 
 void AQuayWalker::ManageHome(EQuayAction Action,int32 Index)

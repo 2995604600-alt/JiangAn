@@ -51,6 +51,11 @@ struct TMap
     int32 Num() const { return static_cast<int32>(Data.size()); }
     bool Contains(const K& Key) const { return Data.count(Key) != 0; }
     void Add(const K& Key, V Value) { Data.emplace(Key, std::move(Value)); }
+    V* Find(const K& Key)
+    {
+        auto It=Data.find(Key);
+        return It==Data.end()?nullptr:&It->second;
+    }
     const V* Find(const K& Key) const
     {
         const auto It = Data.find(Key);

@@ -50,12 +50,13 @@ public:
     int32 VisitToday() const;
     int32 Rating(int32 Room) const;
     FItemResult Invite();
-    FItemResult Dine();
+    FItemResult Dine(FName Guest=FName(TEXT("chen")));
     FItemResult Photograph(int32 Theme);
     int32 Showing(int32 Hour,int32 Hall) const;
     FItemResult Watch(int32 Hour,int32 Hall);
 private:
     friend class FLifeSession;
+    friend class FRelationSystem;
     void OnDay();
     int32 AddFriendship(int32 Delta);
     FSaveGame& State;

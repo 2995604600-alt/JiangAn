@@ -182,11 +182,19 @@
         "recipes": ["int"],
         "plots": ["int"],
         "fish": ["int"],
+        "fishery": ["dict"],
         "herbs": ["int"],
-        "tools": ["int"]
+        "tools": ["int"],
+        "halfHours": ["int"],
+        "stamina": ["int"],
+        "permit": ["str"],
+        "skill": ["int"],
+        "wiltDays": ["int"],
+        "brewHalfHours": ["int"],
+        "actions": ["list"]
       },
-      "required": ["id", "name", "unlock"],
-      "range": {}
+      "required": ["id", "name", "unlock", "halfHours", "stamina", "actions"],
+      "range": {"halfHours": [1,32], "stamina": [0,100], "skill": [1,10], "wiltDays": [1,90], "brewHalfHours": [1,32]}
     },
     "interiors": {
       "name": "室内",

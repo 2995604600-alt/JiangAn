@@ -324,9 +324,7 @@ void AQuayWalker::RoadTick(float Dt,double Forward,double Side)
         if (C.Row && FMath::Abs(RoadAt-C.Distance)<207 && FMath::Abs(RoadLane-C.Lane)<108)
             RoadLane=C.Lane+(C.Lane>0?-115:115);
         Phase+=FMath::Abs(Delta)*.035;
-        const float Swing=FMath::Abs(Delta)<.001?0.f:25.f*FMath::Sin(Phase);
-        LeftLeg->SetRelativeRotation(FRotator(Swing,0,0));
-        RightLeg->SetRelativeRotation(FRotator(-Swing,0,0));
+        Traveler.Stride(Phase,FMath::Abs(Delta)<.001?0.f:25.f);
     }
     PlaceOnRoad();
 }

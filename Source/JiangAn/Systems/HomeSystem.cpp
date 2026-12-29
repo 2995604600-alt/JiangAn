@@ -113,6 +113,7 @@ FItemResult FHomeSystem::Upgrade(int32 R,int32 Target)
     const int32 Cost=Next.CumCost-Tier(Current).CumCost;
     if (!Life.Economy.Spend(Cost)) return Deny(TEXT("现金不足，装修保持原样"));
     State.Assets[HouseKey(R)+"level"]=Target;
+    Life.Story.Notify();
     if (Target==3) Life.Vitals.AddCap(EStatKind::Mood,EGrowth::Custom);
     return Done(Next.Level+FString::Printf(TEXT("完工  ·  支付 %d 元"),Cost));
 }
@@ -252,6 +253,7 @@ int32 FHomeSystem::AddFriendship(int32 Delta)
     const auto Before=Friendship();
     const int32 Now=std::min(5,Before+Delta);
     State.Assets[FriendKey]=Now;
+    if (!Before && Life.Story.AlbumCount()==FDataTable::Get().Contacts().Story.AlbumSize) Life.Story.Notify();
     if (Before<5 && Now==5) Life.Vitals.AddCap(EStatKind::Mood,EGrowth::Friendship);
     Life.Events.Publish(EGameEvent::RelationshipChanged,{FName(TEXT("N02_ChenBo")),Now,State.Meta.Day,State.Meta.Hour});
     return Now-Before;
@@ -267,17 +269,22 @@ FItemResult FHomeSystem::Invite()
     return Done(TEXT("陈伯明天到访，来访前请保留当前住处"));
 }
 
-FItemResult FHomeSystem::Dine()
+FItemResult FHomeSystem::Dine(FName Guest)
 {
     // N04 hosted meal, separate from the street's 0..100 affinity.
     if (State.Meta.Hour<10 || State.Meta.Hour>=22 || Read(State,"r3.dinner")==State.Meta.Day)
         return Deny(TEXT("宴请每天一次，10 点至 22 点"));
-    if (Friendship()>=5) return Deny(TEXT("交情已满"));
+    const auto* Person=Life.Relations.Get(Guest);
+    if (!Person) return Deny(TEXT("没有这位街坊"));
+    const auto Before=Life.Relations.Friendship(Guest);
+    if (Before>=5) return Deny(TEXT("交情已满"));
     const auto& Rules=FDataTable::Get().Rules();
     if (!Life.Economy.Spend(Rules.HostMeal)) return Deny(FString::Printf(TEXT("宴请需要 %d 元"),Rules.HostMeal));
     State.Assets["r3.dinner"]=State.Meta.Day;
     Life.AdvanceHalfHours(1);
-    return Done(FString::Printf(TEXT("与陈伯用餐  ·  交情 +%d"),AddFriendship(Rules.HostFriendship)));
+    Life.Relations.Befriend(Guest,Rules.HostFriendship);
+    Life.Relations.Change(Guest,1,2);
+    return Done(FString::Printf(TEXT("与%s用餐  ·  交情 +%d"),*Person->Person->Name,Life.Relations.Friendship(Guest)-Before));
 }
 
 void FHomeSystem::OnDay()
@@ -307,7 +314,8 @@ FItemResult FHomeSystem::Photograph(int32 Theme)
     if (State.Meta.Hour>=23) return Deny(TEXT("今日拍摄已结束"));
     const auto Taken=Life.Items.Take(Exhibit(Theme)->Key);
     if (!Taken.Ok) return Taken;
-    State.Assets["r3.album."+std::to_string(Theme)]=1;
+    if (State.Assets.emplace("r3.album."+std::to_string(Theme),1).second &&
+        Life.Story.AlbumCount()==FDataTable::Get().Contacts().Story.AlbumSize) Life.Story.Notify();
     return Done(Taken.Message+TEXT("照片"));
 }
 

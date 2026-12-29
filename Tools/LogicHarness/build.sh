@@ -7,6 +7,9 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/jiang-an.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 includes=("$PWD/shim" "$root/Legacy/Prototype/Source/JiangAn" "$root/Source/JiangAn")
 sources=("${includes[1]}/Life.cpp" "${includes[2]}"/Core/*.cpp "${includes[2]}"/Systems/*.cpp "$PWD"/test_*.cpp)
+if [[ ${1:-} == --r4-routes ]]; then
+    sources=("${includes[2]}"/Core/*.cpp "${includes[2]}"/Systems/*.cpp "$root/Tools/QA/r4_routes.cpp")
+fi
 if [[ -n ${RAPIDJSON_INCLUDE:-} ]]; then
     includes+=("$RAPIDJSON_INCLUDE")
 elif [[ -n ${UE_ROOT:-} || -d /d/ue/UE_5.9 ]]; then

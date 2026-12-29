@@ -9,7 +9,103 @@
       "unlock": "长租后（有厨房）",
       "loop": "买食材→做菜→吃",
       "save": "450 元/90 天",
-      "recipes": 8
+      "recipes": 8,
+      "halfHours": 1,
+      "stamina": 2,
+      "actions": [
+        {
+          "name": "阳春面",
+          "inputs": [
+            "M01",
+            "M04"
+          ],
+          "output": "dish.1",
+          "food": 35,
+          "focus": 0,
+          "mood": 0
+        },
+        {
+          "name": "清炒时蔬",
+          "inputs": [
+            "M04",
+            "M04"
+          ],
+          "output": "dish.2",
+          "food": 25,
+          "focus": 0,
+          "mood": 0
+        },
+        {
+          "name": "番茄炒蛋",
+          "inputs": [
+            "M02",
+            "M04"
+          ],
+          "output": "dish.3",
+          "food": 40,
+          "focus": 0,
+          "mood": 0
+        },
+        {
+          "name": "麻婆豆腐",
+          "inputs": [
+            "M05",
+            "M06",
+            "M07"
+          ],
+          "output": "dish.4",
+          "food": 38,
+          "focus": 0,
+          "mood": 0
+        },
+        {
+          "name": "酸辣汤",
+          "inputs": [
+            "M05",
+            "M09",
+            "M06"
+          ],
+          "output": "dish.5",
+          "food": 30,
+          "focus": 5,
+          "mood": 0
+        },
+        {
+          "name": "回锅肉",
+          "inputs": [
+            "M03",
+            "M06"
+          ],
+          "output": "dish.6",
+          "food": 50,
+          "focus": 0,
+          "mood": 2
+        },
+        {
+          "name": "长寿面",
+          "inputs": [
+            "M01",
+            "M02",
+            "M04"
+          ],
+          "output": "dish.7",
+          "food": 55,
+          "focus": 0,
+          "mood": 8
+        },
+        {
+          "name": "红烧肉",
+          "inputs": [
+            "M03",
+            "M08",
+            "M10"
+          ],
+          "output": "dish.8",
+          "food": 60,
+          "focus": 0,
+          "mood": 5
+        }
+      ]
     },
     {
       "id": "G-FARM",
@@ -17,7 +113,47 @@
       "unlock": "半山小院或云栖阁楼",
       "loop": "买种子→浇水 7 天→收",
       "save": "360 元/90 天",
-      "plots": 3
+      "plots": 3,
+      "halfHours": 1,
+      "stamina": 1,
+      "actions": [
+        {
+          "name": "青菜",
+          "fee": 2,
+          "days": 5,
+          "quantity": 3,
+          "output": "M04"
+        },
+        {
+          "name": "辣椒",
+          "fee": 2,
+          "days": 6,
+          "quantity": 4,
+          "output": "M06"
+        },
+        {
+          "name": "番茄",
+          "fee": 3,
+          "days": 7,
+          "quantity": 3,
+          "output": "crop.3"
+        },
+        {
+          "name": "豆角",
+          "fee": 3,
+          "days": 7,
+          "quantity": 5,
+          "output": "crop.4"
+        },
+        {
+          "name": "南瓜",
+          "fee": 4,
+          "days": 9,
+          "quantity": 2,
+          "output": "crop.5"
+        }
+      ],
+      "wiltDays": 3
     },
     {
       "id": "G-FISH",
@@ -25,7 +161,48 @@
       "unlock": "钓鱼证 30",
       "loop": "买饵→钓→鱼",
       "save": "540 元/90 天",
-      "fish": 4
+      "fish": 4,
+      "fishery": {"chance": 57, "bookBonus": 10, "rareChance": 10, "respect": 2, "ticket": 2, "deposit": 10, "rental": 3, "pack": 1, "uses": 3, "buyback": [4, 9, 0, 14, 26]},
+      "halfHours": 2,
+      "stamina": 0,
+      "actions": [
+        {
+          "name": "蚯蚓",
+          "fee": 1,
+          "catchIds": [
+            21,
+            22
+          ],
+          "mood": 5
+        },
+        {
+          "name": "面团",
+          "fee": 2,
+          "catchIds": [
+            21,
+            23
+          ],
+          "mood": 5
+        },
+        {
+          "name": "玉米",
+          "fee": 3,
+          "catchIds": [
+            23,
+            22
+          ],
+          "mood": 5
+        },
+        {
+          "name": "活虾",
+          "fee": 5,
+          "catchIds": [
+            24
+          ],
+          "mood": 5
+        }
+      ],
+      "permit": "V07"
     },
     {
       "id": "G-GATHER",
@@ -33,7 +210,62 @@
       "unlock": "采集证 80",
       "loop": "上山→采药→做药",
       "save": "315 元/90 天",
-      "herbs": 5
+      "herbs": 5,
+      "halfHours": 4,
+      "stamina": 8,
+      "actions": [
+        {
+          "name": "艾草",
+          "output": "M11"
+        },
+        {
+          "name": "薄荷",
+          "output": "M12"
+        },
+        {
+          "name": "陈皮",
+          "output": "M13"
+        },
+        {
+          "name": "枸杞",
+          "output": "M14"
+        },
+        {
+          "name": "当归",
+          "output": "M15"
+        },
+        {
+          "name": "医药包",
+          "inputs": [
+            "M11",
+            "M11"
+          ],
+          "output": "brew.1",
+          "energy": 20,
+          "cure": 1
+        },
+        {
+          "name": "清凉油",
+          "inputs": [
+            "M12",
+            "M12"
+          ],
+          "output": "brew.2",
+          "focus": 10
+        },
+        {
+          "name": "药酒",
+          "inputs": [
+            "M15"
+          ],
+          "output": "brew.3",
+          "purchase": "I14",
+          "energy": 15,
+          "mood": 5
+        }
+      ],
+      "permit": "V08",
+      "brewHalfHours": 1
     },
     {
       "id": "G-FIX",
@@ -41,7 +273,52 @@
       "unlock": "手艺 3",
       "loop": "接委托→用工具→修",
       "save": "480 元/90 天",
-      "tools": 8
+      "tools": 8,
+      "halfHours": 2,
+      "stamina": 6,
+      "actions": [
+        {
+          "name": "修车",
+          "tool": "C23",
+          "base": 40
+        },
+        {
+          "name": "修家电",
+          "tool": "C24",
+          "base": 30
+        },
+        {
+          "name": "修屋顶",
+          "tool": "C25",
+          "base": 35
+        },
+        {
+          "name": "修电路",
+          "tool": "C26",
+          "base": 30
+        },
+        {
+          "name": "搬家",
+          "tool": "C27",
+          "base": 25
+        },
+        {
+          "name": "夜间修",
+          "tool": "C28",
+          "base": 30
+        },
+        {
+          "name": "挑运",
+          "tool": "C29",
+          "base": 25
+        },
+        {
+          "name": "修补",
+          "tool": "C30",
+          "base": 20
+        }
+      ],
+      "skill": 3
     }
   ]
 }

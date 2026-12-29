@@ -1,15 +1,25 @@
 #include "LifeSession.h"
+#include "../Core/DataTable.h"
 
 namespace JiangAn
 {
-FLifeSession::FLifeSession(FSaveGame Save) : State(std::move(Save)), Vitals(State, Events), Economy(State, Events), Items(State, *this), Assets(State, *this), Home(State, *this)
+FLifeSession::FLifeSession(FSaveGame Save) : State(std::move(Save)), Vitals(State, Events), Economy(State, Events), Items(State, *this), Assets(State, *this), Home(State, *this), Activities(State, *this), Relations(State, *this), Story(State, *this)
 {
     Clock.Restore(State.Meta.Day, State.Meta.Hour);
+    Events.Subscribe(EGameEvent::ItemPurchased,[this](const FEventPayload& Event) { Story.Meal(Event.Id); Story.Discover(Event.Id); });
     Events.Subscribe(EGameEvent::DayChanged, [this](const FEventPayload& Event) {
         Vitals.OnDay(Event.Day);
         Economy.OnDay(Event.Day);
         Assets.OnDay();
         Home.OnDay();
+        Activities.OnDay();
+        // Yesterday's weather has already watered the gardens. Keep tomorrow stable across reloads.
+        const auto& Rules=FDataTable::Get().Rules();
+        const uint32 Draw=(uint32(Event.Day)*2654435761u+uint32(State.Meta.Playthrough)*43082u);
+        if (int32((Draw>>8)%100)<Rules.RainPercent[int32(Clock.Season())]) State.Assets["quay.rain"]=1;
+        else State.Assets.erase("quay.rain");
+        Relations.OnDay();
+        Story.OnDay();
     });
     Events.Subscribe(EGameEvent::HourChanged, [this](const FEventPayload& Event) {
         if (Event.Hour==19 && State.Meta.Hour<19 && Assets.Pet().Id==10 && Assets.Pet().Mood)

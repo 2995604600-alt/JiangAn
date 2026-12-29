@@ -30,6 +30,9 @@ def build(log):
     require(sorted(map(int, r2)) == list(range(1, 23)), "36 的 R2 编号不完整")
     r3 = re.findall(r"^\| R3-(\d+) \|", check, re.M)
     require(sorted(map(int, r3)) == list(range(1, 18)), "36 的 R3 编号不完整")
+    for phase, count in (("R4", 12), ("R5", 6)):
+        numbers = re.findall(rf"^\| {phase}-(\d+) \|", check, re.M)
+        require(sorted(map(int, numbers)) == list(range(1, count + 1)), f"36 的 {phase} 编号不完整")
     evidence = {}
     for source in sorted((ROOT / "Tools/LogicHarness").glob("test_*.cpp")):
         for line, code in enumerate(source.read_text(encoding="utf-8").splitlines(), 1):
@@ -51,16 +54,19 @@ def build(log):
     require({case for case in ids if PHASE[case.split("-")[1]] == "R2"} <= actual, "缺少 R2 回归")
     cases_r3 = {case for case in ids if PHASE[case.split("-")[1]] == "R3"}
     require(len(cases_r3) == 23 and cases_r3 <= core, "缺少 R3 商品、资产或家居的实测编号")
+    cases_r4 = {case for case in ids if PHASE[case.split("-")[1]] == "R4"}
+    require(len(cases_r4) == 17 and cases_r4 <= core, "缺少 R4 玩法、关系或剧情的实测编号")
     lines = [
         "# 用例覆盖矩阵",
         "",
-        "按 37 的编号去重统计。批次沿用设计文档。原型通过只证明旧版行为，新核心层能提前验证部分后续批次的数据条件。",
+        "按 37 的编号去重统计。通过只表示该编号的现有断言成立。预置条件下的分支测试不能证明玩家能从新档走到该分支。",
         "",
-        f"共 {len(ids)} 条。新代码通过 {len(core)} 条，仅旧原型通过 {len(legacy)} 条，"
-        f"未完整覆盖 {len(ids - actual)} 条。未执行项不计入通过。",
+        f"共 {len(ids)} 条。新代码断言通过 {len(core)} 条，仅旧原型通过 {len(legacy)} 条，"
+        f"未执行 {len(ids - actual)} 条。",
         "",
         "原型用例按 37 第一至五节单列。正式经济交易见 [R2 验收](R2-验收.md)。"
-        "商品、资产与家居的同档联调见 [R3 验收](R3-验收.md)。T-ACT-002、004 及 T-REL-004 需先核定数据来源。",
+        "商品、资产与家居的同档联调见 [R3 验收](R3-验收.md)。"
+        "章节、交情与结局的补测及 UE 实景结果见 [R4 与 R5 统一验收](R4-验收.md)。",
         "",
         "| 编号 | 批次 | 核对目标 | 原型 | 新代码 | 断言位置 |",
         "|---|---|---|---|---|---|",

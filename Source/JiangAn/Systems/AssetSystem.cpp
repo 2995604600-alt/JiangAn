@@ -84,6 +84,7 @@ bool FAssetSystem::Buy(int32 Room,bool Full)
     State.Assets[Key+"day"]=State.Meta.Day;
     if (Full) State.Assets[Key+"full"]=1;
     if (!Life.Items.Count("V03")) Life.Items.Take("V03");
+    Life.Story.Notify();
     Life.Events.Publish(EGameEvent::HousePurchased,{C.Row->Id,Cost,State.Meta.Day,State.Meta.Hour});
     return true;
 }

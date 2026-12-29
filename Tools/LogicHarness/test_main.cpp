@@ -6,6 +6,9 @@
 bool TestItems();
 bool TestAssets();
 bool TestHome();
+bool TestActivities();
+bool TestRelations();
+bool TestStory();
 bool TestTravel();
 bool TestR3Route(const char* Reference);
 bool TestCore(const char* DataDir);
@@ -21,7 +24,7 @@ int main(int argc, char** argv)
     bool RecoveryOK = FLife::RecoveryTest();
     printf("RecoveryTest():%s\n", RecoveryOK ? "PASS" : "FAIL");
     bool CoreOK = argc == 3 && TestCore(argv[1]);
-    const bool Passed = SaveOK && RecoveryOK && CoreOK && TestLegacyCases() && TestR2(argv[2]) && TestItems() && TestAssets() && TestHome() && TestTravel() && TestR3Route(argv[2]);
+    const bool Passed = SaveOK && RecoveryOK && CoreOK && TestLegacyCases() && TestR2(argv[2]) && TestItems() && TestAssets() && TestHome() && TestTravel() && TestR3Route(argv[2]) && TestActivities() && TestRelations() && TestStory();
     if (Passed)
     {
         for (const auto& Id : PassedCases) printf("PASS %s\n", Id.c_str());

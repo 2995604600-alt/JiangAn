@@ -35,6 +35,7 @@ public:
     static const std::vector<FProduct>& Products();
     static const FProduct* Find(const std::string& Key);
     static const std::vector<FProduct>& Keepsakes();
+    static const std::vector<FProduct>& Crafted();
     static int32 Modifier(const FString& Effect,const FString& Prefix);
     static bool Valid(const FSaveGame& Save);
     static constexpr int32 StackLimit=9, BaseSize=8, MaxSize=12, UpgradePrice=80;

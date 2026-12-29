@@ -24,6 +24,7 @@ int32 Value(const std::map<std::string,int32>& Entries,const std::string& Key)
 C CounterFor(const FItemRow& Row,const std::string& Id)
 {
     if (Row.Kind==TEXT("material")) return C::Supplies;
+    if (Id=="I25") return C::Market;
     if (Id=="V07") return C::River;
     if (Id=="V10" || Id=="V08") return C::Market;
     if (Row.Shop==TEXT("B01")) return C::Noodles;
@@ -47,7 +48,7 @@ std::vector<FProduct> BuildProducts()
         const auto Kind=R->Kind==TEXT("instant")?K::Instant:R->Kind==TEXT("carried")?K::Carry:
             R->Kind==TEXT("equipped")?K::Gear:R->Kind==TEXT("voucher")?K::Permit:K::Material;
         const auto Counter=CounterFor(*R,Key);
-        const int32 Time=Kind!=K::Instant?0:Key=="I16"?2:1;
+        const int32 Time=Kind!=K::Instant?0:(Key=="I16" || Key=="I25")?2:1;
         auto Add=[&](const FString& Name,const FString& Detail,int32 Variant=0)
         {
             Result.push_back({Variant?Key+"."+std::to_string(Variant):Key,R,Name,Detail,Kind,Counter,Time});
@@ -146,12 +147,34 @@ const std::vector<FProduct>& FItemSystem::Keepsakes()
     return List;
 }
 
+const std::vector<FProduct>& FItemSystem::Crafted()
+{
+    static const auto Food=[] { FItemRow R{}; R.KindName=TEXT("成品"); return R; }();
+    static const auto Crop=[] { FItemRow R{}; R.KindName=TEXT("收获"); return R; }();
+    static const auto List=[] {
+        std::vector<FProduct> Result;
+        for (auto Type:{EActivity::Cook,EActivity::Farm,EActivity::Gather})
+        {
+            for (const auto& A:FActivitySystem::Line(Type).Actions)
+            {
+                if (FDataTable::Get().FindItem(FName(*A.Output))) continue;
+                const bool Raw=Type==EActivity::Farm;
+                Result.push_back({TCHAR_TO_UTF8(*A.Output),Raw?&Crop:&Food,A.Name,
+                    Raw?FString(TEXT("自家收获的食材")):FActivitySystem::Effects(A),Raw?K::Material:K::Carry,C::None,0});
+            }
+        }
+        return Result;
+    }();
+    return List;
+}
+
 const FProduct* FItemSystem::Find(const std::string& Key)
 {
     static const auto Index=[] {
         std::map<std::string,const FProduct*> Lookup;
         for (const auto& Item:Products()) Lookup.emplace(Item.Key,&Item);
         for (const auto& Item:Keepsakes()) Lookup.emplace(Item.Key,&Item);
+        for (const auto& Item:Crafted()) Lookup.emplace(Item.Key,&Item);
         return Lookup;
     }();
     const auto It=Index.find(Key);
@@ -366,6 +389,7 @@ FItemResult FItemSystem::Use(const std::string& Key,bool Outdoors,bool AtChen)
 {
     const auto* Item=Find(Key);
     if (!Item || Count(Key)==0) return No(TEXT("没有这件物品"));
+    if (Key.rfind("dish.",0)==0 || Key.rfind("brew.",0)==0) return Life.Activities.Consume(Key);
     if (Item->Kind==K::Material) return No(TEXT("这是材料"));
     if (Item->Kind==K::Gear) return Toggle(*Item);
     if (Item->Kind==K::Permit) return No(TEXT("在对应地点自动核验凭证"));

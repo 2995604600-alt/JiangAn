@@ -8,7 +8,7 @@ namespace JiangAn
 struct FGameRules
 {
     int32 InitialCash, InitialEnergy, InitialFocus, InitialMood, InitialFood;
-    int32 DaysPerSeason, SkillCap, SecondSkillCap;
+    int32 DaysPerSeason, RainPercent[4], SkillCap, SecondSkillCap;
     double SkillRate, ReputationRate;
     int32 LowEnergyThreshold;
     double LowEnergyMultiplier;
@@ -128,11 +128,101 @@ struct FCapRow
     TOptional<bool> Grows;
 };
 
+struct FContactEvent
+{
+    FString Scene, Summary, Result;
+    int32 Minimum, Respect, Close, Debt, Skill, Tools, Cash, Energy, Food, Focus, Mood, Rep, Friend, Cure;
+    FString RequiredFlag;
+};
+
+struct FContactLine
+{
+    FString When, Text;
+};
+
+struct FContact
+{
+    FName Id;
+    FString Name, Site, Likes;
+    int32 Stop, Axis, Respect, Close, Debt;
+    TArray<FContactEvent> Events;
+    TArray<FContactLine> Lines;
+    FString WorkType;
+};
+
+struct FHeartEvent
+{
+    FString Trigger, Scene;
+    int32 Gain;
+};
+struct FRomance
+{
+    int32 Playthrough;
+    TArray<FHeartEvent> Events;
+};
+
+struct FStoryRules
+{
+    int32 MarketRep, SellerClose, HiddenDay, HiddenGain, ToolCap;
+    int32 GatherGoal, ParkMood, AxisWeight, AlbumSize, EarlyEnd;
+    int32 EveningStart, EveningEnd, NightStart, CoastStart, FriendGain;
+    int32 LookTime, LookMood, LookRain;
+    int32 Affiliate, AffiliateFriend, KeepPercent, Postage, ShopSkill;
+    int32 ShopFriend, HomeFriend, HillFriend, Crossings, Community;
+    int32 ChapterCash, ChapterRep, SecondCash, SkillKeep, TrainingKeep;
+    int32 RepLoss, RemindDay, RemindInterval, CableFare, CableClose;
+    int32 CableTime, BusFare, MarketSkill, MarketOpen, MarketClose;
+    int32 Batch, Units, Price, WarmHour, HotHour;
+    int32 WarmLoss, HotLoss, RainLoss, NetOpen, BathOpen;
+    int32 CafeOpen, Loan, FriendCap, AxisCap, WorkRespect;
+    int32 ChatFocus, ChatMood, GoodMood, ChatGain, HelpEnergy;
+    int32 HelpTime, HelpDebt, HelpMood, HeartStart, Lover;
+    int32 Engage, DateTime, DateEnergy, DateFocus, DateMood;
+    int32 DateGain, WeeklyDates, QuestBase, QuestStep, QuestMood;
+    int32 SortCost, SortFood, SortWage, SortHours, SortClose;
+    int32 FixCost, FixFood, FixWage, FixHours, FixClose;
+    int32 FixMood, MinMood;
+};
+
+struct FHiddenScene
+{
+    int32 Stop, Axis;
+    FString Text;
+};
+
+struct FRelationRules
+{
+    FStoryRules Story;
+    TArray<FName> Goods;
+    TArray<FHiddenScene> Hidden;
+    int32 DailyLimit, DecayDays, Decay, Trust, Finale, HeartGap;
+    TArray<FContact> People;
+    TMap<FName, FRomance> Romance;
+};
+
+struct FActivityOption
+{
+    FString Name, Output, Tool, Purchase;
+    int32 Energy, Food, Focus, Mood, Fee, Days, Quantity, Cure, Base;
+    TArray<FString> Inputs;
+    TArray<int32> CatchIds;
+};
+
+struct FFisheryRules
+{
+    int32 Chance, BookBonus, RareChance, Respect, Ticket, Deposit, Rental, Pack, Uses;
+    TArray<int32> Buyback;
+};
+
 struct FGameplayRow
 {
     FName Id;
     FString Name, Unlock, Loop, Save;
     int32 Recipes, Plots, Fish, Herbs, Tools;
+    int32 HalfHours, Stamina, Skill, WiltDays, BrewHalfHours;
+    FString Permit;
+    TArray<FActivityOption> Actions;
+    FFisheryRules Fishery;
 };
 
 struct FInteriorRow

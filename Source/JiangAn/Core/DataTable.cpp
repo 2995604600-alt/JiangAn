@@ -87,12 +87,203 @@ struct FReader
     }
 };
 
+bool DecodeRelations(const FJson& Doc,FRelationRules& Out)
+{
+    FReader R{Doc};
+    const auto& People=Field(Doc,"people");
+    const auto& Romance=Field(Doc,"romance");
+    if (!People.IsArray() || People.Size()!=25 || !Romance.IsArray() || Romance.Size()!=4) return false;
+    const auto& Policy=Field(Doc,"story");
+    const auto& Goods=Field(Doc,"goods");
+    const auto& Hidden=Field(Doc,"hidden");
+    if (!Policy.IsObject() || !Goods.IsArray() || Goods.Size()!=12 || !Hidden.IsArray() || Hidden.Size()!=15) return false;
+    FReader Config{Policy,true,true};
+    Out.Story.Affiliate=Config.Int("affiliate");
+    Out.Story.AffiliateFriend=Config.Int("affiliateFriend");
+    Out.Story.KeepPercent=Config.Int("keepPercent");
+    Out.Story.Postage=Config.Int("postage");
+    Out.Story.ShopSkill=Config.Int("shopSkill");
+    Out.Story.ShopFriend=Config.Int("shopFriend");
+    Out.Story.HomeFriend=Config.Int("homeFriend");
+    Out.Story.HillFriend=Config.Int("hillFriend");
+    Out.Story.Crossings=Config.Int("crossings");
+    Out.Story.Community=Config.Int("community");
+    Out.Story.ChapterCash=Config.Int("chapterCash");
+    Out.Story.ChapterRep=Config.Int("chapterRep");
+    Out.Story.SecondCash=Config.Int("secondCash");
+    Out.Story.SkillKeep=Config.Int("skillKeep");
+    Out.Story.TrainingKeep=Config.Int("trainingKeep");
+    Out.Story.RepLoss=Config.Int("repLoss");
+    Out.Story.RemindDay=Config.Int("remindDay");
+    Out.Story.RemindInterval=Config.Int("remindInterval");
+    Out.Story.CableFare=Config.Int("cableFare");
+    Out.Story.CableClose=Config.Int("cableClose");
+    Out.Story.CableTime=Config.Int("cableTime");
+    Out.Story.BusFare=Config.Int("busFare");
+    Out.Story.MarketSkill=Config.Int("marketSkill");
+    Out.Story.MarketOpen=Config.Int("marketOpen");
+    Out.Story.MarketClose=Config.Int("marketClose");
+    Out.Story.Batch=Config.Int("batch");
+    Out.Story.Units=Config.Int("units");
+    Out.Story.Price=Config.Int("price");
+    Out.Story.WarmHour=Config.Int("warmHour");
+    Out.Story.HotHour=Config.Int("hotHour");
+    Out.Story.WarmLoss=Config.Int("warmLoss");
+    Out.Story.HotLoss=Config.Int("hotLoss");
+    Out.Story.RainLoss=Config.Int("rainLoss");
+    Out.Story.NetOpen=Config.Int("netOpen");
+    Out.Story.BathOpen=Config.Int("bathOpen");
+    Out.Story.CafeOpen=Config.Int("cafeOpen");
+    Out.Story.Loan=Config.Int("loan");
+    Out.Story.FriendCap=Config.Int("friendCap");
+    Out.Story.AxisCap=Config.Int("axisCap");
+    Out.Story.WorkRespect=Config.Int("workRespect");
+    Out.Story.ChatFocus=Config.Int("chatFocus");
+    Out.Story.ChatMood=Config.Int("chatMood");
+    Out.Story.GoodMood=Config.Int("goodMood");
+    Out.Story.ChatGain=Config.Int("chatGain");
+    Out.Story.HelpEnergy=Config.Int("helpEnergy");
+    Out.Story.HelpTime=Config.Int("helpTime");
+    Out.Story.HelpDebt=Config.Int("helpDebt");
+    Out.Story.HelpMood=Config.Int("helpMood");
+    Out.Story.HeartStart=Config.Int("heartStart");
+    Out.Story.Lover=Config.Int("lover");
+    Out.Story.Engage=Config.Int("engage");
+    Out.Story.DateTime=Config.Int("dateTime");
+    Out.Story.DateEnergy=Config.Int("dateEnergy");
+    Out.Story.DateFocus=Config.Int("dateFocus");
+    Out.Story.DateMood=Config.Int("dateMood");
+    Out.Story.DateGain=Config.Int("dateGain");
+    Out.Story.WeeklyDates=Config.Int("weeklyDates");
+    Out.Story.QuestBase=Config.Int("questBase");
+    Out.Story.QuestStep=Config.Int("questStep");
+    Out.Story.QuestMood=Config.Int("questMood");
+    Out.Story.SortCost=Config.Int("sortCost");
+    Out.Story.SortFood=Config.Int("sortFood");
+    Out.Story.SortWage=Config.Int("sortWage");
+    Out.Story.SortHours=Config.Int("sortHours");
+    Out.Story.SortClose=Config.Int("sortClose");
+    Out.Story.FixCost=Config.Int("fixCost");
+    Out.Story.FixFood=Config.Int("fixFood");
+    Out.Story.FixWage=Config.Int("fixWage");
+    Out.Story.FixHours=Config.Int("fixHours");
+    Out.Story.FixClose=Config.Int("fixClose");
+    Out.Story.FixMood=Config.Int("fixMood");
+    Out.Story.MinMood=Config.Int("minMood");
+    Out.Story.MarketRep=Config.Int("marketRep");
+    Out.Story.SellerClose=Config.Int("sellerClose");
+    Out.Story.HiddenDay=Config.Int("hiddenDay");
+    Out.Story.HiddenGain=Config.Int("hiddenGain");
+    Out.Story.ToolCap=Config.Int("toolCap");
+    Out.Story.GatherGoal=Config.Int("gatherGoal");
+    Out.Story.ParkMood=Config.Int("parkMood");
+    Out.Story.AxisWeight=Config.Int("axisWeight");
+    Out.Story.AlbumSize=Config.Int("albumSize");
+    Out.Story.EarlyEnd=Config.Int("earlyEnd");
+    Out.Story.EveningStart=Config.Int("eveningStart");
+    Out.Story.EveningEnd=Config.Int("eveningEnd");
+    Out.Story.NightStart=Config.Int("nightStart");
+    Out.Story.CoastStart=Config.Int("coastStart");
+    Out.Story.FriendGain=Config.Int("friendGain");
+    Out.Story.LookTime=Config.Int("lookTime");
+    Out.Story.LookMood=Config.Int("lookMood");
+    Out.Story.LookRain=Config.Int("lookRain");
+    const auto& Limits=Out.Story;
+    for (auto It=Policy.MemberBegin();It!=Policy.MemberEnd();++It)
+        if (!It->value.IsInt() || It->value.GetInt()<1 || It->value.GetInt()>10000) return false;
+    if (!Config.Valid || Limits.KeepPercent>100 || Limits.SkillKeep>100 || Limits.TrainingKeep>100 ||
+        Limits.MarketOpen>=Limits.MarketClose || Limits.MarketClose>23 || Limits.AxisCap!=100 ||
+        Limits.FriendCap!=5 || Limits.Engage>Limits.AxisCap || Limits.Lover>=Limits.Engage) return false;
+    TMap<FName,int32> UniqueGoods;
+    for (const auto& V:Goods.GetArray())
+    {
+        if (!V.IsString()) return false;
+        FName Good(UTF8_TO_TCHAR(V.GetString()));
+        if (UniqueGoods.Contains(Good)) return false;
+        UniqueGoods.Add(Good,1);
+        Out.Goods.Add(Good);
+    }
+    for (const auto& V:Hidden.GetArray())
+    {
+        if (!V.IsObject()) return false;
+        FReader A{V,true,true};
+        FHiddenScene Scene{A.Int("stop"),A.Int("axis"),A.Str("text")};
+        if (!A.Valid || Scene.Stop<0 || Scene.Stop>7 || Scene.Axis<0 || Scene.Axis>3 || Scene.Text.IsEmpty()) return false;
+        Out.Hidden.Add(Scene);
+    }
+    Out.DailyLimit=R.Int("dailyLimit");
+    Out.DecayDays=R.Int("decayDays");
+    Out.Decay=R.Int("decay");
+    Out.Trust=R.Int("trust");
+    Out.Finale=R.Int("finale");
+    Out.HeartGap=R.Int("heartGap");
+    if (!R.Valid || Out.DailyLimit!=3 || Out.DecayDays!=14 || Out.Decay!=5 ||
+        Out.Trust!=60 || Out.Finale!=80 || Out.HeartGap!=10) return false;
+    TMap<FName,int32> Seen;
+    for (const auto& J:People.GetArray())
+    {
+        if (!J.IsObject()) return false;
+        FReader X{J,true,true};
+        FContact P{X.Id(),X.Str("name"),X.Str("site"),X.Str("likes"),X.Int("stop"),X.Int("axis"),
+                   X.Int("respect"),X.Int("close"),X.Int("debt"),{},{},X.Str("work")};
+        const auto& Events=Field(J,"events");
+        const auto& Lines=Field(J,"lines");
+        if (!X.Valid || Seen.Contains(P.Id) || P.Name.IsEmpty() || P.Axis<0 || P.Axis>2 || P.Stop<0 || P.Stop>7 ||
+            !Events.IsArray() || Events.Size()!=5 || !Lines.IsArray() || Lines.Size()!=(Seen.Num()<10?20u:12u)) return false;
+        for (int32 N:{P.Respect,P.Close,P.Debt}) if (N<0 || N>100) return false;
+        for (const auto& E:Events.GetArray())
+        {
+            if (!E.IsObject()) return false;
+            FReader A{E};
+            FContactEvent Step{A.Str("scene"),A.Str("summary"),A.Str("result"),
+                A.Int("minimum"),A.Int("respect"),A.Int("close"),A.Int("debt"),A.Int("skill"),A.Int("tools"),
+                A.Int("cash"),A.Int("energy"),A.Int("food"),A.Int("focus"),A.Int("mood"),A.Int("rep"),A.Int("friend"),A.Int("cure"),A.Str("requires")};
+            if (Step.Minimum!=(P.Events.Num()==4?Out.Finale:Out.Trust) || Step.Cash< -600 || Step.Cash>120) return false;
+            for (int32 N:{Step.Respect,Step.Close,Step.Debt,Step.Skill,Step.Tools,Step.Energy,Step.Food,
+                          Step.Focus,Step.Mood,Step.Rep,Step.Friend,Step.Cure}) if (N<0 || N>100) return false;
+            if (!A.Valid || Step.Scene.IsEmpty() || Step.Summary.IsEmpty() || Step.Result.IsEmpty()) return false;
+            P.Events.Add(Step);
+        }
+        for (const auto& L:Lines.GetArray())
+        {
+            if (!L.IsObject()) return false;
+            FReader A{L};
+            FContactLine Line{A.Str("when"),A.Str("line")};
+            if (!A.Valid || Line.When.IsEmpty() || Line.Text.IsEmpty()) return false;
+            P.Lines.Add(Line);
+        }
+        Seen.Add(P.Id,1);
+        Out.People.Add(P);
+    }
+    for (const auto& J:Romance.GetArray())
+    {
+        if (!J.IsObject()) return false;
+        FReader X{J};
+        const auto Id=X.Id();
+        FRomance Love{X.Int("playthrough"),{}};
+        const auto& Events=Field(J,"events");
+        if (!X.Valid || Out.Romance.Contains(Id) || (Id!=FName(TEXT("snow")) && !Seen.Contains(Id)) ||
+            Love.Playthrough!=(Id==FName(TEXT("snow"))?2:1) || !Events.IsArray() || Events.Size()!=3) return false;
+        for (const auto& E:Events.GetArray())
+        {
+            if (!E.IsObject()) return false;
+            FReader A{E};
+            FHeartEvent Step{A.Str("trigger"),A.Str("scene"),A.Int("gain")};
+            if (!A.Valid || Step.Trigger.IsEmpty() || Step.Scene.IsEmpty() || Step.Gain!=15) return false;
+            Love.Events.Add(Step);
+        }
+        Out.Romance.Add(Id,Love);
+    }
+    return true;
+}
+
 bool DecodeRules(const FJson& Object, const FStallRow* First, FGameRules& Rules)
 {
     FReader R{Object};
     R.RequireNumbers = true;
     Rules = {R.Int("initialCash"), R.Int("initialEnergy"), R.Int("initialFocus"),
              R.Int("initialMood"), R.Int("initialFood"), R.Int("daysPerSeason"),
+             {R.Int("springRain"), R.Int("summerRain"), R.Int("autumnRain"), R.Int("winterRain")},
              R.Int("skillCap"), R.Int("secondSkillCap"), R.Number("skillRate"),
              R.Number("reputationRate"), R.Int("lowEnergyThreshold"), R.Number("lowEnergyMultiplier"),
              R.Int("dailyCommission"), R.Int("stallFee"), R.Int("starterTools"), R.Int("starterParts"),
@@ -139,6 +330,7 @@ bool DecodeRules(const FJson& Object, const FStallRow* First, FGameRules& Rules)
                         Rules.LowEnergyThreshold, Rules.LowFocusThreshold, Rules.LowMoodThreshold,
                         Rules.HungerThreshold, Rules.PhysicalThreshold})
         if (Value < 0 || Value > 100) return false;
+    for (int32 Rate:Rules.RainPercent) if (Rate<0 || Rate>100) return false;
     return R.Valid && Rules.PetTrustMid < Rules.PetTrustHigh && Rules.PetTrustHigh <= 100 &&
            Rules.PetNeglectDays < Rules.PetLostDays && Rules.PetMeal <= 100 && Rules.ShelfSlots == 6 &&
            Rules.BaseCargo + 6 <= 8 && Rules.DeliveryHalfHours <= 32 &&
@@ -238,7 +430,53 @@ FName Decode(FReader& R, FCapRow& V)
 FName Decode(FReader& R, FGameplayRow& V)
 {
     V = {R.Id(), R.Str("name"), R.Str("unlock"), R.Str("loop"), R.Str("save"),
-         R.Int("recipes"), R.Int("plots"), R.Int("fish"), R.Int("herbs"), R.Int("tools")};
+         R.Int("recipes"), R.Int("plots"), R.Int("fish"), R.Int("herbs"), R.Int("tools"),
+         R.Int("halfHours"), R.Int("stamina"), R.Int("skill"), R.Int("wiltDays"),
+         R.Int("brewHalfHours"), R.Str("permit"), {}, {}};
+    if (V.Id==FName(TEXT("G-FISH")))
+    {
+        const auto& J=Field(R.Object,"fishery");
+        if (!J.IsObject()) { R.Valid=false; return V.Id; }
+        FReader X{J,true,true};
+        auto& T=V.Fishery;
+        T={X.Int("chance"),X.Int("bookBonus"),X.Int("rareChance"),X.Int("respect"),X.Int("ticket"),X.Int("deposit"),
+            X.Int("rental"),X.Int("pack"),X.Int("uses"),{}};
+        for (int32 N:{T.Chance,T.BookBonus,T.RareChance,T.Respect,T.Ticket,T.Deposit,T.Rental,T.Pack,T.Uses})
+            if (N<=0 || N>100) R.Valid=false;
+        const auto& Prices=Field(J,"buyback");
+        if (!X.Valid || !R.Valid || T.Chance+T.BookBonus>100 || !Prices.IsArray() || Prices.Size()!=5)
+            { R.Valid=false; return V.Id; }
+        for (const auto& Price:Prices.GetArray())
+            if (Price.IsInt() && Price.GetInt()>=0 && Price.GetInt()<=100) T.Buyback.Add(Price.GetInt());
+            else R.Valid=false;
+    }
+    const auto& Actions=Field(R.Object,"actions");
+    if (!Actions.IsArray() || Actions.Empty() || Actions.Size()>8) { R.Valid=false; return V.Id; }
+    for (const auto& J:Actions.GetArray())
+    {
+        if (!J.IsObject()) { R.Valid=false; break; }
+        FReader X{J};
+        FActivityOption A{X.Str("name"),X.Str("output"),X.Str("tool"),X.Str("purchase"),X.Int("energy"),X.Int("food"),
+            X.Int("focus"),X.Int("mood"),X.Int("fee"),X.Int("days"),X.Int("quantity"),X.Int("cure"),X.Int("base"),{},{}};
+        if (!X.Valid || A.Name.IsEmpty()) R.Valid=false;
+        for (int32 N:{A.Energy,A.Food,A.Focus,A.Mood,A.Fee,A.Days,A.Quantity,A.Cure,A.Base})
+            if (N<0 || N>100) R.Valid=false;
+        const auto& Inputs=Field(J,"inputs");
+        if (Inputs.IsArray())
+        {
+            for (const auto& I:Inputs.GetArray())
+                if (I.IsString()) A.Inputs.Add(UTF8_TO_TCHAR(I.GetString())); else R.Valid=false;
+        }
+        else if (!Inputs.IsNull()) R.Valid=false;
+        const auto& Fish=Field(J,"catchIds");
+        if (Fish.IsArray())
+        {
+            for (const auto& I:Fish.GetArray())
+                if (I.IsInt() && I.GetInt()>=21 && I.GetInt()<=24) A.CatchIds.Add(I.GetInt()); else R.Valid=false;
+        }
+        else if (!Fish.IsNull()) R.Valid=false;
+        V.Actions.Add(A);
+    }
     return V.Id;
 }
 
@@ -332,6 +570,12 @@ TUniquePtr<const FDataTable> FDataTable::Load(const FString& Directory, FString&
         Error = TEXT("Unexpected schema table");
         return nullptr;
     }
+    rapidjson::Document Contacts;
+    if (!ReadJson(Directory / TEXT("relations.json"),Contacts,Error) || !DecodeRelations(Contacts,Result->Relations))
+    {
+        Error=TEXT("relations.json: invalid profiles or events");
+        return nullptr;
+    }
     rapidjson::Document Rules;
     if (!ReadJson(Directory / TEXT("rules.json"), Rules, Error)) return nullptr;
     for (int32 Level = 1; Level <= Result->Stalls.Num(); ++Level)
@@ -352,6 +596,33 @@ TUniquePtr<const FDataTable> FDataTable::Load(const FString& Directory, FString&
             return nullptr;
         }
     }
+    const TCHAR* Lines[]={TEXT("G-COOK"),TEXT("G-FARM"),TEXT("G-FISH"),TEXT("G-GATHER"),TEXT("G-FIX")};
+    const int32 Counts[]={8,5,4,8,8};
+    for (int32 K=0;K<5;++K)
+    {
+        const auto* G=Result->FindGameplay(Lines[K]);
+        Error=TEXT("gameplay.json: invalid activity or item reference");
+        if (!G || G->Actions.Num()!=Counts[K] || G->HalfHours<=0 || (K==2?G->Stamina!=0:G->Stamina<=0) ||
+            (K==1 && G->WiltDays<=0) || (K==3 && G->BrewHalfHours<=0) || (K==4 && G->Skill<=0) ||
+            ((K==2 || K==3) && !Result->FindItem(FName(*G->Permit)))) return nullptr;
+        for (int32 I=0;I<G->Actions.Num();++I)
+        {
+            const auto& A=G->Actions[I];
+            if (!A.Purchase.IsEmpty() && !Result->FindItem(FName(*A.Purchase))) return nullptr;
+            for (const auto& Input:A.Inputs)
+                if (!Result->FindItem(FName(*Input))) return nullptr;
+            if ((K==0 || (K==3 && I>=5)) && (A.Output.IsEmpty() || !A.Inputs.Num())) return nullptr;
+            if (K==0 && (A.Output!=FString::Printf(TEXT("dish.%d"),I+1) || A.Fee || !A.Purchase.IsEmpty())) return nullptr;
+            if (K==3 && I>=5 && A.Output!=FString::Printf(TEXT("brew.%d"),I-4)) return nullptr;
+            if (K==1 && I<2 && !Result->FindItem(FName(*A.Output))) return nullptr;
+            if (K==1 && I>=2 && A.Output!=FString::Printf(TEXT("crop.%d"),I+1)) return nullptr;
+            if (K==1 && (!A.Quantity || !A.Days || !A.Fee || A.Output.IsEmpty())) return nullptr;
+            if (K==2 && (!A.CatchIds.Num() || !A.Fee)) return nullptr;
+            if (K==3 && I<5 && !Result->FindItem(FName(*A.Output))) return nullptr;
+            if (K==4 && (!A.Base || !Result->FindItem(FName(*A.Tool)))) return nullptr;
+        }
+    }
+    Error=TEXT("");
     // JA9 按固定槽位保存来源次数。顺序变化时拒绝加载，以免串用额度。
     const auto CheckSources = [&](FName Key, std::initializer_list<FString> Names, int32 Max, int32 Weekly) {
         const auto& Cap = *Result->FindCap(Key);
@@ -375,6 +646,7 @@ TUniquePtr<const FDataTable> FDataTable::Load(const FString& Directory, FString&
         Error = TEXT("caps.json: invalid growth sources or limits");
         return nullptr;
     }
+    for (const auto& Id:Result->Relations.Goods) if (!Result->FindItem(Id)) return nullptr;
     if (!DecodeRules(Rules, Result->FindStall(1), Result->GameRules))
     {
         Error = TEXT("rules.json: invalid settings or opening costs do not match stall level 1");

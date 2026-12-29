@@ -5,13 +5,16 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/HUD.h"
 #include "Systems/LifeSession.h"
+#include "TravelerSkin.h"
 #include "RiverMode.generated.h"
 
 class UCameraComponent;
 class UMaterialInterface;
 class UDirectionalLightComponent;
+class UExponentialHeightFogComponent;
+class ATownStage;
 
-enum class EQuayPanel { Street, Places, Action, Journal, Slots, Confirm, Menu, Bag, Shop, Catalog, Housing, Locker, Decor, Outing, Travel };
+enum class EQuayPanel { Street, Places, Action, Journal, Slots, Confirm, Menu, Bag, Shop, Catalog, Housing, Locker, Decor, Outing, Travel, Activities, People, Chapter, Portrait, Pier, Routes };
 enum class EQuayAction
 {
     None, Close, Places, Journal, Slots, Menu, Go, Talk, Do, Wait, Ask, Save, Load, Confirm, Quit, JournalPage, LeaveRoom, Train,
@@ -21,7 +24,8 @@ enum class EQuayAction
     Decor, SelectPart, DecorPage, ApplyPart, Style, SelectSlot, TakeBack,
     Outing, Photo, Movie, Invite, Dine,
     Travel, Inspect, Deal, ConfirmDeal, PetCare, PayCar, Access, Board, HeadTo, BackToStreet,
-    Freight, Cargo, DropOff, UTurn
+    Freight, Cargo, DropOff, UTurn, Activities, Recipe, GardenPlot, Produce, People, Chat, SideStory, Assist, Host, Chapter, ContinueQuest, SelectEnding, EndStory, Routes, Crossing, Lookout, MarketBatch, HiddenLine, SecondRun, GoDate, Propose,  Portrait, Scene, Pose, Rotate, Lens, Snap,
+    Pier, Berth, Ticket, Rod, Bait, SellFish, Shrimp, CastRod, PierChat, PierStory, PierHelp
 };
 struct FQuayButton
 {
@@ -58,6 +62,15 @@ private:
     UPROPERTY() TObjectPtr<USceneComponent> LeftLeg;
     UPROPERTY() TObjectPtr<USceneComponent> RightLeg;
     UPROPERTY() TObjectPtr<UDirectionalLightComponent> Sun;
+    UPROPERTY() TObjectPtr<UExponentialHeightFogComponent> Mist;
+    UPROPERTY() TObjectPtr<ATownStage> Town;
+    FTravelerSkin Traveler;
+    EQuayPanel PortraitReturn=EQuayPanel::Street;
+    FTransform StreetBody;
+    FString ShotPath;
+    bool bTakingShot=false, bShotQueued=false, bShotSaved=false;
+    void PortraitControl(EQuayAction Action,int32 Index);
+    void StudioView();
     UPROPERTY() TObjectPtr<UMaterialInterface> Surface;
     UPROPERTY() TArray<TObjectPtr<UStaticMesh>> Shapes;
     TUniquePtr<JiangAn::FLifeSession> Life;
@@ -90,6 +103,7 @@ private:
     bool ShiftClosed() const;
     void Interact();
     void Inform(const FString& Message);
+    void Record(const FString& Message);
     void Show(EQuayPanel Screen);
     void Act(EQuayAction Action, int32 Index=0);
     void PointAt(float X,float Y);
@@ -109,7 +123,7 @@ private:
     void Trade(EQuayAction Action,int32 Index);
     bool Browsing() const;
     void ManageHome(EQuayAction Action,int32 Index);
-    void EastJob(bool Joint);
+    void Delivery(bool Joint,bool North);
     JiangAn::FWorkDay EastOrder(bool Joint=false) const;
     FString NightInfo;
     int32 HomeChoice=0;
@@ -143,6 +157,26 @@ private:
     void UpdateShowcase();
     bool OnRamp() const;
     bool Raining() const;
+    int32 ActivityTab=0, RecipeIndex=0, PlotIndex=1;
+    FString ActivityNote, Conversation;
+    int32 Contact=0, EndingPick=0;
+    FString StoryNote;
+    int32 ActivityStop() const;
+    bool AtActivity() const;
+    void Activity(EQuayAction Action,int32 Index);
+    EQuayPanel Arrival=EQuayPanel::Action;
+    void Approach(int32 Stop,EQuayPanel After);
+
+    UPROPERTY() TObjectPtr<USceneComponent> FishingPole;
+    void BuildPier(FStagePart Mesh);
+    void PierControl(EQuayAction Action,int32 Index);
+    void PierView();
+    int32 Berth=0, TargetBerth=0;
+    FVector PierPosition=FVector::ZeroVector;
+    bool bShrimp=false, bCasting=false;
+    float ReelTime=0;
+    int32 Pointer() const;
+    FString PierNote;
 
 };
 
@@ -162,4 +196,8 @@ private:
     void TestHomes(AQuayWalker* P);
     void TestDecor(AQuayWalker* P);
     void TestTravel(AQuayWalker* P);
+    void TestStoryRoutes(AQuayWalker* P);
+    void TestActivities(AQuayWalker* P);
+    void TestStage(AQuayWalker* P);
+    void TestPier(AQuayWalker* P);
 };

@@ -1,5 +1,6 @@
 #include "RiverMode.h"
 #include "QuayStops.h"
+#include "TownStage.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -11,10 +12,9 @@
 void AQuayWalker::Street()
 {
     // One stationary anchor per play world. Only the travelling figure follows the pawn.
-    auto* Anchor=GetWorld()->SpawnActor<AActor>();
-    auto* Ground=NewObject<USceneComponent>(Anchor);
-    Anchor->SetRootComponent(Ground);
-    Ground->RegisterComponent();
+    Town=GetWorld()->SpawnActor<ATownStage>();
+    auto* Anchor=Town.Get();
+    auto* Ground=Anchor->GetRootComponent();
     Sun=NewObject<UDirectionalLightComponent>(Anchor);
     Sun->SetMobility(EComponentMobility::Movable);
     Sun->RegisterComponent();
@@ -36,6 +36,7 @@ void AQuayWalker::Street()
     Fog->SetFogDensity(.035f);
     Fog->SetFogInscatteringColor(FLinearColor(.35f,.62f,.74f));
     Fog->RegisterComponent();
+    Mist=Fog;
 
     TMap<FString,UInstancedStaticMeshComponent*> Batches;
     auto Part=[&](int32 Shape,uint32 RGB,FVector P,FVector Size,FRotator R=FRotator::ZeroRotator,USceneComponent* Parent=nullptr)
@@ -367,27 +368,21 @@ void AQuayWalker::Street()
             Part(1,K%2?0xfb8e60:0xffdd92,{-323,Y+K*18.,73},{16,17,19});
         }
     }
-    auto Figure=[&](bool Hero)
+    // Chen keeps the street's stand-in until the joint seam review is closed.
+    const FVector Base(-278,-480,0);
+    Part(1,0x336794,Base+FVector(0,0,75),{54,65,78});
+    Part(1,0xf2b687,Base+FVector(0,0,132),{64,66,65});
+    Part(1,Ink,Base+FVector(0,0,151),{69,70,36});
+    Part(2,0xd9ae66,Base+FVector(6,0,152),{96,96,7});
+    for (int Sign : {-1,1})
     {
-        auto* Parent=Hero?Body.Get():Ground;
-        FVector Base=Hero?FVector::ZeroVector:FVector(-278,-480,0);
-        uint32 Coat=Hero?0xec9b32:0x336794;
-        Part(1,Coat,Base+FVector(0,0,75),{54,65,78},{0,0,0},Parent);
-        Part(1,0xf2b687,Base+FVector(0,0,132),{64,66,65},{0,0,0},Parent);
-        Part(1,Ink,Base+FVector(0,0,151),{69,70,36},{0,0,0},Parent);
-        Part(2,Hero?Red:0xd9ae66,Base+FVector(6,0,152),{Hero?70.:96.,Hero?70.:96.,7},{0,0,0},Parent);
-        for (int Sign : {-1,1})
-        {
-            Part(1,Ink,Base+FVector(30,Sign*12,133),{5,6,8},{0,0,0},Parent);
-            Part(1,Coat,Base+FVector(0,Sign*32,75),{20,20,53},{0,0,0},Parent);
-            Part(1,0xffc19a,Base+FVector(0,Sign*32,50),{17,17,18},{0,0,0},Parent);
-            auto* Leg=Hero?(Sign<0?LeftLeg.Get():RightLeg.Get()):Ground;
-            const FVector Hip=Hero?FVector::ZeroVector:Base+FVector(0,Sign*12,52);
-            Part(2,Ink,Hip+FVector(0,0,-22),{21,21,48},{0,0,0},Leg);
-            Part(1,Timber,Hip+FVector(5,0,-44),{35,24,17},{0,0,0},Leg);
-        }
-        if (Hero) Part(0,Jade,{-26,0,79},{24,46,44},{0,0,0},Parent);
-    };
-    Figure(false);
-    Figure(true);
+        Part(1,Ink,Base+FVector(30,Sign*12,133),{5,6,8});
+        Part(1,0x336794,Base+FVector(0,Sign*32,75),{20,20,53});
+        Part(1,0xffc19a,Base+FVector(0,Sign*32,50),{17,17,18});
+        Part(2,Ink,Base+FVector(0,Sign*12,30),{21,21,48});
+        Part(1,Timber,Base+FVector(5,Sign*12,8),{35,24,17});
+    }
+    Traveler.Build(*Body,*LeftLeg,*RightLeg,Part);
+    FPhotoStage::Build(Part);
+    BuildPier(Part);
 }

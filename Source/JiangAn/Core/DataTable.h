@@ -10,6 +10,7 @@ class FDataTable
 public:
     static const FDataTable& Get();
     static TUniquePtr<const FDataTable> Load(const FString& Directory, FString& Error);
+    const FRelationRules& Contacts() const { return Relations; }
     const FGameRules& Rules() const { return GameRules; }
 
     const TArray<FName>& ItemIds() const { return Catalog; }
@@ -30,6 +31,7 @@ public:
 private:
     FDataTable() = default;
     FGameRules GameRules{};
+    FRelationRules Relations{};
     TArray<FName> Catalog;
     TMap<FName, FItemRow> Items;
     TMap<FName, FFurnitureRow> Furniture;

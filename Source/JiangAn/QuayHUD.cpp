@@ -1,5 +1,10 @@
 #include "RiverMode.h"
+#include "TownStage.h"
+#include "Camera/CameraComponent.h"
+#include "HAL/FileManager.h"
+#include "Misc/Paths.h"
 #include "QuayStops.h"
+#include "QuayEndings.h"
 #include "Core/DataTable.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -52,7 +57,7 @@ void AQuayHUD::DrawHUD()
     const auto& Config=JiangAn::FDataTable::Get().Rules();
     const bool Interior=IsBuilding(P->Room);
     const bool AtHome=IsHome(P->Room);
-    const TCHAR* Location=P->bRoad?TEXT("滨江环线"):AtHome?(P->Room==Terrace?TEXT("云栖阁楼  /  二楼露台"):*P->Life->Assets.House(UnitOf(P->Room))->Name):P->Room==Books?TEXT("索道书局  /  二楼阅览区"):P->Room==Gym?TEXT("半坡健身房"):TEXT("滨江步道");
+    const TCHAR* Location=Drawn==Pnl::Pier?TEXT("东翼钓场"):P->bRoad?TEXT("滨江环线"):AtHome?(P->Room==Terrace?TEXT("云栖阁楼  /  二楼露台"):*P->Life->Assets.House(UnitOf(P->Room))->Name):P->Room==Books?TEXT("索道书局  /  二楼阅览区"):P->Room==Gym?TEXT("半坡健身房"):TEXT("滨江步道");
     float MouseX=-1,MouseY=-1;
     if (auto* PC=GetOwningPlayerController()) PC->GetMousePosition(MouseX,MouseY);
     const FVector2D Mouse(MouseX,MouseY);
@@ -84,6 +89,59 @@ void AQuayHUD::DrawHUD()
         Buttons.Add({Bounds,Enabled?Action:A::None,Index});
     };
 
+    const bool TestPhoto=FParse::Param(FCommandLine::Get(),TEXT("QuayStageTest"));
+    if (Drawn==Pnl::Portrait)
+    {
+        if (P->bTakingShot)
+        {
+            if (P->bShotQueued)
+            {
+                FScreenshotRequest::RequestScreenshot(P->ShotPath,false,false);
+                P->bShotQueued=false;
+                return;
+            }
+            if (FScreenshotRequest::IsScreenshotRequested()) return;
+            P->bShotSaved=IFileManager::Get().FileSize(*P->ShotPath)>0;
+            P->bTakingShot=false;
+        }
+        const auto& Photo=P->Town->Photo;
+        const auto& Pose=P->Town->Studio;
+        const TCHAR* Scenes[]={TEXT("船厂"),TEXT("江景"),TEXT("茶坊")};
+        const TCHAR* Poses[]={TEXT("站立"),TEXT("行走"),TEXT("跑步"),TEXT("侧身")};
+        Rect(0,0,W,74,Ink);
+        Label(TEXT("旅人留影"),28,36,26,Paper);
+        Rect(169,21,1,31,Rule);
+        for (int I=0;I<3;++I)
+            Button(196+116*I,14,106,46,Scenes[I],A::Scene,I,I==Photo.Backdrop);
+        Label(FString::Printf(TEXT("镜头   %.0f°     /     %.1f ×"),Photo.Yaw,Photo.Zoom),W-184,37,19,Mint,268,1);
+        Button(W-151,14,126,46,TEXT("返回"),A::Close);
+        const float Y=H-94;
+        Rect(0,Y,W,94,Ink);
+        for (int I=0;I<4;++I)
+            Button(24+104*I,Y+21,96,52,Poses[I],A::Pose,I,I==Pose.StudioPose);
+        const float Center=W*.56f;
+        Button(Center-191,Y+21,92,52,TEXT("向左"),A::Rotate,-1,false,Photo.Yaw>-Photo.MaxYaw);
+        Button(Center-91,Y+21,92,52,TEXT("向右"),A::Rotate,1,false,Photo.Yaw<Photo.MaxYaw);
+        Button(Center+9,Y+21,92,52,TEXT("拉远"),A::Lens,-1,false,Photo.Zoom>Photo.MinZoom);
+        Button(Center+109,Y+21,92,52,TEXT("推近"),A::Lens,1,false,Photo.Zoom<Photo.MaxZoom);
+        Button(W-244,Y+21,220,52,TEXT("F    保存照片"),A::Snap,0,true);
+        for (int I:{-1,1}) for (int J:{-1,1})
+        {
+            const float X=W*.5f+I*W*.445f,T=(Y+74)*.5f+J*(Y-144)*.5f;
+            Rect(X-(I>0?28:0),T,30,2,Paper);
+            Rect(X,T-(J>0?28:0),2,30,Paper);
+        }
+        if (!P->ShotPath.IsEmpty())
+        {
+            Card(62,Y-85,462,42,Ink);
+            Label(P->bShotSaved?
+                TEXT("已保存到 Saved / Screenshots，不占背包"):TEXT("保存失败，请检查截图目录"),
+                78,Y-64,18,Mint,430);
+        }
+        if (TestPhoto) TestStage(P);
+        return;
+    }
+
     // Keep the scene between the persistent clock and the action bar.
     StreetBounds=FBox2D(FVector2D(0,72*K),FVector2D(W*K,Bottom*K));
     Rect(0,0,W,72,Ink);
@@ -94,11 +152,12 @@ void AQuayHUD::DrawHUD()
     Rect(224,20,1,32,Rule);
     Label(FString::Printf(TEXT("第 %d 天"),S.Meta.Day),246,36,20,Paper,112);
     Label(FString::Printf(TEXT("%02d:%02d"),S.Meta.Hour,S.Progress.HalfHour*30),368,36,28,Mint);
-    Label(S.Meta.Hour<12?TEXT("早晨"):S.Meta.Hour<18?TEXT("白天"):TEXT("夜晚"),478,36,17,Dim);
+    Label(P->Raining()?TEXT("雨天"):S.Meta.Hour<12?TEXT("早晨"):S.Meta.Hour<18?TEXT("白天"):TEXT("夜晚"),478,36,17,Dim);
     Label(FString::Printf(TEXT("%d 元"),S.Economy.Cash),W-165,36,29,Paper,Main?156:234,1);
     if (Main) Button(W-442,13,132,46,TEXT("V  车与宠物"),A::Travel);
     if (Main) Button(W-136,13,112,46,TEXT("菜单"),A::Menu);
-    Label(Location,W*.55f,36,18,Dim,243,.5f);
+    if (Main && !P->bRoad) Button(W-562,13,110,46,TEXT("G  生活"),A::Activities,INDEX_NONE);
+    Label(Location,Main?W*.48f:W*.55f,36,18,Dim,Main?180:243,.5f);
     Rect(0,Bottom,W,128,Ink);
     const TCHAR* Names[]={TEXT("体力"),TEXT("精力"),TEXT("心情"),TEXT("饱腹")};
     for (int I=0;I<4;++I)
@@ -115,8 +174,12 @@ void AQuayHUD::DrawHUD()
         Label(FString::Printf(TEXT("/ %d"),Stat.Cap),X+Span-68,Bottom+28,15,Dim);
     }
 
+    if (Main && !P->bRoad && P->Life->Story.Prompt())
+        Button(W-340,86,316,48,TEXT("故事有了进展  ·  查看结局选项"),A::Chapter,0,true);
     if (Main && P->bRoad)
     {
+        if (!P->bDriving && P->RoadAt>=P->Life->Assets.RoadLength-150)
+            Button(W-244,93,220,52,TEXT("F   东翼钓场"),A::Pier,0,true);
         const auto& Assets=P->Life->Assets;
         const auto Car=Assets.Car();
         const bool North=P->RoadAt<=150,South=P->RoadAt>=Assets.RoadLength-150;
@@ -155,6 +218,316 @@ void AQuayHUD::DrawHUD()
         Label(P->NoticeTime>0?P->Notice:Drive?TEXT("W / S 前进与倒车    A / D 换道    点击桥头自动行驶，靠近尽头请减速"):
               TEXT("点击桥头自动步行    ·    在车旁按 E 上车    ·    V 查看车行与宠物"),
               W*.5f,Bottom-37,18,P->NoticeTime>0?Gold:Paper,654,.5f);
+    }
+    else if (Drawn==Pnl::Pier)
+    {
+        const auto& Jobs=P->Life->Activities;
+        const auto& G=Jobs.Line(JiangAn::EActivity::Fish);
+        const auto& Rules=G.Fishery;
+        const auto Gear=Jobs.PierStatus();
+        const auto& Angler=*P->Life->Relations.Get(TEXT("angler"));
+        const bool Moving=P->Berth!=P->TargetBerth;
+        const bool Can=!Moving && !P->bCasting;
+        const bool Counter=P->Berth==0;
+        const float X=W-452,L=X+20,Y=82;
+        Card(X,Y,432,496,Tile);
+        Label(Counter?FString(TEXT("东翼  /  渔具亭")):FString::Printf(TEXT("%s  /  %d 号钓位"),P->Berth<=4?TEXT("平台"):TEXT("栈桥"),P->Berth),L,Y+34,25,Paper,282);
+        Button(X+315,Y+13,97,44,TEXT("回桥头"),A::Close);
+        Rect(L,Y+68,392,1,Rule);
+        Label(FString::Printf(TEXT("%s     %s     普通饵 %d 次"),Gear.Ticket?TEXT("今日已购票"):TEXT("未买日票"),
+            Gear.Rented?TEXT("租竿在手"):Gear.OldRod?TEXT("自有旧竿"):TEXT("未领竿"),Gear.Bait),L,Y+92,18,Mint,391);
+        if (Counter)
+        {
+            Button(L,Y+115,188,46,FString::Printf(TEXT("1   日票  %d 元"),Rules.Ticket),A::Ticket,0,false,Can && !Gear.Ticket);
+            Button(L+201,Y+115,190,46,Gear.Rented?FString::Printf(TEXT("2   还竿退 %d 元"),Rules.Deposit):
+                FString::Printf(TEXT("2   租 %d  押 %d"),Rules.Rental,Rules.Deposit),A::Rod,0,false,Can && (Gear.Rented || (Gear.Ticket && !Gear.OldRod)));
+            Button(L,Y+171,391,45,FString::Printf(TEXT("3    普通饵  %d 元  /  %d 次"),Rules.Pack,Rules.Uses),A::Bait,0,false,Can && Gear.Ticket && !Gear.Bait);
+            Label(TEXT("卖一条  /  其余可带走陈列"),L,Y+242,17,Dim);
+            int Col=0;
+            for (int Id:{21,22,24,25})
+            {
+                const auto& Key=JiangAn::FHomeSystem::Exhibit(Id)->Key;
+                Button(L+99*Col++,Y+263,94,44,FString::Printf(TEXT("%s %d元"),*P->Life->Items.Find(Key)->Name,Rules.Buyback[Id-21]),
+                    A::SellFish,Id,false,Can && P->Life->Items.Count(Key)>0);
+            }
+            Button(L,Y+324,188,43,TEXT("E   和老板聊聊"),A::PierChat,0,false,Can && !Late);
+            Button(L+201,Y+324,190,43,TEXT("帮忙  1 小时"),A::PierHelp,0,false,Can && !Late);
+        }
+        else
+        {
+            Label(FString::Printf(TEXT("江鱼图鉴   %d / 4      1 小时     心情 +%d"),Jobs.FishCount(),G.Actions[3].Mood),L,Y+140,19,Paper,388);
+            Button(L,Y+169,391,47,P->bShrimp?FString::Printf(TEXT("活虾  %d 元 / 竿     切换普通饵"),G.Actions[3].Fee):
+                TEXT("普通饵     切换活虾"),A::Shrimp,0,false,Can);
+            Label(Gear.OldRod?FString::Printf(TEXT("旧竿  ·  雨天用活虾，成功后 %d%% 为江团"),Rules.RareChance):
+                TEXT("雨天或夜间可用活虾钓鲶鱼"),L,Y+243,17,Dim,390);
+            Rect(L,Y+275,390,16,Raised);
+            Rect(L+3.9f*((100-Gear.Chance)/2),Y+275,3.9f*Gear.Chance,16,Mint);
+            if (P->bCasting) Rect(L+3.9f*P->Pointer(),Y+268,5,30,Paper);
+            Button(L,Y+315,391,53,P->bCasting?TEXT("F    起竿"):TEXT("F    下竿"),A::CastRod,0,true,!Moving && !Late);
+        }
+        const auto* Event=Angler.Person->Events.IsValidIndex(Angler.Stage)?&Angler.Person->Events[Angler.Stage]:nullptr;
+        const FString Task=Event?FString::Printf(TEXT("支线 %d / 5    %s    好感 %d / %d"),Angler.Stage+1,*Event->Scene,Angler.Score(),Event->Minimum):FString(TEXT("钓场故事已完成  ·  旧竿已领取"));
+        Button(L,Y+384,391,45,Task,A::PierStory,0,false,Can && Event);
+        Label(Moving?FString(TEXT("正走向目的地…")):P->PierNote.IsEmpty() && Event?Event->Summary:P->PierNote,L,Y+458,18,Gold,391);
+        Card(24,92,313,46,Ink);
+        Label(TEXT("平台 1–4    栈桥 5–8    ← → 换位"),41,115,17,Paper,280);
+        const auto First=S.Assets.find("r4.pier.first");
+        Card(24,143,313,40,Ink);
+        Label(First!=S.Assets.end() && First->second==S.Meta.Day?FString(TEXT("今天的首次钓获已记录")):
+            FString::Printf(TEXT("今日首条鱼  ·  敬重 +%d，受日上限限制"),Rules.Respect),41,163,17,Mint,280);
+        const float Step=(W-40)/9.f;
+        for (int I=0;I<=8;++I)
+            Button(24+Step*I,Bottom+59,Step-9,51,!I?FString(TEXT("渔具亭")):FString::Printf(TEXT("%s %d"),I<=4?TEXT("平台"):TEXT("栈桥"),I),A::Berth,I,P->TargetBerth==I,Can);
+    }
+    else if (Drawn==Pnl::Routes)
+    {
+        const float X=(W-970)*.5f,Y=(Bottom-486+72)*.5f,L=X+26,R=L+477;
+        const auto& Story=P->Life->Story;
+        const auto& C=JiangAn::FDataTable::Get().Contacts().Story;
+        const int32 Active=Story.Flag("r4.market.stall"),Sold=Story.Flag("r4.market.sold");
+        Card(X,Y,970,486,Tile);
+        Label(TEXT("沿江行程"),L,Y+39,28,Paper);
+        Label(FString::Printf(TEXT("图鉴  %d / 47    ·    %d 周目"),Story.AlbumCount(),S.Meta.Playthrough),L+220,Y+39,18,Mint);
+        Button(X+800,Y+14,146,48,TEXT("回到这一章"),A::Close);
+        Rect(L,Y+76,918,1,Rule);
+        Label(TEXT("过江  /  滨江公园"),L,Y+106,21,Paper);
+        const TCHAR* Ways[]={TEXT("步行过桥  免费"),TEXT("索道  4 元"),TEXT("L3  2 元")};
+        for (int I=0;I<3;++I)
+            Button(L+149*I,Y+139,142,48,Ways[I],A::Crossing,I,(Story.Flag("r4.transit")&(1<<I))!=0);
+        Button(L,Y+196,439,42,TEXT("山顶观景台    /    看江半小时"),A::Lookout);
+        Label(TEXT("二周目  /  归来的人"),L,Y+266,21,Paper);
+        const TCHAR* HiddenNames[]={TEXT("周明远"),TEXT("江雪"),TEXT("陈晓")};
+        for (int I=0;I<3;++I)
+        {
+            const int Stop=Story.HiddenStop(I);
+            const FString Where=Stop>=0?FString(Stops[Stop].Title):S.Meta.Playthrough==1?FString(TEXT("二周目")):FString(TEXT("已完成"));
+            Button(L+149*I,Y+296,142,50,HiddenNames[I],A::HiddenLine,I,false,Stop>=0);
+            Label(Where,L+149*I+70,Y+371,16,Dim,136,.5f);
+        }
+        Rect(R-17,Y+99,1,282,Rule);
+        Label(TEXT("夜市  /  江畔集市    17:00 – 23:00"),R,Y+106,21,Paper);
+        Button(R,Y+139,210,48,TEXT("EK7 水果   36 元"),A::MarketBatch,0,Active==1,!Active);
+        Button(R+223,Y+139,210,48,TEXT("EK8 小吃   36 元"),A::MarketBatch,1,Active==2,!Active);
+        Label(FString::Printf(TEXT("每份 %d 元    已售 %d / %d    今日损耗 %d 元"),C.Price,Sold,C.Units,
+            C.HotLoss+(Story.Flag("quay.rain")?C.RainLoss:0)),R,Y+222,18,Dim,430);
+        Button(R,Y+251,210,52,TEXT("卖一份"),A::MarketBatch,2,true,Active && Sold<C.Units);
+        Button(R+223,Y+251,210,52,TEXT("收摊结算"),A::MarketBatch,3,false,Active && Sold>0);
+        Label(TEXT("当天限一批，未结算的库存换日失效。"),R,Y+339,17,Dim);
+        Label(TEXT("首次收摊后去街坊页找摊主代表领奖。"),R,Y+370,17,Dim);
+        Rect(L,Y+400,918,1,Rule);
+        Label(P->StoryNote.IsEmpty()?TEXT("点击前往对应地点，到达后再次点击办理。"):P->StoryNote,L,Y+443,20,Mint,910);
+    }
+    else if (Drawn==Pnl::Chapter)
+    {
+        using JiangAn::EEnding;
+        const auto& Story=P->Life->Story;
+        const int32 Choice=P->EndingPick;
+        const int32 Ended=int32(Story.Ending());
+        const float X=(W-936)*.5f,L=X+26,Y=(Bottom-464+72)*.5f;
+        Card(X,Y,936,464,Tile);
+        Label(TEXT("这一章"),L,Y+41,29,Paper);
+        Label(FString::Printf(TEXT("第 %d 天    手艺 %d    北岸声望 %d    对岸声望 %d"),
+            S.Meta.Day,S.Economy.Skill,S.Progress.Reputation[0],S.Progress.Reputation[1]),L+882,Y+41,18,Dim,640,1);
+        Rect(L,Y+74,884,1,Rule);
+        if (Ended)
+        {
+            Label(EndingNames[Ended-1],L,Y+115,26,Mint);
+            for (int I=0;I<7 && EndingLines[Ended-1][I];++I)
+                Label(EndingLines[Ended-1][I],L,Y+167+35*I,20,Paper,876);
+            if (S.Meta.Playthrough==1)
+            {
+                int N=0;
+                for (int I=0;I<3;++I) if (I!=P->ActiveSlot)
+                    Button(L+260*N++,Y+389,248,52,FString::Printf(TEXT("二周目  →  槽位 0%d"),I+1),
+                        A::SecondRun,I,false,P->Saves[I].CanWrite);
+            }
+            Button(L+653,Y+389,230,52,TEXT("继续生活"),A::Close,0,true);
+        }
+        else if (Choice)
+        {
+            Label(EndingNames[Choice-1],L,Y+139,30,Mint);
+            Label(Choice==2?TEXT("寄信将支付邮资与路费 300 元。"):Choice==3?TEXT("接下这把扳手，就不好放下了。"):
+                Choice==7?TEXT("你要走吗？"):TEXT("你确定要在这里停下来吗？"),L,Y+208,22,Paper);
+            Label(TEXT("确认后，本存档的结局将固定。可以读回之前保留的存档。"),L,Y+262,18,Dim);
+            Button(L,Y+363,258,56,TEXT("再走走"),A::Close,0,true);
+            Button(L+624,Y+363,258,56,Choice==2?TEXT("寄出这封信"):TEXT("就到这里"),A::EndStory);
+        }
+        else
+        {
+            const int32 Chapter=Story.Chapter();
+            const bool Here=P->Nearby()==Story.Target();
+            const bool Two=Here && ((Chapter==3 && S.Assets.count("r4.cross")) || Chapter==4);
+            Label(Story.Objective(),L,Y+115,22,Paper,495);
+            Label(Story.Reminder()?TEXT("可以在这里停下，也可以再留三十天。"):TEXT("满足条件会解锁选项，结局由你决定。"),L,Y+164,18,Dim);
+            Label(P->StoryNote,L,Y+217,18,Mint,500);
+            const FString Verb=!Here?FString(TEXT("前往"))+Stops[Story.Target()].Title:Two?
+                (Chapter==3?FString(TEXT("留在北岸")):FString(TEXT("独立开摊   840 元"))):FString(TEXT("继续当前任务"));
+            Button(L,Y+275,245,54,Verb,A::ContinueQuest,0,true);
+            if (Two) Button(L+253,Y+275,248,54,Chapter==3?TEXT("过江看看"):TEXT("投靠老周   300 元"),A::ContinueQuest,1);
+            Button(L,Y+334,493,44,TEXT("沿江行程    /    过江、夜市、二周目支线"),A::Routes);
+            Button(L,Y+384,245,52,Story.Reminder()?TEXT("再留三十天"):TEXT("再走走"),A::Close);
+            Button(L+253,Y+384,248,52,TEXT("存档与读档"),A::Slots);
+            for (int I=1;I<=7;++I)
+            {
+                const bool Ready=Story.Available(static_cast<EEnding>(I));
+                const FString Title=FString::Printf(TEXT("%c    %s      %s"),'A'+I-1,EndingNames[I-1],Ready?TEXT("进入"):TEXT("未解锁"));
+                Button(L+548,Y+93+(I-1)*50,332,44,Title,A::SelectEnding,I,false,Ready);
+            }
+        }
+    }
+    else if (Drawn==Pnl::People)
+    {
+        const float X=(W-1112)*.5f,Y=(Bottom-470+72)*.5f,L=X+23,R=X+610;
+        const auto& Contacts=JiangAn::FDataTable::Get().Contacts();
+        const auto& Relations=P->Life->Relations;
+        const auto& Person=Contacts.People[P->Contact];
+        const auto& B=*Relations.Get(Person.Id);
+        Card(X,Y,1112,470,Tile);
+        Label(TEXT("街坊"),L,Y+38,27,Paper);
+        Label(TEXT("北岸十人   /   对岸十五人"),L+95,Y+38,18,Dim);
+        Button(X+993,Y+17,96,44,TEXT("关闭"),A::Close);
+        Rect(L,Y+77,1066,1,Rule);
+        for (int I=0;I<Contacts.People.Num();++I)
+        {
+            const auto& C=Contacts.People[I];
+            const FString Name=C.Name.Contains(TEXT("（"))?C.Name.Left(C.Name.Find(TEXT("（"))):C.Name;
+            Button(L+I%5*110,Y+104+I/5*65,102,54,Name,A::People,I,I==P->Contact);
+        }
+        Rect(X+583,Y+101,1,340,Rule);
+        const bool Here=Focus==Person.Stop;
+        Label(Person.Name,R,Y+114,26,Paper,225);
+        Label(FString::Printf(TEXT("好感 %d    交情 %d / 5"),B.Score(),Relations.Friendship(Person.Id)),R+475,Y+114,19,Mint,226,1);
+        const TCHAR* Axis[]={TEXT("敬重"),TEXT("亲近"),TEXT("亏欠")};
+        const int Scores[]={B.Respect,B.Close,B.Debt};
+        for (int I=0;I<3;++I)
+        {
+            Label(FString::Printf(TEXT("%s   %d"),Axis[I],Scores[I]),R+160*I,Y+162,18,Person.Axis==I?Mint:Paper);
+            Rect(R+160*I,Y+183,141,5,Raised);
+            Rect(R+160*I,Y+183,1.41f*Scores[I],5,Person.Axis==I?Mint:Gold);
+        }
+        Label(Person.Likes,R,Y+216,17,Dim,473);
+        Label(FString::Printf(TEXT("支线  %d / 5     %s"),B.Stage,*Person.Site),R,Y+255,18,Paper,337);
+        if (Relations.Romantic(Person.Id)) Label(FString::Printf(TEXT("恋心 %d"),B.Heart),R+469,Y+255,18,Gold,110,1);
+        const auto* Next=Person.Events.IsValidIndex(B.Stage)?&Person.Events[B.Stage]:nullptr;
+        const bool Open=Next && B.Score()>=Next->Minimum;
+        const bool Offer=Person.Id==FName(TEXT("man")) && B.Stage==2;
+        const bool Inherit=Person.Id==FName(TEXT("zhou")) && B.Stage==3;
+        Label(!Next?FString(TEXT("故事已读完")):Open?Next->Summary:
+            FString::Printf(TEXT("下一节需要好感 %d"),Next->Minimum),R,Y+296,19,Dim,474);
+        Label(P->Conversation,R,Y+344,20,Mint,472);
+        Button(R,Y+391,211,52,Here?FString(TEXT("聊一聊")):FString(TEXT("前往"))+Stops[Person.Stop].Title,A::Chat,0,true);
+        const bool Choice=Offer || Inherit;
+        const FString Verb=Offer?TEXT("借 100 元"):Inherit?TEXT("接手"):Next && Next->Cash<0?
+            FString::Printf(TEXT("继续  ·  花费 %d 元"),-Next->Cash):FString(TEXT("继续故事"));
+        Button(R+223,Y+391,Choice?125:250,52,Verb,A::SideStory,0,false,Open && Here);
+        if (Choice) Button(R+356,Y+391,117,52,Offer?TEXT("不借"):TEXT("自己开"),A::SideStory,1,false,Open && Here);
+        if (Relations.Romantic(Person.Id))
+        {
+            Button(28,Bottom+58,216,51,TEXT("公园约会  ·  3 小时"),A::GoDate,0,false,!Late);
+            Button(255,Bottom+58,148,51,TEXT("求婚"),A::Propose,0,false,B.Heart>=Contacts.Story.Engage);
+        }
+        else Label(TEXT("左右键切换街坊    N 或右键返回"),26,Bottom+84,18,Dim,388);
+        Button(W-670,Bottom+58,307,51,TEXT("帮忙   1 小时  /  体力 −5"),A::Assist,0,false,Here && !Late);
+        Button(W-349,Bottom+58,325,51,FString::Printf(TEXT("宴请   半小时  /  %d 元"),Config.HostMeal),
+            A::Host,0,false,Here && S.Meta.Hour>=10 && S.Meta.Hour<22);
+    }
+    else if (Drawn==Pnl::Activities)
+    {
+        using namespace JiangAn;
+        const float X=(W-936)*.5f,Y=(Bottom-462+72)*.5f,L=X+24,R=X+491;
+        const auto& Jobs=P->Life->Activities;
+        const auto& Items=P->Life->Items;
+        const int32 Tab=P->ActivityTab,Unit=AtHome?UnitOf(P->Room):0;
+        const auto& G=Jobs.Line(static_cast<EActivity>(Tab));
+        const auto& Option=G.Actions[P->RecipeIndex];
+        const auto Plot=Jobs.Plot(Unit,P->PlotIndex);
+        const bool Farm=Tab==1, Growing=Farm && Plot.Seed, Brew=Tab==3 && Option.Inputs.Num();
+        const bool Here=P->AtActivity();
+        Card(X,Y,936,462,Tile);
+        for (int32 I=0;I<5;++I)
+            Button(L+I*153,Y+18,145,45,FString::FromInt(I+1)+TEXT("   ")+Jobs.Line(static_cast<EActivity>(I)).Name,
+                   A::Activities,I,I==Tab);
+        Button(X+796,Y+18,116,45,TEXT("关闭"),A::Close);
+        Rect(L,Y+83,888,1,Rule);
+        const TCHAR* Sites[]={TEXT("旅社长租厨房 / 自宅厨房"),TEXT("半山小院 / 云栖阁楼露台"),
+            TEXT("滨江公园  /  江边钓点"),TEXT("江畔集市  /  后山步道入口"),TEXT("码头货栈  /  委托板")};
+        Label(Sites[Tab],L,Y+112,20,Here?Mint:Paper,421);
+        for (int32 I=0;I<G.Actions.Num();++I)
+        {
+            const auto& Entry=G.Actions[I];
+            const FString Title=Entry.Fee?FString::Printf(TEXT("%s   %d 元"),*Entry.Name,Entry.Fee):Entry.Name;
+            Button(L+211*(I%2),Y+143+59*(I/2),202,51,Title,A::Recipe,I,I==P->RecipeIndex,!Growing || I==P->RecipeIndex);
+        }
+        if (Farm && Here)
+        {
+            for (int32 I=1;I<=Jobs.Plots(Unit);++I)
+            {
+                const auto Plant=Jobs.Plot(Unit,I);
+                Button(L+(I-1)*140,Y+351,133,45,FString::FromInt(I)+TEXT("  ")+
+                    (Plant.Seed?G.Actions[Plant.Seed-1].Name:FString(TEXT("空地"))),A::GardenPlot,I,I==P->PlotIndex);
+            }
+        }
+        Rect(X+459,Y+103,1,323,Rule);
+        Label(Option.Name,R,Y+119,30,Paper,222);
+        Label(Brew?TEXT("制药"):G.Unlock,R+414,Y+119,17,Dim,186,1);
+        FString Detail,Effect,Verb;
+        int32 Fee=Growing?0:Option.Fee;
+        if (Option.Inputs.Num())
+        {
+            for (const auto& Id:Option.Inputs)
+            {
+                const auto* Ingredient=Items.Find(TCHAR_TO_UTF8(*Id));
+                Detail+=Ingredient->Name+FString::Printf(TEXT(" (%d)   "),Items.Count(Ingredient->Key));
+            }
+            if (!Option.Purchase.IsEmpty())
+            {
+                const auto* Extra=FDataTable::Get().FindItem(FName(*Option.Purchase));
+                Fee+=Extra->Price;
+                Detail+=Extra->Name+TEXT("  现场购买");
+            }
+            Effect=Jobs.Effects(Option);
+            Verb=Brew?TEXT("制药"):TEXT("烹饪");
+        }
+        else if (Farm)
+        {
+            Detail=FString::Printf(TEXT("生长 %d / %d 天    收获 %d 份"),Plot.Growth,Option.Days,
+                Option.Quantity+int32(S.Assets.count("r3.read.C14.2")));
+            const bool Ripe=Growing && Plot.Growth>=Option.Days;
+            Effect=Ripe?TEXT("已成熟"):!Growing?TEXT("播种时浇水，雨天自动浇水"):
+                (Plot.Watered || P->Raining())?TEXT("今天已浇水"):FString::Printf(TEXT("缺水 %d 天   连续 %d 天枯萎"),Plot.Dry,G.WiltDays);
+            Verb=Ripe?TEXT("收获"):Growing?TEXT("浇水"):TEXT("播种");
+        }
+        else if (Tab==2)
+        {
+            Detail=TEXT("可钓到    ");
+            for (int32 Id:Option.CatchIds) Detail+=Items.Find(FHomeSystem::Exhibit(Id)->Key)->Name+TEXT("   ");
+            Effect=Jobs.Effects(Option)+FString::Printf(TEXT("     江鱼图鉴   %d / %d"),Jobs.FishCount(),G.Fish);
+            Verb=TEXT("买饵垂钓");
+            Label(FString::Printf(TEXT("成功率 %d%%  ·  空竿也消耗鱼饵和时间"),Jobs.PierStatus().Chance),L,Y+295,19,Gold,405);
+            Label(TEXT("东翼钓场    车与宠物 → 步行至南桥头"),L,Y+348,18,Dim,405);
+        }
+        else if (Tab==3)
+        {
+            Detail=TEXT("采集一份药材，雨天步道关闭");
+            Effect=TEXT("持采集证上山，制药无需出发");
+            Verb=TEXT("上山采集");
+        }
+        else
+        {
+            const auto* Tool=Items.Find(TCHAR_TO_UTF8(*Option.Tool));
+            Detail=FString::Printf(TEXT("%s  ·  %s     手艺 %d"),*Tool->Name,Items.Count(Tool->Key)?TEXT("已携带"):TEXT("未携带"),S.Economy.Skill);
+            Effect=FString::Printf(TEXT("工钱 %d 元    占用今日结算"),Jobs.Income(Option));
+            Verb=TEXT("接单并结算");
+        }
+        Label(Detail,R,Y+178,20,Paper,418);
+        Label(Effect,R,Y+220,20,Mint,418);
+        Label(FString::Printf(TEXT("%d 分钟     体力 −%d     花费 %d 元"),(Brew?G.BrewHalfHours:G.HalfHours)*30,G.Stamina,Fee),
+              R,Y+272,19,Dim,418);
+        Label(P->ActivityNote,R,Y+325,19,Gold,418);
+        if (!Here) Verb=AtHome && Tab<=1?TEXT("住宅操作"):FString(TEXT("前往"))+Stops[P->ActivityStop()].Title;
+        Button(R,Y+369,418,58,Verb,A::Produce,0,true);
+        Button(24,Bottom+59,193,50,TEXT("Tab  我的背包"),A::Bag);
+        Label(TEXT("数字键切换玩法    方向键选择    回车执行    G 或右键返回街区"),242,Bottom+84,18,Dim,W-270);
     }
     else if (Drawn==Pnl::Travel)
     {
@@ -313,6 +686,7 @@ void AQuayHUD::DrawHUD()
         if (!AtHome)
         {
             Label(TEXT("集市代办   /   留一份纪念"),L,Y+33,23,Paper);
+            Button(X+301,Y+11,147,42,TEXT("P   旅人留影"),A::Portrait);
             Label(TEXT("照相馆布景   ·   免费拍摄，原片存入背包"),L,Y+81,17,Mint);
             for (int I=1;I<=6;++I)
             {
@@ -668,7 +1042,7 @@ void AQuayHUD::DrawHUD()
                 const bool Wear=Product.Kind==EItemKind::Gear;
                 const bool Gift=R.UseWhen==TEXT("任何人");
                 const bool Book=R.Id==FName(TEXT("C14"));
-                const bool Direct=Key=="C01" || Key=="C06" || Key=="C07" || Key=="C08" || Key=="C09";
+                const bool Direct=R.KindName==TEXT("成品") || Key=="C01" || Key=="C06" || Key=="C07" || Key=="C08" || Key=="C09";
                 const auto Verb=Wear?(Items.Equipped(Key)?TEXT("卸下"):TEXT("装备")):Book?TEXT("读完这本书"):
                     Gift?TEXT("送给陈伯"):R.KindName==TEXT("藏品")?TEXT("在家陈列"):Product.Kind==EItemKind::Material?TEXT("这是材料"):
                     Product.Kind==EItemKind::Permit?TEXT("自动核验"):Direct?TEXT("使用一件"):TEXT("情境使用");
@@ -739,15 +1113,16 @@ void AQuayHUD::DrawHUD()
         }
         else if (Drawn==Pnl::Confirm)
         {
-            const bool Save=P->Pending==A::Save, Quit=P->Pending==A::Quit;
+            const bool Next=P->Pending==A::SecondRun;
+            const bool Save=P->Pending==A::Save || Next, Quit=P->Pending==A::Quit;
             const bool Existing=P->Saves[P->Selected].Exists;
-            Label(Quit?TEXT("退出游戏？"):FString::Printf(TEXT("%s旅程 0%d？"),
+            Label(Next?FString::Printf(TEXT("在槽位 0%d 开始二周目？"),P->Selected+1):Quit?TEXT("退出游戏？"):FString::Printf(TEXT("%s旅程 0%d？"),
                 Save?(Existing?TEXT("覆盖"):TEXT("保存到")):TEXT("读取"),P->Selected+1),L,214,25,Paper);
             Label(Quit?TEXT("退出前请确保已保存。"):P->Saves[P->Selected].Summary,L,269,20,Mint,460);
             Label(FString::Printf(TEXT("当前    第 %d 天  %02d:%02d     %d 元"),S.Meta.Day,S.Meta.Hour,S.Progress.HalfHour*30,S.Economy.Cash),L,316,18,Dim);
-            Label(Save?(Existing?TEXT("此位置的旧进度将被替换。"):TEXT("将创建一个新存档。")):TEXT("尚未保存的进度将丢失。"),L,378,18,Paper);
+            Label(Next?(Existing?TEXT("将覆盖目标槽位，当前槽位不变。"):TEXT("当前槽位不变。未保存的进度请先保存。")):Save?(Existing?TEXT("此位置的旧进度将被替换。"):TEXT("将创建一个新存档。")):TEXT("尚未保存的进度将丢失。"),L,378,18,Paper);
             Button(L,456,226,54,TEXT("取消"),A::Close);
-            Button(L+238,456,234,54,Quit?TEXT("确认退出"):Save?TEXT("确认保存"):TEXT("确认读取"),A::Confirm,0,true);
+            Button(L+238,456,234,54,Next?TEXT("确认开启"):Quit?TEXT("确认退出"):Save?TEXT("确认保存"):TEXT("确认读取"),A::Confirm,0,true);
         }
         else if (Drawn==Pnl::Journal)
         {
@@ -808,15 +1183,19 @@ void AQuayHUD::DrawHUD()
                 Button(L+242,402,230,50,TEXT("4    问路去吃面"),A::Ask,Noodles);
             }
             else if (Focus==Park && !Late)
-                Button(L,402,472,50,TEXT("3    晨练   ·   半小时   /   体力 -4"),A::Train,0,false,P->TrainingGain>0);
+            {
+                Button(L,402,230,50,TEXT("3    晨练   ·   体力 -4"),A::Train,0,false,P->TrainingGain>0);
+                Button(L+242,402,230,50,TEXT("去钓鱼"),A::Activities,2);
+            }
             else if (Interior)
                 Button(L,402,472,50,TEXT("3    返回街道"),A::LeaveRoom);
             else if (Focus==Dock && !Late)
             {
                 const auto Offer=P->Life->Economy.DailyIncome(P->EastOrder());
                 const bool Ready=Offer.IsSet() && S.Progress.SettledDay!=S.Meta.Day && 2*S.Meta.Hour+S.Progress.HalfHour<=38;
-                Button(L,402,472,50,FString::Printf(TEXT("3    对岸交货  ·  4 小时  /  %d 元    声望 %d / 5"),
-                    Offer.IsSet()?Offer.GetValue().Commission:JiangAn::FDataTable::Get().Rules().DailyCommission,S.Progress.Reputation[1]),A::EastJob,0,false,Ready);
+                const int Pay=Offer.IsSet()?Offer.GetValue().Commission:Config.DailyCommission;
+                Button(L,402,231,50,FString::Printf(TEXT("3  对岸交货  4h / %d 元"),Pay),A::EastJob,0,false,Ready);
+                Button(L+241,402,231,50,FString::Printf(TEXT("北岸交货  4h / %d 元"),Pay),A::EastJob,2,false,Ready);
             }
             else if (Focus!=Inn)
                 Button(L,402,472,50,Late?TEXT("前往旅社"):TEXT("去别的地方"),Late?A::Go:A::Places,Inn);
@@ -848,13 +1227,20 @@ void AQuayHUD::DrawHUD()
             Label(TEXT("点地面行走，点地点牌自动前往。"),L,188,18,Mint);
             Label(TEXT("WASD 移动    滚轮缩放    方向键调整镜头"),L,225,17,Dim);
             Label(TEXT("E 互动    J 消息    F5 保存    F9 读档"),L,258,17,Dim);
-            Button(L,301,472,52,TEXT("继续游戏"),A::Close,0,true);
-            Button(L,366,472,52,TEXT("存档与读档"),A::Slots);
-            Button(L,431,472,52,TEXT("消息与提示"),A::Journal);
+            Button(L,301,230,52,TEXT("继续游戏"),A::Close,0,true);
+            Button(L+242,301,230,52,TEXT("这一章"),A::Chapter);
+            Button(L,366,230,52,TEXT("存档与读档"),A::Slots);
+            Button(L+242,366,230,52,TEXT("P   旅人留影"),A::Portrait,0,false,!P->bRoad);
+            Button(L,431,230,52,TEXT("消息与提示"),A::Journal);
+            Button(L+242,431,230,52,TEXT("N   街坊"),A::People);
             Button(L,496,472,52,TEXT("退出游戏"),A::Quit);
         }
     }
+    if (TestPhoto) TestStage(P);
+    if (FParse::Param(FCommandLine::Get(),TEXT("QuayPierTest"))) TestPier(P);
     if (FParse::Param(FCommandLine::Get(),TEXT("QuayTravelTest"))) TestTravel(P);
+    if (FParse::Param(FCommandLine::Get(),TEXT("QuayStoryTest"))) TestStoryRoutes(P);
+    if (FParse::Param(FCommandLine::Get(),TEXT("QuayActivityTest"))) TestActivities(P);
     else if (FParse::Param(FCommandLine::Get(),TEXT("QuayDecorTest")) || FParse::Param(FCommandLine::Get(),TEXT("QuayR3Test"))) TestDecor(P);
     else if (FParse::Param(FCommandLine::Get(),TEXT("QuayHomesTest"))) TestHomes(P);
     else if (FParse::Param(FCommandLine::Get(),TEXT("QuayUITest"))) TestUI(P);
@@ -889,13 +1275,20 @@ void AQuayHUD::TestUI(AQuayWalker* P)
     };
     auto Check=[&](bool Ok){ if (!Ok) Fail(); };
     const auto& S=P->Life->Snapshot();
+    auto QuietTraining=[&](const TCHAR* Prefix)
+    {
+        Check(Drawn==Pnl::Street && P->NoticeTime<=0 && !P->Journal.IsEmpty() && P->Journal[0].Contains(Prefix));
+        int32 Links=0;
+        for (const auto& B:Buttons) if (B.Action==A::Journal) ++Links;
+        Check(Links==1);
+    };
     if (UITestStep==0 && Drawn==Pnl::Slots) { Press(A::Close); return; }
     if (UIFrames==24 && FParse::Param(FCommandLine::Get(),TEXT("QuayCapture")))
     {
         const TCHAR* Name=UITestStep==0?TEXT("Street"):UITestStep==2?TEXT("Work"):
             UITestStep==8?TEXT("Slots"):UITestStep==12?TEXT("Journal"):UITestStep==15?TEXT("Chen"):UITestStep==19?TEXT("Inn"):
             UITestStep==29?TEXT("Guide"):UITestStep==30?TEXT("Park"):UITestStep==34?TEXT("Gym"):
-            UITestStep==40?TEXT("Library"):UITestStep==53?TEXT("Quota"):
+            UITestStep==36?TEXT("GymDone"):UITestStep==43?TEXT("ReadDone"):UITestStep==40?TEXT("Library"):UITestStep==53?TEXT("Quota"):
             UITestStep==72?TEXT("Market"):UITestStep==74?TEXT("Gear"):UITestStep==84?TEXT("Food"):
             UITestStep==86?TEXT("Bag"):UITestStep==93?TEXT("Books"):UITestStep==104?TEXT("Catalog"):nullptr;
         if (Name) FScreenshotRequest::RequestScreenshot(FString(TEXT("QuayUI"))+Name,false,false);
@@ -930,7 +1323,7 @@ void AQuayHUD::TestUI(AQuayWalker* P)
     case 20: Check(S.Meta.Day==1 && S.Economy.Cash==124); Press(A::Talk); break;
     case 21: Press(A::Do); break;
     case 22:
-        Check(S.Meta.Day==2 && S.Economy.Cash==104 && P->ActiveSlot==1);
+        Check(S.Meta.Day==2 && S.Economy.Cash==104 && P->ActiveSlot==1 && P->Life->Story.Chapter()==2);
         {
             const FVector At=Project(P->GetActorLocation()+FVector(-180,0,0));
             Click(At.X,At.Y);
@@ -954,9 +1347,10 @@ void AQuayHUD::TestUI(AQuayWalker* P)
         Press(A::Places); break;
     case 32: Press(A::Go,Gym); break;
     case 33: Press(A::Do); break;
-    case 34: Check(P->Room==Gym); Press(A::Talk); break;
+    case 34: QuietTraining(TEXT("进入半坡健身房")); Check(P->Room==Gym); Press(A::Talk); break;
     case 35: Press(A::Do); break;
     case 36:
+        QuietTraining(TEXT("健身结束"));
         Check(S.Vitals.EnergyCap==103 && S.Vitals.Energy==90 && S.Progress.EnergyGain==3 && S.Meta.Hour==8);
         Press(A::Places); break;
     case 37: Check(P->Room==INDEX_NONE && P->Nearby()==Gym); Press(A::Places); break;
@@ -964,6 +1358,7 @@ void AQuayHUD::TestUI(AQuayWalker* P)
     case 39: Press(A::Do); break;
     case 40:
     {
+        QuietTraining(TEXT("进入索道书局二楼"));
         Check(P->Room==Books);
         const FVector Spot=Project(Origin(Books)+FVector(-40,60,0));
         Click(Spot.X,Spot.Y);
@@ -972,9 +1367,9 @@ void AQuayHUD::TestUI(AQuayWalker* P)
     }
     case 41: Check(FVector::Dist2D(P->GetActorLocation(),Origin(Books)+FVector(-40,60,0))<5); Press(A::Talk); break;
     case 42: Press(A::Do); break;
-    case 43: Check(S.Vitals.FocusCap==102 && S.Meta.Hour==9); Press(A::Talk); break;
+    case 43: QuietTraining(TEXT("阅读结束")); Check(S.Vitals.FocusCap==102 && S.Meta.Hour==9); Press(A::Talk); break;
     case 44: Press(A::Do); break;
-    case 45: Check(S.Vitals.FocusCap==104 && S.Progress.FocusGain==4 && S.Vitals.Focus.Get(0)==80); Press(A::Slots); break;
+    case 45: QuietTraining(TEXT("阅读结束")); Check(S.Vitals.FocusCap==104 && S.Progress.FocusGain==4 && S.Vitals.Focus.Get(0)==80); Press(A::Slots); break;
     case 46: Press(A::Save,2); break;
     case 47: Press(A::Confirm); break;
     case 48: Press(A::Places); break;
@@ -988,6 +1383,7 @@ void AQuayHUD::TestUI(AQuayWalker* P)
         Check(!P->TrainingGain && !Buttons.ContainsByPredicate([](const FQuayButton& Item){return Item.Action==A::Do;}));
         P->Act(A::Do); break;
     case 54:
+        Check(P->NoticeTime<=0 && Drawn==Pnl::Action);
         Check(S.Meta.Hour==10 && S.Progress.HalfHour==1 && S.Vitals.Focus.Get(0)==80 && S.Progress.Training[2]==2);
         Press(A::LeaveRoom); break;
     case 55:
@@ -1331,6 +1727,242 @@ void AQuayHUD::TestTravel(AQuayWalker* P)
     {
         if (Button.Action!=Step.Action || Button.Index!=Step.Index) continue;
         const auto Center=Button.Bounds.GetCenter();
+        Click(Center.X,Center.Y);
+        ++UITestStep;
+        return;
+    }
+    Fail();
+}
+
+void AQuayHUD::TestActivities(AQuayWalker* P)
+{
+    struct FPress { A Action; int Index=0; const TCHAR* Capture=nullptr; };
+    static const FPress Steps[]={
+        {A::Places},{A::Go,Inn},{A::Close},{A::Activities,INDEX_NONE},{A::Recipe,7},{A::Produce,0,TEXT("Recipe")},
+        {A::Bag,0,TEXT("Meal")},{A::Category,2},{A::Transact},{A::Close},{A::Activities,INDEX_NONE},{A::Activities,2},{A::Produce},
+        {A::Close},{A::Activities,INDEX_NONE},{A::Recipe,3},{A::Produce},{A::Close,0,TEXT("Fishing")},
+        {A::Menu},{A::People},{A::People,14},{A::Chat},{A::Assist,0,TEXT("People")},{A::Close},
+        {A::Menu},{A::Chapter},{A::SelectEnding,7,TEXT("Chapter")},{A::Close,0,TEXT("Stay")},{A::Close},
+        {A::Slots},{A::Save,0},{A::Confirm},{A::Slots},{A::Load,0},{A::Confirm},{A::None}
+    };
+    if (UITestStep>=UE_ARRAY_COUNT(Steps)) return;
+    const auto& Step=Steps[UITestStep];
+    auto Fail=[&]{
+        UE_LOG(LogTemp,Error,TEXT("QUAY ACTIVITY FAIL step=%d panel=%d"),UITestStep,int32(Drawn));
+        FPlatformMisc::RequestExitWithStatus(false,1);
+    };
+    if (P->bWalking) { if (++UIFrames>800) Fail(); return; }
+    if (++UIFrames<14) return;
+    UIFrames=0;
+    if (!UITestStep && Drawn==Pnl::Slots) { P->Act(A::Close); return; }
+    if (!UITestStep)
+    {
+        JiangAn::FSaveGame Seed;
+        Seed.Vitals.Energy=95;
+        Seed.Vitals.Food=30;
+        Seed.Economy.Cash=2000;
+        P->Life=MakeUnique<JiangAn::FLifeSession>(Seed);
+        P->Life->Assets.Rent();
+        P->Life->Activities.SeedFishing(2);
+        for (auto Id:{"M03","M08","M10","V07"}) P->Life->Items.Take(Id);
+    }
+    if (Step.Capture && FParse::Param(FCommandLine::Get(),TEXT("QuayCapture")))
+        FScreenshotRequest::RequestScreenshot(FString(TEXT("QuayUI"))+Step.Capture,false,false);
+    if (Step.Action==A::None)
+    {
+        const auto& S=P->Life->Snapshot();
+        const auto* Angler=P->Life->Relations.Get(TEXT("angler"));
+        if (P->Life->Story.Ending()!=JiangAn::EEnding::None || Angler->ChatDay!=1 || Angler->Debt!=31 ||
+            S.Vitals.Food!=90 || S.Vitals.Energy!=88 || P->Life->Items.Count("dish.8") ||
+            !P->Life->Items.Count("memory.24") || P->Life->Activities.FishCount()!=1 ||
+            S.Meta.Hour!=9 || S.Progress.HalfHour!=1) { Fail(); return; }
+        UE_LOG(LogTemp,Display,TEXT("QUAY ACTIVITY PASS food=90 energy=88 fish=1 reload=1 chat=1 help=1 ending_cancel=1"));
+        ++UITestStep;
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    for (const auto& B:Buttons)
+    {
+        if (B.Action!=Step.Action || B.Index!=Step.Index) continue;
+        const auto Center=B.Bounds.GetCenter();
+        Click(Center.X,Center.Y);
+        ++UITestStep;
+        return;
+    }
+    Fail();
+}
+
+void AQuayHUD::TestStage(AQuayWalker* P)
+{
+    struct FPress { A Action; int Index=0; const TCHAR* Capture=nullptr; };
+    static const FPress Steps[]={
+        {A::Menu},{A::Portrait},{A::Scene,0,TEXT("StageRiver")},{A::Pose,1},
+        {A::Rotate,1,TEXT("StageCrane")},{A::Lens,1},{A::Pose,2},{A::Scene,2},
+        {A::Pose,3,TEXT("StageTea")},{A::Snap},{A::Close},{A::Close},{A::None}
+    };
+    if (UITestStep>=UE_ARRAY_COUNT(Steps) || ++UIFrames<30) return;
+    UIFrames=0;
+    if (!UITestStep && Drawn==Pnl::Slots) { P->Act(A::Close); return; }
+    const auto& Step=Steps[UITestStep];
+    const auto& S=P->Life->Snapshot();
+    auto Fail=[&]{
+        UE_LOG(LogTemp,Error,TEXT("QUAY STAGE FAIL step=%d panel=%d cash=%d hour=%d saved=%d"),
+            UITestStep,int32(Drawn),S.Economy.Cash,S.Meta.Hour,P->bShotSaved);
+        FPlatformMisc::RequestExitWithStatus(false,1);
+    };
+    if (Step.Capture && FParse::Param(FCommandLine::Get(),TEXT("QuayCapture")))
+        FScreenshotRequest::RequestScreenshot(FString(TEXT("QuayUI"))+Step.Capture,false,false);
+    if (Step.Action==A::Close && Drawn==Pnl::Portrait &&
+        (!P->Town->InStudio() || P->Town->Studio.StudioPose!=3 || P->Town->Photo.Backdrop!=2 ||
+        !FMath::IsNearlyEqual(P->Town->Photo.Zoom,1.1f) || P->Town->Photo.Yaw!=10 ||
+        !P->bShotSaved || IFileManager::Get().FileSize(*P->ShotPath)<=0)) { Fail(); return; }
+    if (Step.Action==A::None)
+    {
+        if (Drawn!=Pnl::Street || P->Town->InStudio() || !P->Body->GetRelativeTransform().Equals(P->StreetBody)
+            || P->View->FieldOfView!=72 || !P->GetActorLocation().Equals(FVector(0,-850,0))
+            || S.Meta.Hour!=7 || S.Meta.Day!=1 || S.Economy.Cash!=40 || !S.Inventory.empty())
+            { Fail(); return; }
+        UE_LOG(LogTemp,Display,TEXT("QUAY STAGE PASS scenes=3 poses=4 saved=1 restored=1"));
+        ++UITestStep;
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    for (const auto& B:Buttons)
+    {
+        if (B.Action!=Step.Action || B.Index!=Step.Index) continue;
+        const auto Center=B.Bounds.GetCenter();
+        Click(Center.X,Center.Y);
+        ++UITestStep;
+        return;
+    }
+    Fail();
+}
+
+void AQuayHUD::TestPier(AQuayWalker* P)
+{
+    struct FPress { A Action; int Index=0; const TCHAR* Capture=nullptr; };
+    static const FPress Steps[]={
+        {A::Travel},{A::Access,1},{A::Pier},{A::Ticket},{A::PierStory},{A::Rod},{A::Bait},{A::PierChat},
+        {A::Berth,6,TEXT("Kiosk")},{A::Shrimp},{A::CastRod},{A::CastRod,0,TEXT("Jetty")},
+        {A::PierStory},{A::Berth,0},{A::PierStory},{A::Berth,7},{A::PierStory},{A::Berth,0},
+        {A::PierStory},{A::Rod},{A::SellFish,24},{A::Berth,4},{A::CastRod},{A::CastRod},
+        {A::Close,0,TEXT("RiverFish")},{A::Slots},{A::Save,1},{A::Confirm},{A::Slots},{A::Load,1},{A::Confirm},
+        {A::BackToStreet},{A::None}
+    };
+    if (UITestStep>=UE_ARRAY_COUNT(Steps)) return;
+    const auto& Step=Steps[UITestStep];
+    auto Fail=[&]{
+        UE_LOG(LogTemp,Error,TEXT("QUAY PIER FAIL step=%d panel=%d berth=%d cash=%d stage=%d reason=%s"),
+            UITestStep,int32(Drawn),P->Berth,P->Life->Snapshot().Economy.Cash,
+            P->Life->Relations.Get(TEXT("angler"))->Stage,*P->PierNote);
+        FPlatformMisc::RequestExitWithStatus(false,1);
+    };
+    if (++UIFrames>500) { Fail(); return; }
+    if (P->Berth!=P->TargetBerth || UIFrames<14) return;
+    if (P->bCasting && (P->Pointer()<42 || P->Pointer()>58)) return;
+    UIFrames=0;
+    if (!UITestStep && Drawn==Pnl::Slots) { P->Act(A::Close); return; }
+    if (!UITestStep)
+    {
+        JiangAn::FSaveGame Seed;
+        Seed.Meta.Hour=18;
+        Seed.Economy.Cash=100;
+        Seed.Assets["quay.rain"]=1;
+        for (const char* Axis:{"r","c","d"}) Seed.Assets[std::string("r4.person.angler.")+Axis]=91;
+        P->Life=MakeUnique<JiangAn::FLifeSession>(Seed);
+        P->Life->Activities.SeedFishing(2);
+        P->Life->Items.Take("V07");
+    }
+    if (Step.Capture && FParse::Param(FCommandLine::Get(),TEXT("QuayCapture")))
+        FScreenshotRequest::RequestScreenshot(FString(TEXT("QuayUI"))+Step.Capture,false,false);
+    if (Step.Action==A::None)
+    {
+        const auto& S=P->Life->Snapshot();
+        const auto Gear=P->Life->Activities.PierStatus();
+        if (P->bRoad || P->Nearby()!=Inn || P->FishingPole->IsVisible() || !Gear.OldRod || Gear.Rented ||
+            Gear.Bait!=3 || !Gear.Ticket || P->ActiveSlot!=1 || S.Economy.Cash!=102 || S.Meta.Hour!=20 ||
+            P->Life->Activities.FishCount()!=1 || P->Life->Items.Count("memory.25")!=1 ||
+            P->Life->Items.Count("memory.24") || P->Life->Relations.Get(TEXT("angler"))->ChatDay!=1 ||
+            P->Life->Relations.Get(TEXT("angler"))->Respect!=91 || !S.Assets.count("r4.pier.first"))
+            { Fail(); return; }
+        UE_LOG(LogTemp,Display,TEXT("QUAY PIER PASS cash=102 oldrod=1 rare=1 sold=1 catalog=1 reload=1"));
+        ++UITestStep;
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    for (const auto& B:Buttons)
+    {
+        if (B.Action!=Step.Action || B.Index!=Step.Index) continue;
+        const auto Center=B.Bounds.GetCenter();
+        Click(Center.X,Center.Y);
+        ++UITestStep;
+        return;
+    }
+    Fail();
+}
+
+void AQuayHUD::TestStoryRoutes(AQuayWalker* P)
+{
+    using namespace JiangAn;
+    struct FPress { A Action; int Index=0; };
+    static const FPress Steps[]={
+        {A::Menu},{A::Chapter},{A::Routes},{A::Crossing,0},{A::Crossing,0},{A::Crossing,1},{A::Crossing,2},
+        {A::MarketBatch,0},{A::MarketBatch,0},{A::MarketBatch,2},{A::MarketBatch,2},
+        {A::MarketBatch,2},{A::MarketBatch,2},{A::MarketBatch,2},{A::MarketBatch,2},
+        {A::MarketBatch,2},{A::MarketBatch,2},{A::MarketBatch,3},{A::Close},{A::Close},
+        {A::Menu},{A::People},{A::People,10},{A::SideStory},{A::Close},{A::Menu},{A::Chapter},
+        {A::ContinueQuest},{A::SelectEnding,7},{A::EndStory},{A::SecondRun,1},{A::Close},
+        {A::SecondRun,1},{A::Confirm},{A::Slots},{A::Load,1},{A::Confirm},{A::None}
+    };
+    if (UITestStep>=UE_ARRAY_COUNT(Steps)) return;
+    auto Fail=[&]{
+        UE_LOG(LogTemp,Error,TEXT("QUAY STORY FAIL step=%d panel=%d chapter=%d cash=%d note=%s"),
+            UITestStep,int32(Drawn),P->Life->Story.Chapter(),P->Life->Snapshot().Economy.Cash,*P->StoryNote);
+        FPlatformMisc::RequestExitWithStatus(false,1);
+    };
+    if (P->bWalking) { if (++UIFrames>1500) Fail(); return; }
+    if (++UIFrames<10) return;
+    UIFrames=0;
+    if (!UITestStep && Drawn==Pnl::Slots) { P->Act(A::Close); return; }
+    if (!UITestStep)
+    {
+        FSaveGame S;
+        S.Story.Story=18;
+        S.Meta.Hour=17;
+        S.Economy.Cash=1840;
+        S.Economy.Skill=7;
+        S.Progress.Reputation[1]=5;
+        S.Assets["r4.bank"]=1;
+        S.Assets["r4.person.wu.friend"]=2;
+        S.Assets["r4.person.seller.r"]=86;
+        S.Assets["r4.person.seller.c"]=86;
+        S.Assets["r4.person.seller.d"]=86;
+        P->Life=MakeUnique<FLifeSession>(S);
+        auto& Q=P->Life->Story;
+        if (!Q.Advance(Q.Target()).Ok || !Q.Advance(Q.Target()).Ok ||
+            !P->Life->Relations.NextEvent(TEXT("seller"),true).Ok) { Fail(); return; }
+    }
+    const auto& S=P->Life->Snapshot();
+    const auto& Step=Steps[UITestStep];
+    if (Step.Action==A::SelectEnding && (P->Life->Story.Chapter()!=8 || S.Economy.Cash!=1006)) { Fail(); return; }
+    if (Step.Action==A::SecondRun && (P->Life->Story.Ending()!=EEnding::Leave || !P->WriteSlot())) { Fail(); return; }
+    if (Step.Action==A::None)
+    {
+        FSaveGame Old;
+        if (!FSaveSystem::Load(P->SlotPath(0),Old) || !Old.Assets.count("r4.ending") ||
+            Old.Meta.Playthrough!=1 || P->ActiveSlot!=1 || S.Meta.Playthrough!=2 || S.Economy.Cash!=300 ||
+            S.Economy.Skill!=3 || S.Progress.Reputation[1]!=4 || P->Life->Story.Chapter()!=1 ||
+            P->Life->Story.Ending()!=EEnding::None || P->Life->Relations.Friendship(TEXT("wu"))!=2)
+            { Fail(); return; }
+        UE_LOG(LogTemp,Display,TEXT("QUAY STORY PASS routes=3 market=8 chapter=8 oldslot=1 second=2 cash=300 skill=3 reload=1"));
+        ++UITestStep;
+        FPlatformMisc::RequestExit(false);
+        return;
+    }
+    for (const auto& B:Buttons)
+    {
+        if (B.Action!=Step.Action || B.Index!=Step.Index) continue;
+        const auto Center=B.Bounds.GetCenter();
         Click(Center.X,Center.Y);
         ++UITestStep;
         return;

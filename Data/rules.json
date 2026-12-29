@@ -5,6 +5,7 @@
   "initialMood": 70,
   "initialFood": 75,
   "daysPerSeason": 30,
+  "springRain": 40, "summerRain": 30, "autumnRain": 25, "winterRain": 0,
   "skillCap": 7,
   "secondSkillCap": 10,
   "skillRate": 0.03,

@@ -35,9 +35,9 @@ void AQuayWalker::RefreshGoods()
     const bool Locker=Panel==EQuayPanel::Locker;
     const auto Desk=Counter();
     const int Unit=IsHome(Room)?UnitOf(Room):0;
-    for (const auto* List : {&FItemSystem::Products(),&FItemSystem::Keepsakes()})
+    for (const auto* List : {&FItemSystem::Products(),&FItemSystem::Keepsakes(),&FItemSystem::Crafted()})
     {
-      if (!Bag && !Locker && List==&FItemSystem::Keepsakes()) continue;
+      if (!Bag && !Locker && List!=&FItemSystem::Products()) continue;
       for (const auto& Item:*List)
       {
         if (Shop && (Desk==ECounter::None || Item.Counter!=Desk)) continue;
@@ -111,7 +111,9 @@ void AQuayWalker::Trade(EQuayAction Action,int32 Index)
         if (Result.Ok && IsHome(Room) && (Key=="C07" || Key=="C08"))
             Life->Vitals.Adjust(JiangAn::EStatKind::Mood,Life->Home.Bonus(UnitOf(Room),2));
         Bond=FMath::Min(100,Bond+Result.Affinity);
-        Inform(Result.Message);
+        if (Result.Ok && Result.Affinity) Life->Relations.Change(TEXT("chen"),1,Result.Affinity);
+        if (Result.Ok && Product.Row->Id==FName(TEXT("C14"))) Record(Result.Message);
+        else Inform(Result.Message);
     }
     RefreshGoods();
 }
